@@ -190,6 +190,14 @@
   transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
 
+.register.btn-primary {
+  --btn-color: #1877e8;
+  --btn-fg: #ffffff;
+  border-color: #1877e8;
+  background-color: #1877e8;
+  color: #ffffff;
+}
+
 .register:hover {
   border-color: #1267ca;
   background: #1267ca;

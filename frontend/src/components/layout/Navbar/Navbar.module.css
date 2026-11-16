@@ -180,22 +180,14 @@
   justify-content: center;
   min-height: 42px;
   padding: 0 18px;
-  border: 1px solid var(--color-primary);
+  border: 1px solid #1877e8;
   border-radius: 8px;
-  background: var(--color-primary);
-  color: var(--color-primary-content);
+  background: #1877e8;
+  color: #ffffff;
   font-size: 14px;
   font-weight: 620;
   text-decoration: none;
   transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
-}
-
-.register.btn-primary {
-  --btn-color: #1877e8;
-  --btn-fg: #ffffff;
-  border-color: #1877e8;
-  background-color: #1877e8;
-  color: #ffffff;
 }
 
 .register:hover {

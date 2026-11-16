@@ -252,7 +252,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
         <button
           type="button"
           className={classes(
-            'btn btn-ghost relative h-full min-h-0 gap-2.5 rounded-none border-0 bg-transparent px-px text-[15px] font-medium text-base-content shadow-none transition-colors hover:bg-transparent hover:text-primary after:absolute after:inset-x-[-11px] after:bottom-0 after:h-0.5 after:scale-x-[.72] after:bg-primary after:opacity-0 after:transition-all after:duration-150',
+            'btn btn-ghost relative h-full min-h-0 gap-2.5 rounded-none border-0 bg-transparent px-px text-[15px] font-medium text-base-content shadow-none transition-colors hover:bg-transparent hover:text-primary after:absolute after:inset-x-[-11px] after:bottom-0 after:h-0.5 after:scale-x-[.72] after:bg-primary after:opacity-0 after:transition-all after:duration-150 max-[1160px]:text-[13px] max-[1160px]:gap-1.5',
             active || expanded ? 'text-primary after:scale-x-100 after:opacity-100' : '',
           )}
           aria-expanded={expanded}
@@ -270,16 +270,16 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
   };
 
   const linkClass = (href: string) => classes(
-    'btn btn-ghost relative h-full min-h-0 rounded-none border-0 bg-transparent px-px text-[15px] font-medium text-base-content shadow-none transition-colors hover:bg-transparent hover:text-primary after:absolute after:inset-x-[-11px] after:bottom-0 after:h-0.5 after:scale-x-[.72] after:bg-primary after:opacity-0 after:transition-all after:duration-150',
+    'btn btn-ghost relative h-full min-h-0 rounded-none border-0 bg-transparent px-px text-[15px] font-medium text-base-content shadow-none transition-colors hover:bg-transparent hover:text-primary after:absolute after:inset-x-[-11px] after:bottom-0 after:h-0.5 after:scale-x-[.72] after:bg-primary after:opacity-0 after:transition-all after:duration-150 max-[1160px]:text-[13px]',
     isActive(pathname, href) ? 'text-primary after:scale-x-100 after:opacity-100' : '',
   );
 
   return (
     <header ref={headerRef} className="relative z-50 flow-root">
-      <div className="mx-auto my-4 flex h-[78px] w-[calc(100%-32px)] max-w-[1500px] items-center rounded-[15px] border border-base-content/10 bg-base-100 px-8 text-base-content shadow-[0_5px_18px_rgba(12,23,38,0.07)] transition-colors max-[1240px]:h-[70px] max-[1240px]:justify-between max-[1240px]:px-5 max-[520px]:my-[10px] max-[520px]:grid max-[520px]:h-16 max-[520px]:w-[calc(100%-20px)] max-[520px]:grid-cols-[40px_minmax(0,1fr)_auto] max-[520px]:gap-1 max-[520px]:rounded-xl max-[520px]:px-3 max-[360px]:grid-cols-[36px_minmax(0,1fr)_auto] max-[360px]:px-2">
+      <div className="mx-auto my-4 flex h-[78px] w-[calc(100%-32px)] max-w-[1500px] items-center rounded-[15px] border border-base-content/10 bg-base-100 px-8 text-base-content shadow-[0_5px_18px_rgba(12,23,38,0.07)] transition-colors max-[1160px]:px-3 max-[940px]:h-[70px] max-[940px]:justify-between max-[940px]:px-5 max-[520px]:my-[10px] max-[520px]:grid max-[520px]:h-16 max-[520px]:w-[calc(100%-20px)] max-[520px]:grid-cols-[40px_minmax(0,1fr)_auto] max-[520px]:gap-1 max-[520px]:rounded-xl max-[520px]:px-3 max-[360px]:grid-cols-[36px_minmax(0,1fr)_auto] max-[360px]:px-2">
         <button
           type="button"
-          className="btn btn-ghost btn-square hidden h-[42px] min-h-0 w-[42px] rounded-[9px] border-0 bg-transparent p-0 text-base-content shadow-none hover:bg-primary/10 hover:text-primary max-[1240px]:inline-flex max-[520px]:col-start-1 max-[520px]:h-10 max-[520px]:w-10 max-[360px]:h-9 max-[360px]:w-9"
+          className="btn btn-ghost btn-square hidden h-[42px] min-h-0 w-[42px] rounded-[9px] border-0 bg-transparent p-0 text-base-content shadow-none hover:bg-primary/10 hover:text-primary max-[940px]:inline-flex max-[520px]:col-start-1 max-[520px]:h-10 max-[520px]:w-10 max-[360px]:h-9 max-[360px]:w-9"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((current) => !current)}
@@ -287,11 +287,11 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
           <Icon name={mobileOpen ? 'close' : 'menu'} size={22} />
         </button>
 
-        <Link href="/" className="inline-flex w-fit shrink-0 basis-[225px] items-center whitespace-nowrap text-[29px] font-extrabold leading-none tracking-[-1.35px] text-base-content no-underline max-[1240px]:basis-auto max-[1240px]:text-[26px] max-[520px]:col-start-2 max-[520px]:justify-self-center max-[520px]:text-[22px] max-[520px]:tracking-[-1.1px] max-[360px]:text-[20px]" onClick={closeMenus} aria-label="HomeBridge home">
+        <Link href="/" className="inline-flex w-fit shrink-0 basis-[225px] items-center whitespace-nowrap text-[29px] font-extrabold leading-none tracking-[-1.35px] text-base-content no-underline max-[1160px]:basis-[145px] max-[1160px]:text-[24px] max-[940px]:basis-auto max-[940px]:text-[26px] max-[520px]:col-start-2 max-[520px]:justify-self-center max-[520px]:text-[22px] max-[520px]:tracking-[-1.1px] max-[360px]:text-[20px]" onClick={closeMenus} aria-label="HomeBridge home">
           <span>Home</span><span className="text-[#1877e8]">Bridge</span>
         </Link>
 
-        <nav className="flex h-full min-w-0 flex-1 items-stretch justify-center gap-[clamp(15px,2vw,34px)] max-[1240px]:hidden" aria-label="Main navigation">
+        <nav className="flex h-full min-w-0 flex-1 items-stretch justify-center gap-[clamp(10px,1.2vw,22px)] max-[1160px]:gap-1.5 max-[940px]:hidden" aria-label="Main navigation">
           {renderDesktopDropdown('explore', 'Explore')}
           {primaryLinks.map(({ href, label }) => (
             <Link key={href} href={href} className={linkClass(href)} aria-current={isActive(pathname, href) ? 'page' : undefined} onClick={closeMenus}>
@@ -301,7 +301,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
           {renderDesktopDropdown('why', 'Why HomeBridge')}
         </nav>
 
-        <div className="flex shrink-0 basis-[225px] items-center justify-end gap-[18px] self-stretch max-[1240px]:basis-auto max-[1240px]:gap-[13px] max-[520px]:col-start-3 max-[520px]:justify-self-end max-[520px]:gap-1.5">
+        <div className="flex shrink-0 basis-[225px] items-center justify-end gap-[18px] self-stretch max-[1160px]:basis-auto max-[1160px]:gap-2 max-[940px]:gap-[13px] max-[520px]:col-start-3 max-[520px]:justify-self-end max-[520px]:gap-1.5">
           <ThemeButton theme={theme} onToggle={toggleTheme} />
           {user ? (
             <div

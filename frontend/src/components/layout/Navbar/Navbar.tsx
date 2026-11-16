@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import styles from './Navbar.module.css';
 import { useComparisonCount } from '@/lib/comparison-store';
 
 type MenuKey = 'explore' | 'why' | 'profile';
@@ -19,22 +18,11 @@ type NavbarProps =
   | { user: NavbarUser; onLogout: () => void | Promise<void> };
 
 type IconName =
-  | 'search'
-  | 'filters'
-  | 'saved'
-  | 'compare'
-  | 'story'
-  | 'workflow'
-  | 'shield'
-  | 'help'
-  | 'user'
-  | 'settings'
-  | 'logout'
-  | 'sun'
-  | 'moon'
-  | 'chevron'
-  | 'menu'
-  | 'close';
+  | 'search' | 'filters' | 'saved' | 'compare' | 'story' | 'workflow'
+  | 'shield' | 'help' | 'user' | 'settings' | 'logout' | 'sun'
+  | 'moon' | 'chevron' | 'menu' | 'close';
+
+const classes = (...values: Array<string | false | undefined>) => values.filter(Boolean).join(' ');
 
 function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, ReactNode> = {
@@ -57,29 +45,14 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   };
 
   return (
-    <svg
-      aria-hidden="true"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
       {paths[name]}
     </svg>
   );
 }
 
 function initials(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('');
+  return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('');
 }
 
 function isActive(pathname: string, href: string) {
@@ -102,13 +75,17 @@ function MenuItem({
   onNavigate: () => void;
 }) {
   return (
-    <Link href={href} className={styles.menuItem} onClick={onNavigate}>
-      <span className={styles.menuIcon}><Icon name={icon} size={21} /></span>
-      <span className={styles.menuCopy}>
-        <span className={styles.menuTitle}>{title}</span>
-        <span className={styles.menuDescription}>{description}</span>
+    <Link
+      href={href}
+      className="flex min-w-0 items-center gap-3.5 rounded-lg px-2.5 py-3 text-base-content no-underline transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      onClick={onNavigate}
+    >
+      <span className="grid size-6 shrink-0 place-items-center"><Icon name={icon} size={21} /></span>
+      <span className="grid min-w-0 flex-1 gap-1">
+        <span className="text-sm font-semibold leading-tight">{title}</span>
+        <span className="text-[13px] leading-snug text-base-content/70">{description}</span>
       </span>
-      {badge && <span className={styles.compareBadge}>{badge}</span>}
+      {badge && <span className="shrink-0 rounded-md bg-primary/10 px-2 py-1 text-xs font-bold text-primary">{badge}</span>}
     </Link>
   );
 }
@@ -117,7 +94,7 @@ function ThemeButton({ theme, onToggle }: { theme: Theme; onToggle: () => void }
   return (
     <button
       type="button"
-      className={`btn btn-ghost btn-circle ${styles.themeButton}`}
+      className="btn btn-ghost btn-circle h-11 min-h-0 w-11 shrink-0 border border-base-content/15 bg-transparent p-0 text-base-content shadow-none hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
       onClick={onToggle}
       aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
       title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
@@ -126,6 +103,27 @@ function ThemeButton({ theme, onToggle }: { theme: Theme; onToggle: () => void }
     </button>
   );
 }
+
+const exploreItems = [
+  { href: '/listings', icon: 'search' as const, title: 'Browse Listings', description: 'Search and discover properties' },
+  { href: '/listings?filters=open', icon: 'filters' as const, title: 'Filters', description: 'Refine your search' },
+  { href: '/saved', icon: 'saved' as const, title: 'Saved', description: 'View saved properties' },
+  { href: '/compare', icon: 'compare' as const, title: 'Compare', description: 'Compare selected properties' },
+];
+
+const whyItems = [
+  { href: '/about', icon: 'story' as const, title: 'Our Story', description: 'Learn about our mission' },
+  { href: '/how-it-works', icon: 'workflow' as const, title: 'How It Works', description: 'Simple. Transparent. Secure.' },
+  { href: '/trust-and-safety', icon: 'shield' as const, title: 'Trust & Safety', description: 'Your security is our priority' },
+  { href: '/help', icon: 'help' as const, title: 'Help Center', description: 'Get support and answers' },
+];
+
+const primaryLinks = [
+  { href: '/recommendations', label: 'For You' },
+  { href: '/messages', label: 'Messages' },
+  { href: '/contracts', label: 'My Contracts' },
+  { href: '/payments', label: 'Payments' },
+];
 
 export default function Navbar({ user = null, onLogout }: NavbarProps) {
   const pathname = usePathname();
@@ -214,72 +212,74 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
     }
   };
 
-  const exploreItems = [
-    { href: '/listings', icon: 'search' as const, title: 'Browse Listings', description: 'Search and discover properties' },
-    { href: '/listings?filters=open', icon: 'filters' as const, title: 'Filters', description: 'Refine your search' },
-    { href: '/saved', icon: 'saved' as const, title: 'Saved', description: 'View saved properties' },
-    { href: '/compare', icon: 'compare' as const, title: 'Compare', description: 'Compare selected properties', badge: `${compareCount}/4` },
-  ];
-
-  const whyItems = [
-    { href: '/about', icon: 'story' as const, title: 'Our Story', description: 'Learn about our mission' },
-    { href: '/how-it-works', icon: 'workflow' as const, title: 'How It Works', description: 'Simple. Transparent. Secure.' },
-    { href: '/trust-and-safety', icon: 'shield' as const, title: 'Trust & Safety', description: 'Your security is our priority' },
-    { href: '/help', icon: 'help' as const, title: 'Help Center', description: 'Get support and answers' },
-  ];
-
-  const toggleMenu = (menu: MenuKey) => setOpenMenu((current) => current === menu ? null : menu);
-
-  const renderDropdown = (menu: 'explore' | 'why') => {
+  const renderDropdown = (menu: 'explore' | 'why', visible: boolean, mobile = false) => {
     const items = menu === 'explore' ? exploreItems : whyItems;
     return (
-      <div className={`card bg-base-100 ${styles.dropdownPanel} ${menu === 'why' ? styles.whyPanel : ''}`}>
+      <div
+        className={classes(
+          'card bg-base-100 z-50 grid gap-0.5 border border-base-content/10 p-3 shadow-xl transition-[opacity,transform,visibility] duration-150 motion-reduce:transition-none',
+          menu === 'why' ? 'w-[330px]' : 'w-[310px]',
+          mobile ? 'static w-full border-0 bg-transparent p-0 shadow-none transition-none' : 'absolute top-full left-[-19px]',
+          visible ? 'visible translate-y-0 opacity-100' : 'pointer-events-none invisible -translate-y-1 opacity-0',
+        )}
+        aria-hidden={!visible}
+      >
         {items.map((item) => (
-          <MenuItem key={item.title} {...item} onNavigate={closeMenus} />
+          <MenuItem
+            key={item.title}
+            {...item}
+            badge={item.title === 'Compare' ? `${compareCount}/4` : undefined}
+            onNavigate={closeMenus}
+          />
         ))}
       </div>
     );
   };
 
   const renderDesktopDropdown = (menu: 'explore' | 'why', label: string) => {
-    const active = menu === 'explore'
-      ? ['/listings', '/saved', '/compare'].some((route) => isActive(pathname, route))
-      : ['/about', '/how-it-works', '/trust-and-safety', '/help'].some((route) => isActive(pathname, route));
+    const activeRoutes = menu === 'explore'
+      ? ['/listings', '/saved', '/compare']
+      : ['/about', '/how-it-works', '/trust-and-safety', '/help'];
+    const active = activeRoutes.some((route) => isActive(pathname, route));
+    const expanded = openMenu === menu;
 
     return (
       <div
-        className={`${styles.navDropdown} ${active || openMenu === menu ? styles.navDropdownActive : ''}`}
+        className="relative flex items-stretch"
         onMouseEnter={() => setOpenMenu(menu)}
         onMouseLeave={() => setOpenMenu((current) => current === menu ? null : current)}
       >
         <button
           type="button"
-          className={`btn btn-ghost ${styles.navTrigger}`}
-          aria-expanded={openMenu === menu}
+          className={classes(
+            'btn btn-ghost relative h-full min-h-0 gap-2.5 rounded-none border-0 bg-transparent px-px text-[15px] font-medium text-base-content shadow-none transition-colors hover:bg-transparent hover:text-primary after:absolute after:inset-x-[-11px] after:bottom-0 after:h-0.5 after:scale-x-[.72] after:bg-primary after:opacity-0 after:transition-all after:duration-150',
+            active || expanded ? 'text-primary after:scale-x-100 after:opacity-100' : '',
+          )}
+          aria-expanded={expanded}
           aria-haspopup="true"
           onClick={() => setOpenMenu(menu)}
         >
           <span>{label}</span>
-          <Icon name="chevron" size={15} />
+          <span className={classes('transition-transform duration-150', expanded ? 'rotate-180' : '')}>
+            <Icon name="chevron" size={15} />
+          </span>
         </button>
-        {openMenu === menu && renderDropdown(menu)}
+        {renderDropdown(menu, expanded)}
       </div>
     );
   };
 
-  const primaryLinks = [
-    { href: '/recommendations', label: 'For You' },
-    { href: '/messages', label: 'Messages' },
-    { href: '/contracts', label: 'My Contracts' },
-    { href: '/payments', label: 'Payments' },
-  ];
+  const linkClass = (href: string) => classes(
+    'btn btn-ghost relative h-full min-h-0 rounded-none border-0 bg-transparent px-px text-[15px] font-medium text-base-content shadow-none transition-colors hover:bg-transparent hover:text-primary after:absolute after:inset-x-[-11px] after:bottom-0 after:h-0.5 after:scale-x-[.72] after:bg-primary after:opacity-0 after:transition-all after:duration-150',
+    isActive(pathname, href) ? 'text-primary after:scale-x-100 after:opacity-100' : '',
+  );
 
   return (
-    <header className={styles.header} ref={headerRef}>
-      <div className={styles.bar}>
+    <header ref={headerRef} className="relative z-50 flow-root">
+      <div className="mx-auto my-4 flex h-[78px] w-[calc(100%-32px)] max-w-[1500px] items-center rounded-[15px] border border-base-content/10 bg-base-100 px-8 text-base-content shadow-[0_5px_18px_rgba(12,23,38,0.07)] transition-colors max-[1240px]:h-[70px] max-[1240px]:px-5 max-[520px]:my-[10px] max-[520px]:h-16 max-[520px]:w-[calc(100%-20px)] max-[520px]:rounded-xl max-[520px]:px-3">
         <button
           type="button"
-          className={`btn btn-ghost btn-square ${styles.mobileToggle}`}
+          className="btn btn-ghost btn-square hidden h-[42px] min-h-0 w-[42px] rounded-[9px] border-0 bg-transparent p-0 text-base-content shadow-none hover:bg-primary/10 hover:text-primary max-[1240px]:inline-flex max-[520px]:h-[42px] max-[520px]:w-[42px]"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((current) => !current)}
@@ -287,37 +287,31 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
           <Icon name={mobileOpen ? 'close' : 'menu'} size={22} />
         </button>
 
-        <Link href="/" className={styles.wordmark} onClick={closeMenus} aria-label="HomeBridge home">
-          <span>Home</span><span className={styles.brand}>Bridge</span>
+        <Link href="/" className="inline-flex w-fit shrink-0 basis-[225px] items-center whitespace-nowrap text-[29px] font-extrabold leading-none tracking-[-1.35px] text-base-content no-underline max-[1240px]:basis-auto max-[1240px]:text-[26px] max-[520px]:text-[23px] max-[520px]:tracking-[-1.1px]" onClick={closeMenus} aria-label="HomeBridge home">
+          <span>Home</span><span className="text-[#1877e8]">Bridge</span>
         </Link>
 
-        <nav className={styles.desktopNav} aria-label="Main navigation">
+        <nav className="flex h-full min-w-0 flex-1 items-stretch justify-center gap-[clamp(15px,2vw,34px)] max-[1240px]:hidden" aria-label="Main navigation">
           {renderDesktopDropdown('explore', 'Explore')}
           {primaryLinks.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              className={`${styles.navLink} ${isActive(pathname, href) ? styles.navLinkActive : ''}`}
-              aria-current={isActive(pathname, href) ? 'page' : undefined}
-              onClick={closeMenus}
-            >
+            <Link key={href} href={href} className={linkClass(href)} aria-current={isActive(pathname, href) ? 'page' : undefined} onClick={closeMenus}>
               {label}
             </Link>
           ))}
           {renderDesktopDropdown('why', 'Why HomeBridge')}
         </nav>
 
-        <div className={styles.actions}>
+        <div className="flex shrink-0 basis-[225px] items-center justify-end gap-[18px] self-stretch max-[1240px]:basis-auto max-[1240px]:gap-[13px] max-[520px]:gap-2">
           <ThemeButton theme={theme} onToggle={toggleTheme} />
           {user ? (
             <div
-              className={`${styles.navDropdown} ${styles.profileDropdown}`}
+              className="relative flex h-full items-center"
               onMouseEnter={() => setOpenMenu('profile')}
               onMouseLeave={() => setOpenMenu((current) => current === 'profile' ? null : current)}
             >
               <button
                 type="button"
-                className={`btn btn-ghost ${styles.profileTrigger}`}
+                className="btn btn-ghost h-auto min-h-0 gap-2.5 border-0 bg-transparent p-0 text-base-content shadow-none hover:bg-transparent hover:text-primary"
                 aria-label={`Open ${user.name}'s account menu`}
                 aria-expanded={openMenu === 'profile'}
                 aria-haspopup="true"
@@ -326,79 +320,69 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
                 {user.avatarUrl ? (
                   // The profile image is supplied by the existing auth integration.
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img className={styles.avatar} src={user.avatarUrl} alt="" />
+                  <img className="size-[42px] rounded-full border border-base-content/15 object-cover" src={user.avatarUrl} alt="" />
                 ) : (
-                  <span className={styles.avatarFallback}>{initials(user.name)}</span>
+                  <span className="grid size-[42px] place-items-center rounded-full border border-base-content/15 bg-base-200 text-[13px] font-bold text-base-content">{initials(user.name)}</span>
                 )}
                 <Icon name="chevron" size={15} />
               </button>
-              {openMenu === 'profile' && (
-                <div className={`card bg-base-100 ${styles.dropdownPanel} ${styles.profilePanel}`}>
-                  <div className={styles.profileIdentity}>{user.name}</div>
-                  <MenuItem href="/profile" icon="user" title="Profile" description="Manage your profile" onNavigate={closeMenus} />
-                  <MenuItem href="/settings" icon="settings" title="Settings" description="Account preferences" onNavigate={closeMenus} />
-                  {onLogout && (
-                    <button
-                      type="button"
-                      className={`${styles.menuItem} ${styles.logoutItem}`}
-                      onClick={() => { closeMenus(); void onLogout(); }}
-                    >
-                      <span className={styles.menuIcon}><Icon name="logout" size={21} /></span>
-                      <span className={styles.menuCopy}>
-                        <span className={styles.menuTitle}>Logout</span>
-                        <span className={styles.menuDescription}>Sign out of your account</span>
-                      </span>
-                    </button>
-                  )}
-                </div>
-              )}
+              <div
+                className={classes(
+                  'card bg-base-100 absolute top-full right-[-10px] z-50 grid w-[292px] gap-0.5 border border-base-content/10 p-3 shadow-xl transition-[opacity,transform,visibility] duration-150 motion-reduce:transition-none',
+                  openMenu === 'profile' ? 'visible translate-y-0 opacity-100' : 'pointer-events-none invisible -translate-y-1 opacity-0',
+                )}
+                aria-hidden={openMenu !== 'profile'}
+              >
+                <div className="border-b border-base-content/10 px-2.5 pb-3 pt-1 text-[13px] font-semibold">{user.name}</div>
+                <MenuItem href="/profile" icon="user" title="Profile" description="Manage your profile" onNavigate={closeMenus} />
+                <MenuItem href="/settings" icon="settings" title="Settings" description="Account preferences" onNavigate={closeMenus} />
+                {onLogout && (
+                  <button type="button" className="flex w-full items-center gap-3.5 rounded-lg border-0 border-t border-base-content/10 bg-transparent px-2.5 py-3 pt-4 text-left text-base-content hover:bg-primary/10" onClick={() => { closeMenus(); void onLogout(); }}>
+                    <span className="grid size-6 shrink-0 place-items-center"><Icon name="logout" size={21} /></span>
+                    <span className="grid gap-1">
+                      <span className="text-sm font-semibold leading-tight">Logout</span>
+                      <span className="text-[13px] leading-snug text-base-content/70">Sign out of your account</span>
+                    </span>
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
-            <div className={styles.authActions}>
-              <Link href="/login" className={styles.signIn} onClick={closeMenus}>Sign in</Link>
-              <Link href="/register/buyer" className={`btn btn-primary ${styles.register}`} onClick={closeMenus}>Register</Link>
+            <div className="flex items-center gap-4 whitespace-nowrap max-[520px]:gap-2.5">
+              <Link href="/login" className="text-sm font-semibold text-base-content no-underline hover:text-primary max-[520px]:text-[13px]" onClick={closeMenus}>Sign in</Link>
+              <Link href="/register/buyer" className="btn btn-primary h-[42px] min-h-0 rounded-lg border border-[#1877e8] bg-[#1877e8] px-[18px] text-sm font-semibold text-white no-underline shadow-none hover:border-[#1267ca] hover:bg-[#1267ca] max-[520px]:h-[38px] max-[520px]:px-3 max-[520px]:text-[13px]" onClick={closeMenus}>Register</Link>
             </div>
           )}
         </div>
       </div>
 
       {mobileOpen && (
-        <nav className={`card bg-base-100 ${styles.mobilePanel}`} aria-label="Mobile navigation">
-          <button
-            type="button"
-            className={styles.mobileSectionTrigger}
-            aria-expanded={openMenu === 'explore'}
-            onClick={() => toggleMenu('explore')}
-          >
+        <nav className="card bg-base-100 absolute top-[calc(100%-16px)] right-4 left-4 z-50 grid max-h-[min(78vh,680px)] gap-0.5 overflow-y-auto rounded-[14px] border border-base-content/10 p-3 text-base-content shadow-xl max-[520px]:top-[calc(100%-10px)] max-[520px]:right-[10px] max-[520px]:left-[10px]" aria-label="Mobile navigation">
+          <button type="button" className="btn btn-ghost flex min-h-[45px] w-full justify-between rounded-lg border-0 bg-transparent px-3 text-left text-sm font-medium text-base-content shadow-none hover:bg-primary/10 hover:text-primary" aria-expanded={openMenu === 'explore'} onClick={() => setOpenMenu((current) => current === 'explore' ? null : 'explore')}>
             Explore <Icon name="chevron" size={16} />
           </button>
-          {openMenu === 'explore' && <div className={styles.mobileSubmenu}>{renderDropdown('explore')}</div>}
+          {openMenu === 'explore' && <div className="grid gap-0.5 py-1 pl-2">{renderDropdown('explore', true, true)}</div>}
 
           {primaryLinks.map(({ href, label }) => (
-            <Link key={href} href={href} className={styles.mobileLink} onClick={closeMenus}>{label}</Link>
+            <Link key={href} href={href} className="flex min-h-[45px] items-center rounded-lg px-3 text-sm font-medium text-base-content no-underline hover:bg-primary/10 hover:text-primary" onClick={closeMenus}>{label}</Link>
           ))}
 
-          <button
-            type="button"
-            className={styles.mobileSectionTrigger}
-            aria-expanded={openMenu === 'why'}
-            onClick={() => toggleMenu('why')}
-          >
+          <button type="button" className="btn btn-ghost flex min-h-[45px] w-full justify-between rounded-lg border-0 bg-transparent px-3 text-left text-sm font-medium text-base-content shadow-none hover:bg-primary/10 hover:text-primary" aria-expanded={openMenu === 'why'} onClick={() => setOpenMenu((current) => current === 'why' ? null : 'why')}>
             Why HomeBridge <Icon name="chevron" size={16} />
           </button>
-          {openMenu === 'why' && <div className={styles.mobileSubmenu}>{renderDropdown('why')}</div>}
+          {openMenu === 'why' && <div className="grid gap-0.5 py-1 pl-2">{renderDropdown('why', true, true)}</div>}
 
           {user ? (
             <>
-              <div className={styles.mobileUser}>{user.name}</div>
-              <Link href="/profile" className={styles.mobileLink} onClick={closeMenus}>Profile</Link>
-              <Link href="/settings" className={styles.mobileLink} onClick={closeMenus}>Settings</Link>
-              {onLogout && <button type="button" className={styles.mobileLink} onClick={() => { closeMenus(); void onLogout(); }}>Logout</button>}
+              <div className="mt-2 border-t border-base-content/10 px-3 pb-1 pt-3 text-[13px] font-semibold">{user.name}</div>
+              <Link href="/profile" className="flex min-h-[45px] items-center rounded-lg px-3 text-sm text-base-content no-underline hover:bg-primary/10" onClick={closeMenus}>Profile</Link>
+              <Link href="/settings" className="flex min-h-[45px] items-center rounded-lg px-3 text-sm text-base-content no-underline hover:bg-primary/10" onClick={closeMenus}>Settings</Link>
+              {onLogout && <button type="button" className="flex min-h-[45px] items-center rounded-lg border-0 bg-transparent px-3 text-left text-sm text-base-content hover:bg-primary/10" onClick={() => { closeMenus(); void onLogout(); }}>Logout</button>}
             </>
           ) : (
-            <div className={styles.mobileAuthActions}>
-              <Link href="/login" className={styles.signIn} onClick={closeMenus}>Sign in</Link>
-              <Link href="/register/buyer" className={`btn btn-primary ${styles.register}`} onClick={closeMenus}>Register</Link>
+            <div className="mt-2 flex gap-3 border-t border-base-content/10 px-2 pt-3">
+              <Link href="/login" className="self-center text-sm font-semibold text-base-content no-underline hover:text-primary" onClick={closeMenus}>Sign in</Link>
+              <Link href="/register/buyer" className="btn btn-primary h-[38px] min-h-0 rounded-lg border border-[#1877e8] bg-[#1877e8] px-3 text-[13px] font-semibold text-white no-underline shadow-none hover:border-[#1267ca] hover:bg-[#1267ca]" onClick={closeMenus}>Register</Link>
             </div>
           )}
         </nav>

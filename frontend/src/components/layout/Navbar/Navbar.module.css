@@ -144,6 +144,8 @@
 .themeButton {
   width: 44px;
   height: 44px;
+  min-height: 0;
+  padding: 0;
   border-radius: 50%;
 }
 
@@ -178,10 +180,10 @@
   justify-content: center;
   min-height: 42px;
   padding: 0 18px;
-  border: 1px solid #1877e8;
+  border: 1px solid var(--color-primary);
   border-radius: 8px;
-  background: #1877e8;
-  color: #fff;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
   font-size: 14px;
   font-weight: 620;
   text-decoration: none;
@@ -204,7 +206,6 @@
   padding: 12px;
   border: 1px solid color-mix(in srgb, var(--color-base-content) 9%, transparent);
   border-radius: 13px;
-  background: var(--color-base-100);
   box-shadow: 0 12px 34px rgb(14 27 44 / 14%);
   animation: menuIn 140ms ease both;
 }
@@ -284,6 +285,8 @@
 
 .profileTrigger {
   gap: 10px;
+  min-height: 0;
+  height: auto;
   padding: 0;
   border: 0;
 }
@@ -337,6 +340,8 @@
 .mobileToggle {
   width: 42px;
   height: 42px;
+  min-height: 0;
+  padding: 0;
   border: 0;
   border-radius: 9px;
 }
@@ -395,7 +400,6 @@
     padding: 12px;
     border: 1px solid color-mix(in srgb, var(--color-base-content) 10%, transparent);
     border-radius: 14px;
-    background: var(--color-base-100);
     box-shadow: 0 14px 36px rgb(14 27 44 / 16%);
     color: var(--color-base-content);
     animation: menuIn 140ms ease both;

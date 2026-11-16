@@ -117,7 +117,7 @@ function ThemeButton({ theme, onToggle }: { theme: Theme; onToggle: () => void }
   return (
     <button
       type="button"
-      className={styles.themeButton}
+      className={`btn btn-ghost btn-circle ${styles.themeButton}`}
       onClick={onToggle}
       aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
       title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
@@ -233,7 +233,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
   const renderDropdown = (menu: 'explore' | 'why') => {
     const items = menu === 'explore' ? exploreItems : whyItems;
     return (
-      <div className={`${styles.dropdownPanel} ${menu === 'why' ? styles.whyPanel : ''}`}>
+      <div className={`card bg-base-100 ${styles.dropdownPanel} ${menu === 'why' ? styles.whyPanel : ''}`}>
         {items.map((item) => (
           <MenuItem key={item.title} {...item} onNavigate={closeMenus} />
         ))}
@@ -254,7 +254,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
       >
         <button
           type="button"
-          className={styles.navTrigger}
+          className={`btn btn-ghost ${styles.navTrigger}`}
           aria-expanded={openMenu === menu}
           aria-haspopup="true"
           onClick={() => setOpenMenu(menu)}
@@ -279,7 +279,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
       <div className={styles.bar}>
         <button
           type="button"
-          className={styles.mobileToggle}
+          className={`btn btn-ghost btn-square ${styles.mobileToggle}`}
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((current) => !current)}
@@ -317,7 +317,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
             >
               <button
                 type="button"
-                className={styles.profileTrigger}
+                className={`btn btn-ghost ${styles.profileTrigger}`}
                 aria-label={`Open ${user.name}'s account menu`}
                 aria-expanded={openMenu === 'profile'}
                 aria-haspopup="true"
@@ -333,7 +333,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
                 <Icon name="chevron" size={15} />
               </button>
               {openMenu === 'profile' && (
-                <div className={`${styles.dropdownPanel} ${styles.profilePanel}`}>
+                <div className={`card bg-base-100 ${styles.dropdownPanel} ${styles.profilePanel}`}>
                   <div className={styles.profileIdentity}>{user.name}</div>
                   <MenuItem href="/profile" icon="user" title="Profile" description="Manage your profile" onNavigate={closeMenus} />
                   <MenuItem href="/settings" icon="settings" title="Settings" description="Account preferences" onNavigate={closeMenus} />
@@ -356,14 +356,14 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
           ) : (
             <div className={styles.authActions}>
               <Link href="/login" className={styles.signIn} onClick={closeMenus}>Sign in</Link>
-              <Link href="/register/buyer" className={styles.register} onClick={closeMenus}>Register</Link>
+              <Link href="/register/buyer" className={`btn btn-primary ${styles.register}`} onClick={closeMenus}>Register</Link>
             </div>
           )}
         </div>
       </div>
 
       {mobileOpen && (
-        <nav className={styles.mobilePanel} aria-label="Mobile navigation">
+        <nav className={`card bg-base-100 ${styles.mobilePanel}`} aria-label="Mobile navigation">
           <button
             type="button"
             className={styles.mobileSectionTrigger}
@@ -398,7 +398,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
           ) : (
             <div className={styles.mobileAuthActions}>
               <Link href="/login" className={styles.signIn} onClick={closeMenus}>Sign in</Link>
-              <Link href="/register/buyer" className={styles.register} onClick={closeMenus}>Register</Link>
+              <Link href="/register/buyer" className={`btn btn-primary ${styles.register}`} onClick={closeMenus}>Register</Link>
             </div>
           )}
         </nav>

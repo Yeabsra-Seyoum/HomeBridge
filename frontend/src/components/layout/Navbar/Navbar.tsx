@@ -94,7 +94,7 @@ function ThemeButton({ theme, onToggle }: { theme: Theme; onToggle: () => void }
   return (
     <button
       type="button"
-      className="btn btn-ghost btn-circle h-11 min-h-0 w-11 shrink-0 border border-base-content/15 bg-transparent p-0 text-base-content shadow-none hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
+      className="btn btn-ghost btn-circle h-11 min-h-0 w-11 shrink-0 border border-base-content/15 bg-transparent p-0 text-base-content shadow-none hover:border-primary/50 hover:bg-primary/10 hover:text-primary max-[520px]:h-10 max-[520px]:w-10"
       onClick={onToggle}
       aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
       title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
@@ -276,10 +276,10 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
   return (
     <header ref={headerRef} className="relative z-50 flow-root">
-      <div className="mx-auto my-4 flex h-[78px] w-[calc(100%-32px)] max-w-[1500px] items-center rounded-[15px] border border-base-content/10 bg-base-100 px-8 text-base-content shadow-[0_5px_18px_rgba(12,23,38,0.07)] transition-colors max-[1240px]:h-[70px] max-[1240px]:px-5 max-[520px]:my-[10px] max-[520px]:h-16 max-[520px]:w-[calc(100%-20px)] max-[520px]:rounded-xl max-[520px]:px-3">
+      <div className="mx-auto my-4 flex h-[78px] w-[calc(100%-32px)] max-w-[1500px] items-center rounded-[15px] border border-base-content/10 bg-base-100 px-8 text-base-content shadow-[0_5px_18px_rgba(12,23,38,0.07)] transition-colors max-[1240px]:h-[70px] max-[1240px]:justify-between max-[1240px]:px-5 max-[520px]:my-[10px] max-[520px]:grid max-[520px]:h-16 max-[520px]:w-[calc(100%-20px)] max-[520px]:grid-cols-[40px_minmax(0,1fr)_auto] max-[520px]:gap-1 max-[520px]:rounded-xl max-[520px]:px-3 max-[360px]:grid-cols-[36px_minmax(0,1fr)_auto] max-[360px]:px-2">
         <button
           type="button"
-          className="btn btn-ghost btn-square hidden h-[42px] min-h-0 w-[42px] rounded-[9px] border-0 bg-transparent p-0 text-base-content shadow-none hover:bg-primary/10 hover:text-primary max-[1240px]:inline-flex max-[520px]:h-[42px] max-[520px]:w-[42px]"
+          className="btn btn-ghost btn-square hidden h-[42px] min-h-0 w-[42px] rounded-[9px] border-0 bg-transparent p-0 text-base-content shadow-none hover:bg-primary/10 hover:text-primary max-[1240px]:inline-flex max-[520px]:col-start-1 max-[520px]:h-10 max-[520px]:w-10 max-[360px]:h-9 max-[360px]:w-9"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((current) => !current)}
@@ -287,7 +287,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
           <Icon name={mobileOpen ? 'close' : 'menu'} size={22} />
         </button>
 
-        <Link href="/" className="inline-flex w-fit shrink-0 basis-[225px] items-center whitespace-nowrap text-[29px] font-extrabold leading-none tracking-[-1.35px] text-base-content no-underline max-[1240px]:basis-auto max-[1240px]:text-[26px] max-[520px]:text-[23px] max-[520px]:tracking-[-1.1px]" onClick={closeMenus} aria-label="HomeBridge home">
+        <Link href="/" className="inline-flex w-fit shrink-0 basis-[225px] items-center whitespace-nowrap text-[29px] font-extrabold leading-none tracking-[-1.35px] text-base-content no-underline max-[1240px]:basis-auto max-[1240px]:text-[26px] max-[520px]:col-start-2 max-[520px]:justify-self-center max-[520px]:text-[22px] max-[520px]:tracking-[-1.1px] max-[360px]:text-[20px]" onClick={closeMenus} aria-label="HomeBridge home">
           <span>Home</span><span className="text-[#1877e8]">Bridge</span>
         </Link>
 
@@ -301,7 +301,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
           {renderDesktopDropdown('why', 'Why HomeBridge')}
         </nav>
 
-        <div className="flex shrink-0 basis-[225px] items-center justify-end gap-[18px] self-stretch max-[1240px]:basis-auto max-[1240px]:gap-[13px] max-[520px]:gap-2">
+        <div className="flex shrink-0 basis-[225px] items-center justify-end gap-[18px] self-stretch max-[1240px]:basis-auto max-[1240px]:gap-[13px] max-[520px]:col-start-3 max-[520px]:justify-self-end max-[520px]:gap-1.5">
           <ThemeButton theme={theme} onToggle={toggleTheme} />
           {user ? (
             <div
@@ -348,9 +348,9 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-4 whitespace-nowrap max-[520px]:gap-2.5">
-              <Link href="/login" className="text-sm font-semibold text-base-content no-underline hover:text-primary max-[520px]:text-[13px]" onClick={closeMenus}>Sign in</Link>
-              <Link href="/register/buyer" className="btn btn-primary h-[42px] min-h-0 rounded-lg border border-[#1877e8] bg-[#1877e8] px-[18px] text-sm font-semibold text-white no-underline shadow-none hover:border-[#1267ca] hover:bg-[#1267ca] max-[520px]:h-[38px] max-[520px]:px-3 max-[520px]:text-[13px]" onClick={closeMenus}>Register</Link>
+            <div className="flex items-center gap-4 whitespace-nowrap max-[520px]:gap-2 max-[360px]:gap-0">
+              <Link href="/login" className="text-sm font-semibold text-base-content no-underline hover:text-primary max-[520px]:text-[13px] max-[360px]:hidden" onClick={closeMenus}>Sign in</Link>
+              <Link href="/register/buyer" className="btn btn-primary h-[42px] min-h-0 rounded-lg border border-[#1877e8] bg-[#1877e8] px-[18px] text-sm font-semibold text-white no-underline shadow-none hover:border-[#1267ca] hover:bg-[#1267ca] max-[520px]:h-[38px] max-[520px]:px-2.5 max-[520px]:text-[13px] max-[360px]:h-9 max-[360px]:px-2 max-[360px]:text-xs" onClick={closeMenus}>Register</Link>
             </div>
           )}
         </div>

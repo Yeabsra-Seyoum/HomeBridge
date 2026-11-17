@@ -337,7 +337,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
   return (
     <header ref={headerRef} className="relative z-50 flow-root">
-      <div className="mx-auto my-4 flex h-[78px] w-[calc(100%-32px)] max-w-[1500px] items-center rounded-[15px] border border-base-content/10 bg-base-100 px-8 text-base-content shadow-[0_5px_18px_rgba(12,23,38,0.07)] transition-colors max-[1160px]:px-3 max-[940px]:h-[70px] max-[940px]:justify-between max-[940px]:px-5 max-[520px]:my-[10px] max-[520px]:grid max-[520px]:h-16 max-[520px]:w-[calc(100%-20px)] max-[520px]:grid-cols-[40px_minmax(0,1fr)_auto] max-[520px]:gap-1 max-[520px]:rounded-xl max-[520px]:px-3 max-[360px]:grid-cols-[36px_minmax(0,1fr)_auto] max-[360px]:px-2">
+      <div className="mx-auto my-4 flex h-[78px] w-[calc(100%-32px)] max-w-[1500px] items-center rounded-[15px] border border-base-content/10 bg-base-100 px-8 text-base-content shadow-[0_5px_18px_color-mix(in_srgb,var(--color-base-content)_7%,transparent)] transition-colors max-[1160px]:px-3 max-[940px]:h-[70px] max-[940px]:justify-between max-[940px]:px-5 max-[520px]:my-[10px] max-[520px]:grid max-[520px]:h-16 max-[520px]:w-[calc(100%-20px)] max-[520px]:grid-cols-[40px_minmax(0,1fr)_auto] max-[520px]:gap-1 max-[520px]:rounded-xl max-[520px]:px-3 max-[360px]:grid-cols-[36px_minmax(0,1fr)_auto] max-[360px]:px-2">
         <button
           type="button"
           className="btn btn-ghost btn-square hidden h-[42px] min-h-0 w-[42px] rounded-[9px] border-0 bg-transparent p-0 text-base-content shadow-none hover:bg-primary/10 hover:text-primary max-[940px]:inline-flex max-[520px]:col-start-1 max-[520px]:h-10 max-[520px]:w-10 max-[360px]:h-9 max-[360px]:w-9"
@@ -357,7 +357,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
           aria-label="HomeBridge home"
         >
           <span>Home</span>
-          <span className="text-[#1877e8]">Bridge</span>
+          <span className="text-primary">Bridge</span>
         </Link>
 
         <nav
@@ -475,7 +475,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
               </Link>
               <Link
                 href="/register/buyer"
-                className="btn btn-primary h-[42px] min-h-0 rounded-lg border border-[#1877e8] bg-[#1877e8] px-[18px] text-sm font-semibold text-white no-underline shadow-none hover:border-[#1267ca] hover:bg-[#1267ca] max-[520px]:h-[38px] max-[520px]:px-2.5 max-[520px]:text-[13px] max-[360px]:h-9 max-[360px]:px-2 max-[360px]:text-xs"
+                className="btn btn-primary h-[42px] min-h-0 rounded-lg px-[18px] text-sm font-semibold no-underline shadow-none max-[520px]:h-[38px] max-[520px]:px-2.5 max-[520px]:text-[13px] max-[360px]:h-9 max-[360px]:px-2 max-[360px]:text-xs"
                 onClick={closeMenus}
               >
                 Register
@@ -578,7 +578,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
               </Link>
               <Link
                 href="/register/buyer"
-                className="btn btn-primary h-[38px] min-h-0 rounded-lg border border-[#1877e8] bg-[#1877e8] px-3 text-[13px] font-semibold text-white no-underline shadow-none hover:border-[#1267ca] hover:bg-[#1267ca]"
+                className="btn btn-primary h-[38px] min-h-0 rounded-lg px-3 text-[13px] font-semibold no-underline shadow-none"
                 onClick={closeMenus}
               >
                 Register

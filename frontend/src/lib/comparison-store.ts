@@ -29,6 +29,16 @@ export function setComparedPropertyIds(ids: string[]) {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
+// Adds the property if there is room, or removes it if it is already compared.
+export function toggleComparedProperty(id: string) {
+  const ids = getComparedPropertyIds();
+  if (ids.includes(id)) {
+    setComparedPropertyIds(ids.filter((current) => current !== id));
+  } else if (ids.length < MAX_COMPARISONS) {
+    setComparedPropertyIds([...ids, id]);
+  }
+}
+
 function subscribe(onStoreChange: () => void) {
   if (typeof window === 'undefined') return () => {};
   window.addEventListener('storage', onStoreChange);
@@ -45,4 +55,16 @@ function getSnapshot() {
 
 export function useComparisonCount() {
   return useSyncExternalStore(subscribe, getSnapshot, () => 0);
+}
+
+export function useIsCompared(id: string) {
+  return useSyncExternalStore(
+    subscribe,
+    () => getComparedPropertyIds().includes(id),
+    () => false,
+  );
+}
+
+export function useIsComparisonFull() {
+  return useComparisonCount() >= MAX_COMPARISONS;
 }

@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useComparisonCount } from '@/lib/comparison-store';
+import { Icon, type IconName } from '@/components/ui/Icon';
 
 type MenuKey = 'explore' | 'why' | 'profile';
 type Theme = 'light' | 'dark';
@@ -17,42 +18,17 @@ type NavbarProps =
   | { user?: null; onLogout?: never }
   | { user: NavbarUser; onLogout: () => void | Promise<void> };
 
-type IconName =
-  | 'search' | 'filters' | 'saved' | 'compare' | 'story' | 'workflow'
-  | 'shield' | 'help' | 'user' | 'settings' | 'logout' | 'sun'
-  | 'moon' | 'chevron' | 'menu' | 'close';
-
-const classes = (...values: Array<string | false | undefined>) => values.filter(Boolean).join(' ');
-
-function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
-  const paths: Record<IconName, ReactNode> = {
-    search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
-    filters: <><path d="M4 7h9m4 0h3M4 17h3m4 0h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>,
-    saved: <path d="M20.8 8.6c0 4.4-8.8 10-8.8 10s-8.8-5.6-8.8-10a4.6 4.6 0 0 1 8.8-1.8 4.6 4.6 0 0 1 8.8 1.8Z" />,
-    compare: <><path d="M12 3v18M5 7h14M7 7l-4 8h8L7 7Zm10 0-4 8h8l-4-8ZM4 21h16" /></>,
-    story: <><path d="M4 21V7l4-3v17M8 8h12v13H8" /><path d="M12 12h1m3 0h1m-5 4h1m3 0h1" /></>,
-    workflow: <><circle cx="6" cy="6" r="2" /><circle cx="18" cy="6" r="2" /><circle cx="12" cy="18" r="2" /><path d="M8 6h6a4 4 0 0 1 4 4v0M8 7.5l2.5 7" /></>,
-    shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
-    help: <><circle cx="12" cy="12" r="9" /><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1 1.1-2 1.3-2 3m0 3h.01" /></>,
-    user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
-    settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1-.1 1.9Z" transform="translate(-1 -1)" /></>,
-    logout: <><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></>,
-    sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></>,
-    moon: <path d="M20.8 14.2A8.8 8.8 0 0 1 9.8 3.2 8.9 8.9 0 1 0 20.8 14.2Z" />,
-    chevron: <path d="m6 9 6 6 6-6" />,
-    menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
-    close: <><path d="m6 6 12 12M18 6 6 18" /></>,
-  };
-
-  return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      {paths[name]}
-    </svg>
-  );
-}
+// Utility function to combine class names, filtering out falsy values.
+const classes = (...values: Array<string | false | undefined>) =>
+  values.filter(Boolean).join(' ');
 
 function initials(name: string) {
-  return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('');
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('');
 }
 
 function isActive(pathname: string, href: string) {
@@ -80,17 +56,31 @@ function MenuItem({
       className="flex min-w-0 items-center gap-3.5 rounded-lg px-2.5 py-3 text-base-content no-underline transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       onClick={onNavigate}
     >
-      <span className="grid size-6 shrink-0 place-items-center"><Icon name={icon} size={21} /></span>
+      <span className="grid size-6 shrink-0 place-items-center">
+        <Icon name={icon} size={21} />
+      </span>
       <span className="grid min-w-0 flex-1 gap-1">
         <span className="text-sm font-semibold leading-tight">{title}</span>
-        <span className="text-[13px] leading-snug text-base-content/70">{description}</span>
+        <span className="text-[13px] leading-snug text-base-content/70">
+          {description}
+        </span>
       </span>
-      {badge && <span className="shrink-0 rounded-md bg-primary/10 px-2 py-1 text-xs font-bold text-primary">{badge}</span>}
+      {badge && (
+        <span className="shrink-0 rounded-md bg-primary/10 px-2 py-1 text-xs font-bold text-primary">
+          {badge}
+        </span>
+      )}
     </Link>
   );
 }
 
-function ThemeButton({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
+function ThemeButton({
+  theme,
+  onToggle,
+}: {
+  theme: Theme;
+  onToggle: () => void;
+}) {
   return (
     <button
       type="button"
@@ -105,17 +95,57 @@ function ThemeButton({ theme, onToggle }: { theme: Theme; onToggle: () => void }
 }
 
 const exploreItems = [
-  { href: '/listings', icon: 'search' as const, title: 'Browse Listings', description: 'Search and discover properties' },
-  { href: '/listings?filters=open', icon: 'filters' as const, title: 'Filters', description: 'Refine your search' },
-  { href: '/saved', icon: 'saved' as const, title: 'Saved', description: 'View saved properties' },
-  { href: '/compare', icon: 'compare' as const, title: 'Compare', description: 'Compare selected properties' },
+  {
+    href: '/listings',
+    icon: 'search' as const,
+    title: 'Browse Listings',
+    description: 'Search and discover properties',
+  },
+  {
+    href: '/listings?filters=open',
+    icon: 'filters' as const,
+    title: 'Filters',
+    description: 'Refine your search',
+  },
+  {
+    href: '/saved',
+    icon: 'saved' as const,
+    title: 'Saved',
+    description: 'View saved properties',
+  },
+  {
+    href: '/compare',
+    icon: 'compare' as const,
+    title: 'Compare',
+    description: 'Compare selected properties',
+  },
 ];
 
 const whyItems = [
-  { href: '/about', icon: 'story' as const, title: 'Our Story', description: 'Learn about our mission' },
-  { href: '/how-it-works', icon: 'workflow' as const, title: 'How It Works', description: 'Simple. Transparent. Secure.' },
-  { href: '/trust-and-safety', icon: 'shield' as const, title: 'Trust & Safety', description: 'Your security is our priority' },
-  { href: '/help', icon: 'help' as const, title: 'Help Center', description: 'Get support and answers' },
+  {
+    href: '/about',
+    icon: 'story' as const,
+    title: 'Our Story',
+    description: 'Learn about our mission',
+  },
+  {
+    href: '/how-it-works',
+    icon: 'workflow' as const,
+    title: 'How It Works',
+    description: 'Simple. Transparent. Secure.',
+  },
+  {
+    href: '/trust-and-safety',
+    icon: 'shield' as const,
+    title: 'Trust & Safety',
+    description: 'Your security is our priority',
+  },
+  {
+    href: '/help',
+    icon: 'help' as const,
+    title: 'Help Center',
+    description: 'Get support and answers',
+  },
 ];
 
 const primaryLinks = [
@@ -147,7 +177,13 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
     }
 
     const media = window.matchMedia('(prefers-color-scheme: dark)');
-    applyTheme(savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : media.matches ? 'dark' : 'light');
+    applyTheme(
+      savedTheme === 'light' || savedTheme === 'dark'
+        ? savedTheme
+        : media.matches
+          ? 'dark'
+          : 'light',
+    );
 
     const onSystemThemeChange = (event: MediaQueryListEvent) => {
       try {
@@ -160,7 +196,8 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
     const onStorage = (event: StorageEvent) => {
       if (event.key !== 'homebridge-theme') return;
-      if (event.newValue === 'dark' || event.newValue === 'light') applyTheme(event.newValue);
+      if (event.newValue === 'dark' || event.newValue === 'light')
+        applyTheme(event.newValue);
       else applyTheme(media.matches ? 'dark' : 'light');
     };
 
@@ -176,7 +213,10 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
     if (!openMenu && !mobileOpen) return;
 
     const onPointerDown = (event: PointerEvent) => {
-      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
+      if (
+        headerRef.current &&
+        !headerRef.current.contains(event.target as Node)
+      ) {
         setOpenMenu(null);
         setMobileOpen(false);
       }
@@ -212,15 +252,23 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
     }
   };
 
-  const renderDropdown = (menu: 'explore' | 'why', visible: boolean, mobile = false) => {
+  const renderDropdown = (
+    menu: 'explore' | 'why',
+    visible: boolean,
+    mobile = false,
+  ) => {
     const items = menu === 'explore' ? exploreItems : whyItems;
     return (
       <div
         className={classes(
           'card bg-base-100 z-50 grid gap-0.5 border border-base-content/10 p-3 shadow-xl transition-[opacity,transform,visibility] duration-150 motion-reduce:transition-none',
           menu === 'why' ? 'w-[330px]' : 'w-[310px]',
-          mobile ? 'static w-full border-0 bg-transparent p-0 shadow-none transition-none' : 'absolute top-full left-[-19px]',
-          visible ? 'visible translate-y-0 opacity-100' : 'pointer-events-none invisible -translate-y-1 opacity-0',
+          mobile
+            ? 'static w-full border-0 bg-transparent p-0 shadow-none transition-none'
+            : 'absolute top-full left-[-19px]',
+          visible
+            ? 'visible translate-y-0 opacity-100'
+            : 'pointer-events-none invisible -translate-y-1 opacity-0',
         )}
         aria-hidden={!visible}
       >
@@ -237,9 +285,10 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
   };
 
   const renderDesktopDropdown = (menu: 'explore' | 'why', label: string) => {
-    const activeRoutes = menu === 'explore'
-      ? ['/listings', '/saved', '/compare']
-      : ['/about', '/how-it-works', '/trust-and-safety', '/help'];
+    const activeRoutes =
+      menu === 'explore'
+        ? ['/listings', '/saved', '/compare']
+        : ['/about', '/how-it-works', '/trust-and-safety', '/help'];
     const active = activeRoutes.some((route) => isActive(pathname, route));
     const expanded = openMenu === menu;
 
@@ -247,20 +296,29 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
       <div
         className="relative flex items-stretch"
         onMouseEnter={() => setOpenMenu(menu)}
-        onMouseLeave={() => setOpenMenu((current) => current === menu ? null : current)}
+        onMouseLeave={() =>
+          setOpenMenu((current) => (current === menu ? null : current))
+        }
       >
         <button
           type="button"
           className={classes(
             'btn btn-ghost relative h-full min-h-0 gap-2.5 rounded-none border-0 bg-transparent px-px text-[15px] font-medium text-base-content shadow-none transition-colors hover:bg-transparent hover:text-primary after:absolute after:inset-x-[-11px] after:bottom-0 after:h-0.5 after:scale-x-[.72] after:bg-primary after:opacity-0 after:transition-all after:duration-150 max-[1160px]:text-[13px] max-[1160px]:gap-1.5',
-            active || expanded ? 'text-primary after:scale-x-100 after:opacity-100' : '',
+            active || expanded
+              ? 'text-primary after:scale-x-100 after:opacity-100'
+              : '',
           )}
           aria-expanded={expanded}
           aria-haspopup="true"
           onClick={() => setOpenMenu(menu)}
         >
           <span>{label}</span>
-          <span className={classes('transition-transform duration-150', expanded ? 'rotate-180' : '')}>
+          <span
+            className={classes(
+              'transition-transform duration-150',
+              expanded ? 'rotate-180' : '',
+            )}
+          >
             <Icon name="chevron" size={15} />
           </span>
         </button>
@@ -269,10 +327,13 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
     );
   };
 
-  const linkClass = (href: string) => classes(
-    'btn btn-ghost relative h-full min-h-0 rounded-none border-0 bg-transparent px-px text-[15px] font-medium text-base-content shadow-none transition-colors hover:bg-transparent hover:text-primary after:absolute after:inset-x-[-11px] after:bottom-0 after:h-0.5 after:scale-x-[.72] after:bg-primary after:opacity-0 after:transition-all after:duration-150 max-[1160px]:text-[13px]',
-    isActive(pathname, href) ? 'text-primary after:scale-x-100 after:opacity-100' : '',
-  );
+  const linkClass = (href: string) =>
+    classes(
+      'btn btn-ghost relative h-full min-h-0 rounded-none border-0 bg-transparent px-px text-[15px] font-medium text-base-content shadow-none transition-colors hover:bg-transparent hover:text-primary after:absolute after:inset-x-[-11px] after:bottom-0 after:h-0.5 after:scale-x-[.72] after:bg-primary after:opacity-0 after:transition-all after:duration-150 max-[1160px]:text-[13px]',
+      isActive(pathname, href)
+        ? 'text-primary after:scale-x-100 after:opacity-100'
+        : '',
+    );
 
   return (
     <header ref={headerRef} className="relative z-50 flow-root">
@@ -280,21 +341,38 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
         <button
           type="button"
           className="btn btn-ghost btn-square hidden h-[42px] min-h-0 w-[42px] rounded-[9px] border-0 bg-transparent p-0 text-base-content shadow-none hover:bg-primary/10 hover:text-primary max-[940px]:inline-flex max-[520px]:col-start-1 max-[520px]:h-10 max-[520px]:w-10 max-[360px]:h-9 max-[360px]:w-9"
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-label={
+            mobileOpen ? 'Close navigation menu' : 'Open navigation menu'
+          }
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((current) => !current)}
         >
           <Icon name={mobileOpen ? 'close' : 'menu'} size={22} />
         </button>
 
-        <Link href="/" className="inline-flex w-fit shrink-0 basis-[225px] items-center whitespace-nowrap text-[29px] font-extrabold leading-none tracking-[-1.35px] text-base-content no-underline max-[1160px]:basis-[145px] max-[1160px]:text-[24px] max-[940px]:basis-auto max-[940px]:text-[26px] max-[520px]:col-start-2 max-[520px]:justify-self-center max-[520px]:text-[22px] max-[520px]:tracking-[-1.1px] max-[360px]:text-[20px]" onClick={closeMenus} aria-label="HomeBridge home">
-          <span>Home</span><span className="text-[#1877e8]">Bridge</span>
+        <Link
+          href="/"
+          className="inline-flex w-fit shrink-0 basis-[225px] items-center whitespace-nowrap text-[29px] font-extrabold leading-none tracking-[-1.35px] text-base-content no-underline max-[1160px]:basis-[145px] max-[1160px]:text-[24px] max-[940px]:basis-auto max-[940px]:text-[26px] max-[520px]:col-start-2 max-[520px]:justify-self-center max-[520px]:text-[22px] max-[520px]:tracking-[-1.1px] max-[360px]:text-[20px]"
+          onClick={closeMenus}
+          aria-label="HomeBridge home"
+        >
+          <span>Home</span>
+          <span className="text-[#1877e8]">Bridge</span>
         </Link>
 
-        <nav className="flex h-full min-w-0 flex-1 items-stretch justify-center gap-[clamp(10px,1.2vw,22px)] max-[1160px]:gap-1.5 max-[940px]:hidden" aria-label="Main navigation">
+        <nav
+          className="flex h-full min-w-0 flex-1 items-stretch justify-center gap-[clamp(10px,1.2vw,22px)] max-[1160px]:gap-1.5 max-[940px]:hidden"
+          aria-label="Main navigation"
+        >
           {renderDesktopDropdown('explore', 'Explore')}
           {primaryLinks.map(({ href, label }) => (
-            <Link key={href} href={href} className={linkClass(href)} aria-current={isActive(pathname, href) ? 'page' : undefined} onClick={closeMenus}>
+            <Link
+              key={href}
+              href={href}
+              className={linkClass(href)}
+              aria-current={isActive(pathname, href) ? 'page' : undefined}
+              onClick={closeMenus}
+            >
               {label}
             </Link>
           ))}
@@ -307,7 +385,11 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
             <div
               className="relative flex h-full items-center"
               onMouseEnter={() => setOpenMenu('profile')}
-              onMouseLeave={() => setOpenMenu((current) => current === 'profile' ? null : current)}
+              onMouseLeave={() =>
+                setOpenMenu((current) =>
+                  current === 'profile' ? null : current,
+                )
+              }
             >
               <button
                 type="button"
@@ -320,28 +402,63 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
                 {user.avatarUrl ? (
                   // The profile image is supplied by the existing auth integration.
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img className="size-[42px] rounded-full border border-base-content/15 object-cover" src={user.avatarUrl} alt="" />
+                  <img
+                    className="size-[42px] rounded-full border border-base-content/15 object-cover"
+                    src={user.avatarUrl}
+                    alt="User profile image"
+                  />
                 ) : (
-                  <span className="grid size-[42px] place-items-center rounded-full border border-base-content/15 bg-base-200 text-[13px] font-bold text-base-content">{initials(user.name)}</span>
+                  <span className="grid size-[42px] place-items-center rounded-full border border-base-content/15 bg-base-200 text-[13px] font-bold text-base-content">
+                    {initials(user.name)}
+                  </span>
                 )}
                 <Icon name="chevron" size={15} />
               </button>
               <div
                 className={classes(
                   'card bg-base-100 absolute top-full right-[-10px] z-50 grid w-[292px] gap-0.5 border border-base-content/10 p-3 shadow-xl transition-[opacity,transform,visibility] duration-150 motion-reduce:transition-none',
-                  openMenu === 'profile' ? 'visible translate-y-0 opacity-100' : 'pointer-events-none invisible -translate-y-1 opacity-0',
+                  openMenu === 'profile'
+                    ? 'visible translate-y-0 opacity-100'
+                    : 'pointer-events-none invisible -translate-y-1 opacity-0',
                 )}
                 aria-hidden={openMenu !== 'profile'}
               >
-                <div className="border-b border-base-content/10 px-2.5 pb-3 pt-1 text-[13px] font-semibold">{user.name}</div>
-                <MenuItem href="/profile" icon="user" title="Profile" description="Manage your profile" onNavigate={closeMenus} />
-                <MenuItem href="/settings" icon="settings" title="Settings" description="Account preferences" onNavigate={closeMenus} />
+                <div className="border-b border-base-content/10 px-2.5 pb-3 pt-1 text-[13px] font-semibold">
+                  {user.name}
+                </div>
+                <MenuItem
+                  href="/profile"
+                  icon="user"
+                  title="Profile"
+                  description="Manage your profile"
+                  onNavigate={closeMenus}
+                />
+                <MenuItem
+                  href="/settings"
+                  icon="settings"
+                  title="Settings"
+                  description="Account preferences"
+                  onNavigate={closeMenus}
+                />
                 {onLogout && (
-                  <button type="button" className="flex w-full items-center gap-3.5 rounded-lg border-0 border-t border-base-content/10 bg-transparent px-2.5 py-3 pt-4 text-left text-base-content hover:bg-primary/10" onClick={() => { closeMenus(); void onLogout(); }}>
-                    <span className="grid size-6 shrink-0 place-items-center"><Icon name="logout" size={21} /></span>
+                  <button
+                    type="button"
+                    className="flex w-full items-center gap-3.5 rounded-lg border-0 border-t border-base-content/10 bg-transparent px-2.5 py-3 pt-4 text-left text-base-content hover:bg-primary/10"
+                    onClick={() => {
+                      closeMenus();
+                      void onLogout();
+                    }}
+                  >
+                    <span className="grid size-6 shrink-0 place-items-center">
+                      <Icon name="logout" size={21} />
+                    </span>
                     <span className="grid gap-1">
-                      <span className="text-sm font-semibold leading-tight">Logout</span>
-                      <span className="text-[13px] leading-snug text-base-content/70">Sign out of your account</span>
+                      <span className="text-sm font-semibold leading-tight">
+                        Logout
+                      </span>
+                      <span className="text-[13px] leading-snug text-base-content/70">
+                        Sign out of your account
+                      </span>
                     </span>
                   </button>
                 )}
@@ -349,40 +466,123 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
             </div>
           ) : (
             <div className="flex items-center gap-4 whitespace-nowrap max-[520px]:gap-2 max-[360px]:gap-0">
-              <Link href="/login" className="text-sm font-semibold text-base-content no-underline hover:text-primary max-[520px]:text-[13px] max-[360px]:hidden" onClick={closeMenus}>Sign in</Link>
-              <Link href="/register/buyer" className="btn btn-primary h-[42px] min-h-0 rounded-lg border border-[#1877e8] bg-[#1877e8] px-[18px] text-sm font-semibold text-white no-underline shadow-none hover:border-[#1267ca] hover:bg-[#1267ca] max-[520px]:h-[38px] max-[520px]:px-2.5 max-[520px]:text-[13px] max-[360px]:h-9 max-[360px]:px-2 max-[360px]:text-xs" onClick={closeMenus}>Register</Link>
+              <Link
+                href="/login"
+                className="text-sm font-semibold text-base-content no-underline hover:text-primary max-[520px]:text-[13px] max-[360px]:hidden"
+                onClick={closeMenus}
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/register/buyer"
+                className="btn btn-primary h-[42px] min-h-0 rounded-lg border border-[#1877e8] bg-[#1877e8] px-[18px] text-sm font-semibold text-white no-underline shadow-none hover:border-[#1267ca] hover:bg-[#1267ca] max-[520px]:h-[38px] max-[520px]:px-2.5 max-[520px]:text-[13px] max-[360px]:h-9 max-[360px]:px-2 max-[360px]:text-xs"
+                onClick={closeMenus}
+              >
+                Register
+              </Link>
             </div>
           )}
         </div>
       </div>
 
       {mobileOpen && (
-        <nav className="card bg-base-100 absolute top-[calc(100%-16px)] right-4 left-4 z-50 grid max-h-[min(78vh,680px)] gap-0.5 overflow-y-auto rounded-[14px] border border-base-content/10 p-3 text-base-content shadow-xl max-[520px]:top-[calc(100%-10px)] max-[520px]:right-[10px] max-[520px]:left-[10px]" aria-label="Mobile navigation">
-          <button type="button" className="btn btn-ghost flex min-h-[45px] w-full justify-between rounded-lg border-0 bg-transparent px-3 text-left text-sm font-medium text-base-content shadow-none hover:bg-primary/10 hover:text-primary" aria-expanded={openMenu === 'explore'} onClick={() => setOpenMenu((current) => current === 'explore' ? null : 'explore')}>
+        <nav
+          className="card bg-base-100 absolute top-[calc(100%-16px)] right-4 left-4 z-50 grid max-h-[min(78vh,680px)] gap-0.5 overflow-y-auto rounded-[14px] border border-base-content/10 p-3 text-base-content shadow-xl max-[520px]:top-[calc(100%-10px)] max-[520px]:right-[10px] max-[520px]:left-[10px]"
+          aria-label="Mobile navigation"
+        >
+          <button
+            type="button"
+            className="btn btn-ghost flex min-h-[45px] w-full justify-between rounded-lg border-0 bg-transparent px-3 text-left text-sm font-medium text-base-content shadow-none hover:bg-primary/10 hover:text-primary"
+            aria-expanded={openMenu === 'explore'}
+            onClick={() =>
+              setOpenMenu((current) =>
+                current === 'explore' ? null : 'explore',
+              )
+            }
+          >
             Explore <Icon name="chevron" size={16} />
           </button>
-          {openMenu === 'explore' && <div className="grid gap-0.5 py-1 pl-2">{renderDropdown('explore', true, true)}</div>}
+          {openMenu === 'explore' && (
+            <div className="grid gap-0.5 py-1 pl-2">
+              {renderDropdown('explore', true, true)}
+            </div>
+          )}
 
           {primaryLinks.map(({ href, label }) => (
-            <Link key={href} href={href} className="flex min-h-[45px] items-center rounded-lg px-3 text-sm font-medium text-base-content no-underline hover:bg-primary/10 hover:text-primary" onClick={closeMenus}>{label}</Link>
+            <Link
+              key={href}
+              href={href}
+              className="flex min-h-[45px] items-center rounded-lg px-3 text-sm font-medium text-base-content no-underline hover:bg-primary/10 hover:text-primary"
+              onClick={closeMenus}
+            >
+              {label}
+            </Link>
           ))}
 
-          <button type="button" className="btn btn-ghost flex min-h-[45px] w-full justify-between rounded-lg border-0 bg-transparent px-3 text-left text-sm font-medium text-base-content shadow-none hover:bg-primary/10 hover:text-primary" aria-expanded={openMenu === 'why'} onClick={() => setOpenMenu((current) => current === 'why' ? null : 'why')}>
+          <button
+            type="button"
+            className="btn btn-ghost flex min-h-[45px] w-full justify-between rounded-lg border-0 bg-transparent px-3 text-left text-sm font-medium text-base-content shadow-none hover:bg-primary/10 hover:text-primary"
+            aria-expanded={openMenu === 'why'}
+            onClick={() =>
+              setOpenMenu((current) => (current === 'why' ? null : 'why'))
+            }
+          >
             Why HomeBridge <Icon name="chevron" size={16} />
           </button>
-          {openMenu === 'why' && <div className="grid gap-0.5 py-1 pl-2">{renderDropdown('why', true, true)}</div>}
+          {openMenu === 'why' && (
+            <div className="grid gap-0.5 py-1 pl-2">
+              {renderDropdown('why', true, true)}
+            </div>
+          )}
 
           {user ? (
             <>
-              <div className="mt-2 border-t border-base-content/10 px-3 pb-1 pt-3 text-[13px] font-semibold">{user.name}</div>
-              <Link href="/profile" className="flex min-h-[45px] items-center rounded-lg px-3 text-sm text-base-content no-underline hover:bg-primary/10" onClick={closeMenus}>Profile</Link>
-              <Link href="/settings" className="flex min-h-[45px] items-center rounded-lg px-3 text-sm text-base-content no-underline hover:bg-primary/10" onClick={closeMenus}>Settings</Link>
-              {onLogout && <button type="button" className="flex min-h-[45px] items-center rounded-lg border-0 bg-transparent px-3 text-left text-sm text-base-content hover:bg-primary/10" onClick={() => { closeMenus(); void onLogout(); }}>Logout</button>}
+              <div className="mt-2 border-t border-base-content/10 px-3 pb-1 pt-3 text-[13px] font-semibold">
+                {user.name}
+              </div>
+              <Link
+                href="/profile"
+                className="flex min-h-[45px] items-center rounded-lg px-3 text-sm text-base-content no-underline hover:bg-primary/10"
+                onClick={closeMenus}
+              >
+                Profile
+              </Link>
+              <Link
+                href="/settings"
+                className="flex min-h-[45px] items-center rounded-lg px-3 text-sm text-base-content no-underline hover:bg-primary/10"
+                onClick={closeMenus}
+              >
+                Settings
+              </Link>
+              {onLogout && (
+                <button
+                  type="button"
+                  className="flex min-h-[45px] items-center rounded-lg border-0 bg-transparent px-3 text-left text-sm text-base-content hover:bg-primary/10"
+                  onClick={() => {
+                    closeMenus();
+                    void onLogout();
+                  }}
+                >
+                  Logout
+                </button>
+              )}
             </>
           ) : (
             <div className="mt-2 flex gap-3 border-t border-base-content/10 px-2 pt-3">
-              <Link href="/login" className="self-center text-sm font-semibold text-base-content no-underline hover:text-primary" onClick={closeMenus}>Sign in</Link>
-              <Link href="/register/buyer" className="btn btn-primary h-[38px] min-h-0 rounded-lg border border-[#1877e8] bg-[#1877e8] px-3 text-[13px] font-semibold text-white no-underline shadow-none hover:border-[#1267ca] hover:bg-[#1267ca]" onClick={closeMenus}>Register</Link>
+              <Link
+                href="/login"
+                className="self-center text-sm font-semibold text-base-content no-underline hover:text-primary"
+                onClick={closeMenus}
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/register/buyer"
+                className="btn btn-primary h-[38px] min-h-0 rounded-lg border border-[#1877e8] bg-[#1877e8] px-3 text-[13px] font-semibold text-white no-underline shadow-none hover:border-[#1267ca] hover:bg-[#1267ca]"
+                onClick={closeMenus}
+              >
+                Register
+              </Link>
             </div>
           )}
         </nav>

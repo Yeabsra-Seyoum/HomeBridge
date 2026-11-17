@@ -303,9 +303,9 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
         <button
           type="button"
           className={classes(
-            'btn btn-ghost relative h-full min-h-0 gap-2.5 rounded-none border-0 bg-transparent px-px text-[15px] font-medium text-base-content shadow-none transition-colors hover:bg-transparent hover:text-primary after:absolute after:inset-x-[-11px] after:bottom-0 after:h-0.5 after:scale-x-[.72] after:bg-primary after:opacity-0 after:transition-all after:duration-150 max-[1160px]:text-[13px] max-[1160px]:gap-1.5',
+            'btn btn-ghost relative h-full min-h-0 gap-2.5 rounded-none border-0 bg-transparent px-px text-[15px] font-medium text-base-content shadow-none transition-colors hover:bg-transparent hover:text-[var(--color-brand-500)] after:absolute after:inset-x-[-11px] after:bottom-0 after:h-0.5 after:scale-x-[.72] after:bg-[var(--color-brand-500)] after:opacity-0 after:transition-all after:duration-150 max-[1160px]:text-[13px] max-[1160px]:gap-1.5',
             active || expanded
-              ? 'text-primary after:scale-x-100 after:opacity-100'
+              ? 'text-[var(--color-brand-500)] after:scale-x-100 after:opacity-100'
               : '',
           )}
           aria-expanded={expanded}
@@ -329,9 +329,9 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
   const linkClass = (href: string) =>
     classes(
-      'btn btn-ghost relative h-full min-h-0 rounded-none border-0 bg-transparent px-px text-[15px] font-medium text-base-content shadow-none transition-colors hover:bg-transparent hover:text-primary after:absolute after:inset-x-[-11px] after:bottom-0 after:h-0.5 after:scale-x-[.72] after:bg-primary after:opacity-0 after:transition-all after:duration-150 max-[1160px]:text-[13px]',
+      'btn btn-ghost relative h-full min-h-0 rounded-none border-0 bg-transparent px-px text-[15px] font-medium text-base-content shadow-none transition-colors hover:bg-transparent hover:text-[var(--color-brand-500)] after:absolute after:inset-x-[-11px] after:bottom-0 after:h-0.5 after:scale-x-[.72] after:bg-[var(--color-brand-500)] after:opacity-0 after:transition-all after:duration-150 max-[1160px]:text-[13px]',
       isActive(pathname, href)
-        ? 'text-primary after:scale-x-100 after:opacity-100'
+        ? 'text-[var(--color-brand-500)] after:scale-x-100 after:opacity-100'
         : '',
     );
 
@@ -357,7 +357,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
           aria-label="HomeBridge home"
         >
           <span>Home</span>
-          <span className="text-primary">Bridge</span>
+          <span className="text-[var(--color-brand-500)]">Bridge</span>
         </Link>
 
         <nav

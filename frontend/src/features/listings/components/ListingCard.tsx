@@ -9,6 +9,7 @@ import {
   useIsCompared,
   useIsComparisonFull,
 } from '@/lib/comparison-store';
+import type { ListingMatch } from '@/features/recommendations/types/preferences';
 import type { ListingCardData } from '../types/listing';
 
 const numberFormat = new Intl.NumberFormat('en-US');
@@ -21,7 +22,14 @@ function countLabel(count: number, word: string) {
   return `${count} ${word}${count === 1 ? '' : 's'}`;
 }
 
-export default function ListingCard({ listing }: { listing: ListingCardData }) {
+export default function ListingCard({
+  listing,
+  match,
+}: {
+  listing: ListingCardData;
+  // Shown on the For You page: match score badge and the reasons it matched.
+  match?: ListingMatch;
+}) {
   const compared = useIsCompared(listing.id);
   const comparisonFull = useIsComparisonFull();
   const href = `/listings/${listing.id}`;
@@ -54,6 +62,11 @@ export default function ListingCard({ listing }: { listing: ListingCardData }) {
           <Icon name="shield" size={14} />
           Verified
         </span>
+        {match && (
+          <span className="badge badge-primary absolute top-3 right-3 font-semibold">
+            {match.score}% match
+          </span>
+        )}
       </figure>
 
       <div className="card-body gap-2 p-5">
@@ -96,6 +109,22 @@ export default function ListingCard({ listing }: { listing: ListingCardData }) {
             {listing.squareMeters} m²
           </li>
         </ul>
+
+        {match && match.reasons.length > 0 && (
+          <ul
+            aria-label="Why it matches"
+            className="flex flex-wrap gap-x-3 gap-y-1 text-[13px] font-medium text-base-content/80"
+          >
+            {match.reasons.map((reason) => (
+              <li key={reason} className="flex items-center gap-1">
+                <span className="text-success">
+                  <Icon name="check" size={14} />
+                </span>
+                {reason}
+              </li>
+            ))}
+          </ul>
+        )}
 
         {listing.paymentTerms && (
           <p className="text-[13px] text-base-content/80">

@@ -3,7 +3,9 @@ import { IsEnum, IsOptional, IsString } from 'class-validator';
 import { VerificationStatus } from '../../../common/enums';
 
 export class ReviewVerificationDto {
-  @ApiProperty({ enum: [VerificationStatus.VERIFIED, VerificationStatus.REJECTED] })
+  @ApiProperty({
+    enum: [VerificationStatus.VERIFIED, VerificationStatus.REJECTED],
+  })
   @IsEnum(VerificationStatus)
   status: VerificationStatus;
 

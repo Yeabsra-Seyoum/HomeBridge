@@ -25,7 +25,9 @@ export class VerificationController {
   constructor(private readonly verificationService: VerificationService) {}
 
   @Post('submit')
-  @ApiOperation({ summary: 'Submit identity or company credentials for verification' })
+  @ApiOperation({
+    summary: 'Submit identity or company credentials for verification',
+  })
   submit(
     @Body() submitVerificationDto: SubmitVerificationDto,
     @CurrentUser() user: ActiveUserData,
@@ -41,7 +43,9 @@ export class VerificationController {
 
   @Patch(':id/review')
   @Roles(Role.SYSTEM_ADMIN)
-  @ApiOperation({ summary: 'Approve or reject verification request (Admin only)' })
+  @ApiOperation({
+    summary: 'Approve or reject verification request (Admin only)',
+  })
   review(
     @Param('id') id: string,
     @Body() reviewDto: ReviewVerificationDto,

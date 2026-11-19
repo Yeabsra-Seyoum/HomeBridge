@@ -41,7 +41,11 @@ export class ContractsService {
     };
   }
 
-  async update(id: string, updateContractDto: UpdateContractDto, user: ActiveUserData) {
+  async update(
+    id: string,
+    updateContractDto: UpdateContractDto,
+    user: ActiveUserData,
+  ) {
     return {
       id,
       ...updateContractDto,

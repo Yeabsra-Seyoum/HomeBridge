@@ -9,9 +9,10 @@ import { map } from 'rxjs/operators';
 import { ApiResponseEnvelope } from '../interfaces';
 
 @Injectable()
-export class TransformInterceptor<T>
-  implements NestInterceptor<T, ApiResponseEnvelope<T>>
-{
+export class TransformInterceptor<T> implements NestInterceptor<
+  T,
+  ApiResponseEnvelope<T>
+> {
   intercept(
     context: ExecutionContext,
     next: CallHandler,

@@ -1,5 +1,5 @@
-import { BaseEntity } from '../../database/entities/base.entity';
-import { ListingStatus } from '../../common/enums';
+import { BaseEntity } from '../../../database/entities/base.entity';
+import { ListingStatus } from '../../../common/enums';
 
 export class Listing extends BaseEntity {
   title: string;

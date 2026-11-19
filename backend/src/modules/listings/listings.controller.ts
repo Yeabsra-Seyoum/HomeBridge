@@ -29,7 +29,9 @@ export class ListingsController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.AGENT, Role.COMPANY_ADMIN, Role.SYSTEM_ADMIN)
-  @ApiOperation({ summary: 'Create new property listing (Agents and Companies)' })
+  @ApiOperation({
+    summary: 'Create new property listing (Agents and Companies)',
+  })
   create(
     @Body() createListingDto: CreateListingDto,
     @CurrentUser() user: ActiveUserData,

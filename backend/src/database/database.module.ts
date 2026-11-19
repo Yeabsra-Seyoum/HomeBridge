@@ -1,12 +1,9 @@
-import { Module, Global } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { Global, Module } from '@nestjs/common';
+import { PrismaService } from './prisma.service';
 
 @Global()
 @Module({
-  imports: [ConfigModule],
-  providers: [
-    // Database provider (e.g., PrismaClient, TypeORM, or Drizzle) can be provided here
-  ],
-  exports: [],
+  providers: [PrismaService],
+  exports: [PrismaService],
 })
 export class DatabaseModule {}

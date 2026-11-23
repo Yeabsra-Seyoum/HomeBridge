@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 import type { AppSelectProps } from './types';
 
@@ -32,8 +32,8 @@ function getSelectClasses({
 
     // Focus styles
     'focus:outline-none',
-    'focus:border-primary',
-    'focus:ring-0',
+    error ? 'border-error focus:border-error focus:ring-1 focus:ring-error/20'
+      : 'focus:border-primary focus:ring-1 focus:ring-primary/20',
     'focus:shadow-none',
 
     // Other styles
@@ -56,8 +56,16 @@ export function AppSelect(props: AppSelectProps): ReactNode {
     options,
     placeholder,
     children,
+    label,
+    helperText,
+    errorMessage,
+    wrapperClassName,
+    id,
     ...selectProps
   } = props;
+  const generatedId = useId();
+  const selectId = id ?? generatedId;
+  const message = error && errorMessage ? errorMessage : helperText;
 
   const classes = getSelectClasses({
     size,
@@ -68,10 +76,14 @@ export function AppSelect(props: AppSelectProps): ReactNode {
     className,
   });
 
-  return (
+  const select = (
     <select
+      id={selectId}
       className={classes}
       aria-invalid={error || undefined}
+      aria-describedby={
+        message ? `${selectId}-message` : selectProps['aria-describedby']
+      }
       {...selectProps}
     >
       {placeholder && (
@@ -91,5 +103,33 @@ export function AppSelect(props: AppSelectProps): ReactNode {
           </option>
         ))}
     </select>
+  );
+
+  if (!label && !message) return select;
+
+  return (
+    <div className={`grid gap-1.5 ${wrapperClassName ?? ''}`}>
+      {label && (
+        <label
+          htmlFor={selectId}
+          className="text-sm font-medium text-base-content"
+        >
+          {label}
+        </label>
+      )}
+      {select}
+      {message && (
+        <p
+          id={`${selectId}-message`}
+          className={
+            error
+              ? 'text-xs text-error'
+              : 'text-xs text-base-content/60'
+          }
+        >
+          {message}
+        </p>
+      )}
+    </div>
   );
 }

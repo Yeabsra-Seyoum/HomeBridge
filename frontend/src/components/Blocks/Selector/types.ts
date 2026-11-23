@@ -24,4 +24,8 @@ export type AppSelectProps = Omit<
   options?: AppSelectOption[];
   placeholder?: string;
   children?: ReactNode;
+  label?: ReactNode;
+  helperText?: ReactNode;
+  errorMessage?: ReactNode;
+  wrapperClassName?: string;
 };

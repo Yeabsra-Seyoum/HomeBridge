@@ -6,9 +6,10 @@ export const appButtonVariantClasses: Record<
   AppButtonVariant,
   string
 > = {
-  primary: 'btn-primary',
+  primary:
+    'btn-primary border-primary text-primary-content hover:border-brand-700',
   secondary:
-    'border border-gray-300 bg-white text-black hover:border-black hover:bg-white hover:text-black',
+    'border-base-300 bg-base-100 text-base-content hover:border-primary/50 hover:bg-primary/10 hover:text-primary',
 };
 
 export const appButtonSizeClasses: Record<

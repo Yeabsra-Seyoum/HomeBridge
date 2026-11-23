@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, ReactNode } from 'react';
 
 import type {
   AppInputSize,
@@ -15,4 +15,8 @@ export type AppInputProps = Omit<
   radius?: AppInputRadius;
   block?: boolean;
   error?: boolean;
+  label?: ReactNode;
+  helperText?: ReactNode;
+  errorMessage?: ReactNode;
+  wrapperClassName?: string;
 };

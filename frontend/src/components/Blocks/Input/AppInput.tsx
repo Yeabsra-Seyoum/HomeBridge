@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 import type { AppInputProps } from './types';
 
@@ -31,8 +31,8 @@ function getInputClasses({
     appInputRadiusClasses[radius],
     'focus:outline-none',
     error
-      ? 'focus:border-error focus:ring-0.75 focus:ring-error/20'
-      : 'focus:border-primary focus:ring-0.75 focus:ring-primary/20',
+      ? 'border-error focus:border-error focus:ring-1 focus:ring-error/20'
+      : 'focus:border-primary focus:ring-1 focus:ring-primary/20',
 
     // Other styles
     block ? 'w-full' : '',
@@ -51,8 +51,16 @@ export function AppInput(props: AppInputProps): ReactNode {
     block,
     error,
     className,
+    label,
+    helperText,
+    errorMessage,
+    wrapperClassName,
+    id,
     ...inputProps
   } = props;
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
+  const message = error && errorMessage ? errorMessage : helperText;
 
   const classes = getInputClasses({
     size,
@@ -63,11 +71,43 @@ export function AppInput(props: AppInputProps): ReactNode {
     className,
   });
 
-  return (
+  const input = (
     <input
+      id={inputId}
       className={classes}
       aria-invalid={error || undefined}
+      aria-describedby={
+        message ? `${inputId}-message` : inputProps['aria-describedby']
+      }
       {...inputProps}
     />
+  );
+
+  if (!label && !message) return input;
+
+  return (
+    <div className={`grid gap-1.5 ${wrapperClassName ?? ''}`}>
+      {label && (
+        <label
+          htmlFor={inputId}
+          className="text-sm font-medium text-base-content"
+        >
+          {label}
+        </label>
+      )}
+      {input}
+      {message && (
+        <p
+          id={`${inputId}-message`}
+          className={
+            error
+              ? 'text-xs text-error'
+              : 'text-xs text-base-content/60'
+          }
+        >
+          {message}
+        </p>
+      )}
+    </div>
   );
 }

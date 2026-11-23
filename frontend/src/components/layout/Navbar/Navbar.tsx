@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useComparisonCount } from '@/lib/comparison-store';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { AppButton } from '@/components/Blocks/Button/AppButton';
 
 type MenuKey = 'explore' | 'why' | 'profile';
 type Theme = 'light' | 'dark';

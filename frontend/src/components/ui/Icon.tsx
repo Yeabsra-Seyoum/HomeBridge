@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 export type IconName =
+  | 'home'
   | 'search'
   | 'filters'
   | 'saved'
@@ -18,8 +19,24 @@ export type IconName =
   | 'menu'
   | 'close';
 
-export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
+export function Icon({
+  name,
+  size = 20,
+  className,
+  'aria-label': ariaLabel,
+}: {
+  name: IconName;
+  size?: number;
+  className?: string;
+  'aria-label'?: string;
+}) {
   const paths: Record<IconName, ReactNode> = {
+    home: (
+      <>
+        <path d="m3 11 9-8 9 8" />
+        <path d="M5 10v10h14V10M9 20v-6h6v6" />
+      </>
+    ),
     search: (
       <>
         <circle cx="11" cy="11" r="7" />
@@ -112,9 +129,11 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 
   return (
     <svg
-      aria-hidden="true"
+      aria-hidden={ariaLabel ? undefined : true}
+      aria-label={ariaLabel}
       width={size}
       height={size}
+      className={className}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

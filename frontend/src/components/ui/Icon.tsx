@@ -6,6 +6,7 @@ export type IconName =
   | 'filters'
   | 'saved'
   | 'compare'
+  | 'arrow-right'
   | 'story'
   | 'workflow'
   | 'shield'
@@ -58,6 +59,7 @@ export function Icon({
         <path d="M12 3v18M5 7h14M7 7l-4 8h8L7 7Zm10 0-4 8h8l-4-8ZM4 21h16" />
       </>
     ),
+    'arrow-right': <path d="M5 12h14m-7-7 7 7-7 7" />,
     story: (
       <>
         <path d="M4 21V7l4-3v17M8 8h12v13H8" />

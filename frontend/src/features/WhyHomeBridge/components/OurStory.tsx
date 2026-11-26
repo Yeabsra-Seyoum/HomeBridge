@@ -1,6 +1,7 @@
 import { AppBox } from '@/components/Blocks/Box';
 import { AppButton } from '@/components/Blocks/Button';
 import { AppFlexBox } from '@/components/Blocks/FlexBox';
+import { Icon } from '@/components/ui/Icon';
 import { storyPoints } from './datas/ourstory';
 
 export default function OurStory() {
@@ -58,7 +59,7 @@ export default function OurStory() {
                   className="no-underline"
                 >
                   Browse listings
-                  <span aria-hidden="true">→</span>
+                  <Icon name="arrow-right" size={14} />
                 </AppButton>
                 <AppButton href="/register/buyer" variant="secondary" size="sm">
                   Create account

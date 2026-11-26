@@ -1,8 +1,7 @@
-import { ArrowRight, ShieldCheck } from 'lucide-react';
-
 import { AppBox } from '@/components/Blocks/Box';
 import { AppButton } from '@/components/Blocks/Button';
 import { AppFlexBox } from '@/components/Blocks/FlexBox';
+import { Icon } from '@/components/ui/Icon';
 import { assurances } from './datas/trustandsafety';
 
 export default function TrustAndSafety() {
@@ -45,7 +44,7 @@ export default function TrustAndSafety() {
             >
               <AppFlexBox align="start" gap={3}>
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-                  <ShieldCheck size={16} aria-hidden="true" />
+                  <Icon name="shield" size={16} />
                 </span>
                 <div>
                   <h3 className="text-sm font-semibold">{assurance.title}</h3>
@@ -73,7 +72,7 @@ export default function TrustAndSafety() {
               className="mt-3"
             >
               Report a problem
-              <ArrowRight size={13} aria-hidden="true" />
+              <Icon name="arrow-right" size={13} />
             </AppButton>
           </AppBox>
 

@@ -23,18 +23,18 @@ export default function HowItWorks() {
           </p>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid  gap-4 lg:grid-cols-3">
           {roleProcesses.map((role) => (
             <AppBox
               key={role.number}
               padding={0}
               radius="lg"
               bordered
-              className="overflow-hidden border-base-content/10 bg-base-100"
+              className="overflow-hidden border-base-content/10 bg-base-200"
             >
               <AppFlexBox
                 gap={3}
-                className="border-b border-base-content/10 px-4 py-4"
+                className="border-b  border-base-content/10 px-4 py-4"
               >
                 <span className="text-[10px] font-semibold tracking-[0.16em] text-primary">
                   {role.number}
@@ -79,7 +79,7 @@ export default function HowItWorks() {
               key={status.title}
               align="start"
               gap={3}
-              className={`px-4 py-4 ${
+              className={`px-4 py-4 bg-base-200 ${
                 index > 0
                   ? 'border-t border-base-content/10 sm:border-l sm:border-t-0'
                   : ''

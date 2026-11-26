@@ -35,7 +35,7 @@ export default function TrustAndSafety() {
           {assurances.map((assurance, index) => (
             <article
               key={assurance.title}
-              className={`relative p-5 sm:p-6 ${
+              className={`relative bg-base-200 p-5 sm:p-6 ${
                 index > 0 ? 'border-t border-base-content/10' : ''
               } ${index % 2 === 1 ? 'sm:border-l' : ''} ${
                 index >= 2 ? 'sm:border-t' : 'sm:border-t-0'
@@ -54,28 +54,12 @@ export default function TrustAndSafety() {
                   </p>
                 </div>
               </AppFlexBox>
-              <span className="absolute right-4 bottom-3 text-[9px] font-medium tracking-wide text-base-content/40">
-                {String(index + 1).padStart(2, '0')}
-              </span>
             </article>
           ))}
         </AppBox>
 
         <div className="mt-5 grid gap-4 lg:grid-cols-[1.2fr_1fr_1fr]">
-          <AppBox padding={6} radius="lg" className="bg-primary/10">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
-              Prototype notice
-            </p>
-            <h3 className="mt-4 text-base font-bold">
-              Know what this version can and cannot do.
-            </h3>
-            <p className="mt-2 text-xs leading-relaxed text-base-content/70">
-              Payments are simulated, and signatures are not legally certified.
-              Do not treat the prototype as a substitute for financial, legal,
-              or property advice.
-            </p>
-          </AppBox>
-
+          
           <AppBox padding={4} background="transparent">
             <h3 className="text-sm font-bold">Data protection</h3>
             <p className="mt-2 text-xs leading-relaxed text-base-content/65">
@@ -99,9 +83,7 @@ export default function TrustAndSafety() {
               Visit the property, verify ownership documents, confirm all fees,
               and seek independent advice before making any real payment.
             </p>
-            <p className="mt-3 text-[9px] font-semibold uppercase tracking-[0.12em] text-primary/80">
-              Report feature to be decided
-            </p>
+           
           </AppBox>
         </div>
       </section>

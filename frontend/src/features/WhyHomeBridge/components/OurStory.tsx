@@ -82,9 +82,9 @@ export default function OurStory() {
                 key={point.number}
                 className={`p-5 bg-base-200 sm:p-6 ${index > 0 ? 'border-t border-base-content/10' : ''} ${index % 2 === 1 ? 'sm:border-l' : ''} ${index >= 2 ? 'sm:border-t' : 'sm:border-t-0'} ${index > 0 ? 'lg:border-l' : ''} lg:border-t-0`}
               >
-                <p className="text-[10px] font-semibold tracking-[0.2em] text-base-content/55">
+                {/* <p className="text-[10px] font-semibold tracking-[0.2em] text-base-content/55">
                   {point.number}
-                </p>
+                </p> */}
                 <h2 className="mt-4 text-sm font-semibold text-base-content">
                   {point.title}
                 </h2>

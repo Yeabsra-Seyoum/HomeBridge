@@ -32,7 +32,10 @@ export default function OurStory() {
       padding={0}
       className="bg-base-100 text-base-content"
     >
-      <section className="mx-auto max-w-7xl px-5 pb-12 pt-8 sm:px-8 sm:pt-12 lg:px-12">
+      <section
+        id="our-story"
+        className="mx-auto max-w-7xl px-5 pb-12 pt-8 sm:px-8 sm:pt-12 lg:px-12"
+      >
         <div className="grid items-center gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
           <AppBox className="self-start">
             <h1 className="text-[clamp(22px,3vw,32px)] font-extrabold uppercase tracking-tight text-base-content">
@@ -59,7 +62,9 @@ export default function OurStory() {
                   'linear-gradient(112deg, rgba(20,20,20,.72), rgba(20,20,20,.2)), url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85")',
               }}
             />
-<div className="relative flex min-h-[280px] flex-col justify-end p-6 pb-12 sm:min-h-[360px] sm:p-8 sm:pb-12 lg:min-h-[390px]">              <p className="max-w-md text-sm leading-relaxed text-white">
+            <div className="relative flex min-h-[280px] flex-col justify-end p-6 pb-12 sm:min-h-[360px] sm:p-8 sm:pb-12 lg:min-h-[390px]">
+              {' '}
+              <p className="max-w-md text-sm leading-relaxed text-white">
                 A clearer way to discover property, compare details, and keep
                 each important step in one trusted place.
               </p>

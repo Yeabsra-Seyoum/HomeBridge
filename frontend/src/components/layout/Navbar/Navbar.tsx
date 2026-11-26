@@ -124,25 +124,25 @@ const exploreItems = [
 
 const whyItems = [
   {
-    href: '/about',
+    href: '/about#our-story',
     icon: 'story' as const,
     title: 'Our Story',
     description: 'Learn about our mission',
   },
   {
-    href: '/how-it-works',
+    href: '/about#how-it-works',
     icon: 'workflow' as const,
     title: 'How It Works',
     description: 'Simple. Transparent. Secure.',
   },
   {
-    href: '/trust-and-safety',
+    href: '/about#trust-and-safety',
     icon: 'shield' as const,
     title: 'Trust & Safety',
     description: 'Your security is our priority',
   },
   {
-    href: '/help',
+    href: '/about#help-center',
     icon: 'help' as const,
     title: 'Help Center',
     description: 'Get support and answers',
@@ -287,9 +287,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
   const renderDesktopDropdown = (menu: 'explore' | 'why', label: string) => {
     const activeRoutes =
-      menu === 'explore'
-        ? ['/listings', '/saved', '/compare']
-        : ['/about', '/how-it-works', '/trust-and-safety', '/help'];
+      menu === 'explore' ? ['/listings', '/saved', '/compare'] : ['/about'];
     const active = activeRoutes.some((route) => isActive(pathname, route));
     const expanded = openMenu === menu;
 

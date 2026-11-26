@@ -39,7 +39,10 @@ export default function TrustAndSafety() {
       padding={0}
       className="bg-base-200 text-base-content"
     >
-      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-12">
+      <section
+        id="trust-and-safety"
+        className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-12"
+      >
         <div className="mb-7 max-w-xl">
           <h2 className="text-[clamp(22px,3vw,30px)] font-extrabold uppercase tracking-tight">
             Trust &amp; Safety

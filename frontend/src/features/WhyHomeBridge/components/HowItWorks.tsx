@@ -59,7 +59,10 @@ export default function HowItWorks() {
       padding={0}
       className="bg-base-200 text-base-content"
     >
-      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-12">
+      <section
+        id="how-it-works"
+        className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-12"
+      >
         <div className="mb-6">
           <h2 className="text-[clamp(22px,3vw,30px)] font-extrabold uppercase tracking-tight">
             How it works

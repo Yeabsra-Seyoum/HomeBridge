@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 export interface Listing {
   id: string;
   title: string;
@@ -10,8 +12,24 @@ export interface Listing {
   imageUrl?: string;
   type: 'buy' | 'rent';
   verified?: boolean;
+  pricePerSqm?: string;
+  companyName?: string;
+  paymentTerms?: string;
+}
+
+// Pass this to make Compare a toggle button instead of a link to /compare.
+export interface PropertyCardCompare {
+  added: boolean;
+  disabled?: boolean;
+  onToggle: () => void;
 }
 
 export interface PropertyCardProps {
   listing: Listing;
+  compare?: PropertyCardCompare;
+  // Replaces the "For Sale" / "For Rent" tag in the top right corner.
+  badge?: ReactNode;
+  onImageError?: () => void;
+  // Extra content shown above the buttons.
+  children?: ReactNode;
 }

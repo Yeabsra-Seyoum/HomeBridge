@@ -34,7 +34,7 @@ export default function FeaturedListings({
           className="btn btn-ghost gap-2 rounded-lg text-[15px] font-semibold hover:bg-primary/10 hover:text-primary"
         >
           See all homes
-          <Icon name="arrowRight" size={18} />
+          <Icon name="arrow-right" size={18} />
         </Link>
       </div>
 

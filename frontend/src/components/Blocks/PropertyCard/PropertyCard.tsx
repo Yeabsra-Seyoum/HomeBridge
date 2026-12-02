@@ -8,6 +8,7 @@ import {
   Bath,
   Maximize2,
   BarChart3,
+  Building2,
 } from 'lucide-react';
 
 import { AppButton } from '../../Blocks/Button/AppButton';
@@ -15,9 +16,25 @@ import { Icon } from '../../ui/Icon';
 
 import type { PropertyCardProps } from './types';
 
-export function PropertyCard({ listing }: PropertyCardProps) {
+const compareButtonClass =
+  '!h-9 !min-h-0 !gap-1.5  !border-base-content/15 !bg-transparent !px-3 !text-[13px] !font-medium !text-base-content/70 !shadow-none hover:!border-[#1877e8]/40 hover:!bg-[#1877e8]/8 hover:!text-[#1877e8]';
+
+const compareAddedClass =
+  '!h-9 !min-h-0 !gap-1.5 !border-[#1877e8] !bg-[#1877e8]/10 !px-3 !text-[13px] !font-semibold !text-[#1877e8] !shadow-none';
+
+export function PropertyCard({
+  listing,
+  compare,
+  badge,
+  onImageError,
+  children,
+}: PropertyCardProps) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-base-content/10 bg-base-100 transition-colors duration-200 hover:border-[#1877e8]/50 hover:bg-base-200/40">
+    <article
+      className={`group flex flex-col overflow-hidden rounded-xl border bg-base-100 transition-colors duration-200 hover:border-[#1877e8]/50 hover:bg-base-200/40 ${
+        compare?.added ? 'border-[#1877e8]' : 'border-base-content/10'
+      }`}
+    >
 
       {/* Property Image */}
       {/* Property Image */}
@@ -29,7 +46,11 @@ export function PropertyCard({ listing }: PropertyCardProps) {
       alt={listing.title}
       fill
       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+      // Listing photos come from many hosts, so skip Next's optimizer, which
+      // only accepts hosts listed in next.config.
+      unoptimized
       className="object-cover transition-transform duration-300 group-hover:scale-105"
+      onError={onImageError}
     />
   ) : (
     <Icon
@@ -49,9 +70,11 @@ export function PropertyCard({ listing }: PropertyCardProps) {
   )}
 
   {/* Listing Type */}
-  <span className="absolute right-3 top-3 z-10 rounded-md border border-base-content/10 bg-base-100/90 px-2 py-1 text-[11px] font-semibold text-base-content backdrop-blur-sm">
-    {listing.type === 'rent' ? 'For Rent' : 'For Sale'}
-  </span>
+  {badge ?? (
+    <span className="absolute right-3 top-3 z-10 rounded-md border border-base-content/10 bg-base-100/90 px-2 py-1 text-[11px] font-semibold text-base-content backdrop-blur-sm">
+      {listing.type === 'rent' ? 'For Rent' : 'For Sale'}
+    </span>
+  )}
 
 </div>
 
@@ -77,6 +100,12 @@ export function PropertyCard({ listing }: PropertyCardProps) {
           </span>
         </p>
 
+        {listing.pricePerSqm && (
+          <p className="-mt-2 text-xs text-base-content/60">
+            {listing.pricePerSqm} / m²
+          </p>
+        )}
+
         {/* Property Features */}
         <div className="flex items-center gap-4 border-t border-base-content/10 pt-3 text-xs text-base-content/60">
 
@@ -97,18 +126,50 @@ export function PropertyCard({ listing }: PropertyCardProps) {
 
         </div>
 
+        {(listing.companyName || listing.paymentTerms) && (
+          <div className="flex flex-col gap-1 text-xs text-base-content/70">
+            {listing.companyName && (
+              <span className="flex items-center gap-1.5">
+                <Building2 size={13} strokeWidth={1.75} />
+                {listing.companyName}
+              </span>
+            )}
+            {listing.paymentTerms && <span>{listing.paymentTerms}</span>}
+          </div>
+        )}
+
+        {children}
+
         {/* Actions */}
         <div className="mt-auto flex items-center gap-2 pt-1">
+          {compare ? (
+            <AppButton
+              variant="secondary"
+              size="md"
+              className={compare.added ? compareAddedClass : compareButtonClass}
+              aria-pressed={compare.added}
+              disabled={!compare.added && compare.disabled}
+              onClick={compare.onToggle}
+            >
+              <BarChart3 size={14} strokeWidth={1.75} />
+              {compare.added
+                ? 'Added'
+                : compare.disabled
+                  ? 'Compare full'
+                  : 'Compare'}
+            </AppButton>
+          ) : (
 <AppButton
             href={`/compare?add=${listing.id}`}
             variant="secondary"
             size="md"
-            className="!h-9 !min-h-0 !gap-1.5  !border-base-content/15 !bg-transparent !px-3 !text-[13px] !font-medium !text-base-content/70 !shadow-none hover:!border-[#1877e8]/40 hover:!bg-[#1877e8]/8 hover:!text-[#1877e8]"
+            className={compareButtonClass}
             title="Add to compare"
           >
             <BarChart3 size={14} strokeWidth={1.75} />
             Compare
           </AppButton>
+          )}
           <AppButton
             href={`/listings/${listing.id}`}
             variant="primary"

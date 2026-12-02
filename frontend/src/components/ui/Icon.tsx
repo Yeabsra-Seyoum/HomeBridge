@@ -18,7 +18,13 @@ export type IconName =
   | 'moon'
   | 'chevron'
   | 'menu'
-  | 'close';
+  | 'close'
+  | 'location'
+  | 'bed'
+  | 'bath'
+  | 'area'
+  | 'building'
+  | 'arrowRight';
 
 export function Icon({
   name,
@@ -127,6 +133,37 @@ export function Icon({
         <path d="m6 6 12 12M18 6 6 18" />
       </>
     ),
+    location: (
+      <>
+        <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </>
+    ),
+    bed: (
+      <>
+        <path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 18h18" />
+        <path d="M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3" />
+      </>
+    ),
+    bath: (
+      <>
+        <path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-3Z" />
+        <path d="M6 12V5a2 2 0 0 1 3.5-1.3M7 19l-1 2m11-2 1 2" />
+      </>
+    ),
+    area: (
+      <>
+        <rect x="4" y="4" width="16" height="16" rx="1" />
+        <path d="M4 9h5V4" />
+      </>
+    ),
+    building: (
+      <>
+        <rect x="4" y="3" width="16" height="18" rx="1.5" />
+        <path d="M9 7h2m2 0h2M9 11h2m2 0h2M9 15h2m2 0h2" />
+      </>
+    ),
+    arrowRight: <path d="M5 12h14m-6-6 6 6-6 6" />,
   };
 
   return (

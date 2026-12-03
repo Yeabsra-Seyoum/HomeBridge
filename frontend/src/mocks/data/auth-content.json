@@ -1,0 +1,30 @@
+{
+  "register": {
+    "imageUrl": "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1400&q=75&auto=format&fit=crop",
+    "headline": "Every home on HomeBridge is checked before you see it.",
+    "trustPoints": [
+      { "icon": "shield-check", "text": "Verified companies and agents only" },
+      {
+        "icon": "messages-square",
+        "text": "Chat, book viewings and negotiate in one place"
+      },
+      { "icon": "lock", "text": "Payments are tied to a signed contract" }
+    ],
+    "testimonial": {
+      "quote": "We found our apartment in Sarbet in two weeks.",
+      "name": "Hana G.",
+      "initials": "HG",
+      "detail": "bought in 2026"
+    }
+  },
+  "login": {
+    "imageUrl": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1400&q=75&auto=format&fit=crop",
+    "headline": "Pick up where you left off: 5 new homes match your search.",
+    "contextCard": {
+      "name": "Dawit Bekele",
+      "initials": "DB",
+      "event": "Viewing confirmed",
+      "when": "Sat, 10:00"
+    }
+  }
+}

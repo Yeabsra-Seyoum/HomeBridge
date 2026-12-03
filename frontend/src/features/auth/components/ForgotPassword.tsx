@@ -11,7 +11,7 @@ import { mapClerkError, type AuthErrorView } from '../lib/clerk-errors';
 import { navigateTo } from '../lib/finalize';
 import { markCodeSent } from '../hooks/useResendTimer';
 import { AuthField, PasswordField } from './AuthField';
-import { CenteredAuthCard } from './CenteredAuthCard';
+import { AuthShell } from './AuthShell';
 import { CodeStep } from './CodeStep';
 import { FormBanner } from './FormBanner';
 import { SubmitButton } from './SubmitButton';
@@ -106,7 +106,7 @@ export function ForgotPassword() {
   );
 
   return (
-    <CenteredAuthCard headerAside={backToLogin}>
+    <AuthShell headerAside={backToLogin}>
       {step === 'code' && signIn ? (
         <CodeStep
           email={email}
@@ -145,7 +145,7 @@ export function ForgotPassword() {
             <span className="grid size-12 place-items-center rounded-xl bg-primary/10 text-primary">
               <KeyRound size={22} aria-hidden />
             </span>
-            <h1 className="text-2xl font-bold tracking-[-0.4px]">
+            <h1 className="text-2xl font-bold tracking-tight">
               {step === 'email'
                 ? 'Reset your password'
                 : 'Choose a new password'}
@@ -209,6 +209,6 @@ export function ForgotPassword() {
           </SubmitButton>
         </form>
       )}
-    </CenteredAuthCard>
+    </AuthShell>
   );
 }

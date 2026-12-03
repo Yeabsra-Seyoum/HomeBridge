@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Stepper } from '@/components/Blocks/Stepper';
 import { navigateTo } from '../lib/finalize';
-import { CenteredAuthCard } from './CenteredAuthCard';
+import { AuthShell } from './AuthShell';
 import { CodeStep } from './CodeStep';
 import { SIGNUP_STEPS, SIGNUP_STEPS_SHORT } from '../lib/steps';
 
@@ -36,7 +36,7 @@ export function VerifyEmail() {
   }, [isLoaded, signUp, router]);
 
   return (
-    <CenteredAuthCard
+    <AuthShell
       headerAside={
         <p className="text-xs text-base-content/60 sm:text-sm">
           Need help?{' '}
@@ -101,6 +101,6 @@ export function VerifyEmail() {
           }
         />
       )}
-    </CenteredAuthCard>
+    </AuthShell>
   );
 }

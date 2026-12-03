@@ -33,7 +33,7 @@ export function AreasStep({
 
   return (
     <div className="grid gap-4">
-      <label className="input h-11 w-full gap-2 rounded-[11px] border-base-300 focus-within:border-primary focus-within:outline-none focus-within:ring-4 focus-within:ring-primary/15">
+      <label className="input h-11 w-full gap-2 rounded-field border-base-300 focus-within:border-primary focus-within:outline-none focus-within:ring-4 focus-within:ring-primary/15">
         <Search size={16} className="text-base-content/45" aria-hidden />
         <span className="sr-only">Search a neighbourhood</span>
         <input
@@ -88,7 +88,7 @@ export function AreasStep({
       </div>
 
       {full && (
-        <p className="text-[13px] text-base-content/60">
+        <p className="text-sm text-base-content/60">
           You&apos;ve picked {options.maxAreas} areas. Remove one to choose
           another.
         </p>

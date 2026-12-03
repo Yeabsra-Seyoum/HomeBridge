@@ -62,7 +62,7 @@ export function HomeStep({
             return (
               <label
                 key={option.id}
-                className={`relative flex min-h-[84px] cursor-pointer flex-col justify-between gap-3 rounded-xl border p-3.5 transition-colors focus-within:ring-4 focus-within:ring-primary/15 ${
+                className={`relative flex min-h-20 cursor-pointer flex-col justify-between gap-3 rounded-xl border p-3.5 transition-colors focus-within:ring-4 focus-within:ring-primary/15 ${
                   selected
                     ? 'border-primary bg-primary/6 text-primary'
                     : 'border-base-300 text-base-content hover:border-primary/40'

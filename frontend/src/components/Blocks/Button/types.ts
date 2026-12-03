@@ -4,10 +4,7 @@ import type {
   ReactNode,
 } from 'react';
 
-import type {
-  AppButtonSize,
-  AppButtonVariant,
-} from './variant';
+import type { AppButtonSize, AppButtonVariant } from './variant';
 
 export type AppButtonBaseProps = {
   children: ReactNode;
@@ -19,25 +16,15 @@ export type AppButtonBaseProps = {
 };
 
 export type AppButtonLinkProps = AppButtonBaseProps &
-  Omit<
-    AnchorHTMLAttributes<HTMLAnchorElement>,
-    'children' | 'className'
-  > & {
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'className'> & {
     href: string;
     type?: never;
     loading?: never;
   };
 
 export type AppButtonNativeProps = AppButtonBaseProps &
-  Omit<
-    ButtonHTMLAttributes<HTMLButtonElement>,
-    'children' | 'className'
-  > & {
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className'> & {
     href?: never;
-    type?: never;
-    loading?: never;
   };
 
-export type AppButtonProps =
-  | AppButtonLinkProps
-  | AppButtonNativeProps;
+export type AppButtonProps = AppButtonLinkProps | AppButtonNativeProps;

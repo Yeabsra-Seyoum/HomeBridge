@@ -16,7 +16,7 @@ import { navigateTo } from '../lib/finalize';
 import { safeNext } from '../lib/safe-next';
 import { markCodeSent } from '../hooks/useResendTimer';
 import { AuthField, PasswordField } from './AuthField';
-import { AuthSplit } from './AuthSplit';
+import { AuthShell } from './AuthShell';
 import { CodeStep } from './CodeStep';
 import { FormBanner } from './FormBanner';
 import { GoogleButton } from './GoogleButton';
@@ -172,7 +172,7 @@ export function LoginForm() {
 
   if (codeStep && signIn) {
     return (
-      <AuthSplit variant="login">
+      <AuthShell>
         <button
           type="button"
           onClick={() => {
@@ -206,16 +206,16 @@ export function LoginForm() {
           resend={async () => (await signIn.mfa.sendEmailCode()).error}
           onVerified={finish}
         />
-      </AuthSplit>
+      </AuthShell>
     );
   }
 
   return (
-    <AuthSplit variant="login">
-      <h1 className="text-[28px] font-bold leading-tight tracking-[-0.6px] sm:text-[32px]">
+    <AuthShell>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
         Welcome back
       </h1>
-      <p className="mt-2 text-[15px] text-base-content/65">
+      <p className="mt-2 text-base text-base-content/65">
         Log in to continue your home search.
       </p>
 
@@ -276,7 +276,7 @@ export function LoginForm() {
             labelAside={
               <Link
                 href={`/forgot-password${values.email.trim() ? `?email=${encodeURIComponent(values.email.trim())}` : ''}`}
-                className="text-[13px] font-semibold text-primary hover:underline"
+                className="text-sm font-semibold text-primary hover:underline"
               >
                 Forgot password?
               </Link>
@@ -293,10 +293,10 @@ export function LoginForm() {
           <div id="clerk-captcha" />
 
           <SubmitButton
-            sticky
             arrow={false}
-            loading={submitting}
-            loadingLabel="Logging in…"
+            // Until Clerk has loaded the button waits instead of failing.
+            loading={submitting || !isLoaded}
+            loadingLabel={isLoaded ? 'Logging in…' : 'Loading…'}
           >
             Log in
           </SubmitButton>
@@ -312,6 +312,6 @@ export function LoginForm() {
           </Link>
         </p>
       </div>
-    </AuthSplit>
+    </AuthShell>
   );
 }

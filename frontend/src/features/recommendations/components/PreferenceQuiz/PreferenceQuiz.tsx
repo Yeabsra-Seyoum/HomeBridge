@@ -189,14 +189,14 @@ export function PreferenceQuiz() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[600px] flex-1 px-5 pb-36 pt-10 sm:pt-14">
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-primary">
+      <main className="mx-auto w-full max-w-xl flex-1 px-5 pb-36 pt-10 sm:pt-14">
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">
           {copy.eyebrow}
         </p>
-        <h1 className="mt-2 text-[26px] font-bold leading-tight tracking-[-0.5px] sm:text-[30px]">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
           {copy.title}
         </h1>
-        <p className="mt-2 text-[15px] text-base-content/65">{copy.intro}</p>
+        <p className="mt-2 text-base text-base-content/65">{copy.intro}</p>
 
         <div className="mt-8 grid gap-5">
           {saveFailed && (
@@ -283,7 +283,7 @@ export function PreferenceQuiz() {
             <button
               type="button"
               onClick={() => goTo(step - 1)}
-              className="btn hidden h-10 min-h-0 gap-1.5 rounded-[10px] border-base-300 bg-base-100 font-medium shadow-none sm:inline-flex"
+              className="btn hidden gap-1.5 rounded-field border-base-300 bg-base-100 font-medium shadow-none sm:inline-flex"
             >
               <ArrowLeft size={16} aria-hidden /> Back
             </button>
@@ -296,7 +296,7 @@ export function PreferenceQuiz() {
               step < TOTAL_STEPS ? goTo(step + 1) : void save('finish')
             }
             disabled={Boolean(saving) || !options}
-            className="btn btn-primary h-[46px] min-h-0 w-full gap-2 rounded-[11px] font-semibold shadow-none sm:h-10 sm:w-auto sm:px-5"
+            className="btn btn-primary w-full gap-2 rounded-field font-semibold shadow-none sm:w-auto sm:px-5"
           >
             {saving === 'finish' ? (
               <>

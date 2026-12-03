@@ -1,5 +1,7 @@
 'use client';
 
+import { AppButton } from '@/components/Blocks/Button';
+
 function GoogleMark() {
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
@@ -33,19 +35,16 @@ export function GoogleButton({
   disabled?: boolean;
 }) {
   return (
-    <button
-      type="button"
+    <AppButton
+      variant="secondary"
       onClick={onClick}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
-      className="btn h-12 min-h-0 w-full gap-2.5 rounded-[11px] border-base-300 bg-base-100 text-sm font-semibold text-base-content shadow-none hover:border-primary/40 hover:bg-primary/5"
+      disabled={disabled}
+      loading={loading}
+      block
+      className="h-12 gap-2.5 rounded-field text-sm font-semibold shadow-none"
     >
-      {loading ? (
-        <span className="loading loading-spinner loading-sm" />
-      ) : (
-        <GoogleMark />
-      )}
+      {!loading && <GoogleMark />}
       Continue with Google
-    </button>
+    </AppButton>
   );
 }

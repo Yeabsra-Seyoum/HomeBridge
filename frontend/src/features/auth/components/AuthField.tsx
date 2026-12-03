@@ -54,7 +54,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
           {labelAside}
         </div>
         <div
-          className={`input h-12 w-full gap-2.5 rounded-[11px] bg-base-100 px-3.5 text-[15px] transition-shadow focus-within:outline-none ${
+          className={`input h-12 w-full gap-2.5 rounded-field bg-base-100 px-3.5 text-base transition-shadow focus-within:outline-none ${
             showInvalid
               ? 'border-error focus-within:ring-4 focus-within:ring-error/15'
               : 'border-base-300 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15'
@@ -81,7 +81,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
         {message && (
           <p
             id={messageId}
-            className={`flex items-start gap-1.5 text-[13px] ${error ? 'text-error' : 'text-base-content/60'}`}
+            className={`flex items-start gap-1.5 text-sm ${error ? 'text-error' : 'text-base-content/60'}`}
           >
             {error && (
               <CircleAlert size={14} className="mt-0.5 shrink-0" aria-hidden />

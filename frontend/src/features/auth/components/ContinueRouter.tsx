@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ensureBuyerRole } from '../actions/account';
 import { destinationAfterAuth } from '../lib/role-home';
-import { CenteredAuthCard } from './CenteredAuthCard';
+import { AppButton } from '@/components/Blocks/Button';
+import { AuthShell } from './AuthShell';
 import { FormBanner } from './FormBanner';
 
 const MAX_ATTEMPTS = 3;
@@ -84,7 +85,7 @@ export function ContinueRouter() {
   }
 
   return (
-    <CenteredAuthCard>
+    <AuthShell>
       <div className="grid gap-5">
         {problem === 'no-role' ? (
           <FormBanner
@@ -100,25 +101,24 @@ export function ContinueRouter() {
           </FormBanner>
         )}
         {problem === 'error' && (
-          <button
-            type="button"
-            className="btn btn-primary h-[46px] rounded-[11px]"
+          <AppButton
+            className="rounded-field"
             onClick={() => {
               setProblem(null);
               void settle();
             }}
           >
             Try again
-          </button>
+          </AppButton>
         )}
-        <button
-          type="button"
-          className="btn btn-ghost h-[46px] rounded-[11px]"
+        <AppButton
+          variant="secondary"
+          className="rounded-field"
           onClick={() => void signOut({ redirectUrl: '/' })}
         >
           Sign out
-        </button>
+        </AppButton>
       </div>
-    </CenteredAuthCard>
+    </AuthShell>
   );
 }

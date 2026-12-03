@@ -32,7 +32,7 @@ export function CodeStep({
   // Return the Clerk error, or null when the code was accepted.
   verify: (code: string) => Promise<unknown>;
   resend: () => Promise<unknown>;
-  // Runs after the success check has shown for 600 ms.
+  // Runs as soon as Clerk accepts the code.
   onVerified: () => Promise<void> | void;
   footer?: ReactNode;
 }) {
@@ -60,13 +60,11 @@ export function CodeStep({
     const error = await verify(value);
     if (!error) {
       setStatus('success');
-      window.setTimeout(async () => {
-        try {
-          await onVerified();
-        } finally {
-          busy.current = false;
-        }
-      }, 600);
+      try {
+        await onVerified();
+      } finally {
+        busy.current = false;
+      }
       return;
     }
 
@@ -132,7 +130,7 @@ export function CodeStep({
         <span className="grid size-12 place-items-center rounded-xl bg-primary/10 text-primary">
           <MailCheck size={22} aria-hidden />
         </span>
-        <h1 className="text-2xl font-bold tracking-[-0.4px]">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
         <p className="text-sm text-base-content/65">
           {intro ?? (
             <>
@@ -190,7 +188,7 @@ export function CodeStep({
               <p
                 id="code-error"
                 role="alert"
-                className="flex items-center justify-center gap-1.5 text-[13px] text-error"
+                className="flex items-center justify-center gap-1.5 text-sm text-error"
               >
                 <CircleAlert size={14} aria-hidden />
                 {codeError}

@@ -22,7 +22,7 @@ import { navigateTo } from '../lib/finalize';
 import { SIGNUP_STEPS, SIGNUP_STEPS_SHORT } from '../lib/steps';
 import { markCodeSent } from '../hooks/useResendTimer';
 import { AuthField, PasswordField } from './AuthField';
-import { AuthSplit } from './AuthSplit';
+import { AuthShell } from './AuthShell';
 import { FormBanner } from './FormBanner';
 import { GoogleButton } from './GoogleButton';
 import { OrDivider } from './OrDivider';
@@ -200,8 +200,7 @@ export function RegisterForm() {
   }
 
   return (
-    <AuthSplit
-      variant="register"
+    <AuthShell
       headerAside={
         <p className="text-sm text-base-content/65">
           Have an account?{' '}
@@ -218,13 +217,13 @@ export function RegisterForm() {
         steps={SIGNUP_STEPS}
         shortSteps={SIGNUP_STEPS_SHORT}
         current={0}
-        className="mb-8"
+        className="mb-6"
       />
 
-      <h1 className="text-[28px] font-bold leading-tight tracking-[-0.6px] sm:text-[32px]">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
         Create your buyer account
       </h1>
-      <p className="mt-2 text-[15px] text-base-content/65">
+      <p className="mt-2 text-base text-base-content/65">
         Save homes, chat with verified agents and sign contracts in one place.
         It&apos;s free.
       </p>
@@ -328,7 +327,7 @@ export function RegisterForm() {
               <input
                 id={fieldId('terms')}
                 type="checkbox"
-                className={`checkbox checkbox-sm checkbox-primary mt-0.5 rounded-[5px] ${errors.terms ? 'border-error' : ''}`}
+                className={`checkbox checkbox-sm checkbox-primary mt-0.5 ${errors.terms ? 'border-error' : ''}`}
                 checked={values.terms}
                 disabled={busy}
                 aria-invalid={errors.terms ? true : undefined}
@@ -356,7 +355,7 @@ export function RegisterForm() {
               </span>
             </label>
             {errors.terms && (
-              <p id="register-terms-message" className="text-[13px] text-error">
+              <p id="register-terms-message" className="text-sm text-error">
                 {errors.terms}
               </p>
             )}
@@ -366,9 +365,9 @@ export function RegisterForm() {
           <div id="clerk-captcha" />
 
           <SubmitButton
-            sticky
-            loading={submitting}
-            loadingLabel="Creating your account…"
+            // Until Clerk has loaded the button waits instead of failing.
+            loading={submitting || !isLoaded}
+            loadingLabel={isLoaded ? 'Creating your account…' : 'Loading…'}
           >
             Create account
           </SubmitButton>
@@ -384,6 +383,6 @@ export function RegisterForm() {
           </Link>
         </p>
       </div>
-    </AuthSplit>
+    </AuthShell>
   );
 }

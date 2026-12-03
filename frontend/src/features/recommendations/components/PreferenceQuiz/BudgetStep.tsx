@@ -30,7 +30,7 @@ export function BudgetStep({
             }`}
           >
             <span className="grid gap-0.5">
-              <span className="text-[15px] font-semibold">{budget.label}</span>
+              <span className="text-base font-semibold">{budget.label}</span>
               {selected && count !== null && (
                 <span
                   className="text-xs text-base-content/60"

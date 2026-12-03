@@ -44,7 +44,7 @@ function MatchCard({
 
   return (
     <article
-      className={`animate-rise-in motion-safe-only w-full overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-[0_12px_32px_-12px_rgba(17,24,39,0.25)] sm:w-[200px] ${tilt}`}
+      className={`animate-rise-in motion-safe-only w-full overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-lg sm:w-52 ${tilt}`}
       style={{ animationDelay: `${450 + index * 60}ms` }}
     >
       <div className="relative h-28 bg-base-200">
@@ -59,18 +59,18 @@ function MatchCard({
             onError={() => setImageFailed(true)}
           />
         )}
-        <span className="absolute left-2 top-2 flex items-center gap-1 rounded-md bg-base-100/95 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+        <span className="absolute left-2 top-2 flex items-center gap-1 rounded-md bg-base-100/95 px-1.5 py-0.5 text-xs font-semibold text-primary">
           <BadgeCheck size={11} aria-hidden /> Verified
         </span>
-        <span className="absolute bottom-2 left-2 rounded-md bg-base-100/95 px-1.5 py-0.5 text-[10px] font-semibold text-base-content">
+        <span className="absolute bottom-2 left-2 rounded-md bg-base-100/95 px-1.5 py-0.5 text-xs font-semibold text-base-content">
           For Sale
         </span>
-        <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-neutral px-1.5 py-0.5 text-[10px] font-semibold text-neutral-content">
+        <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-neutral px-1.5 py-0.5 text-xs font-semibold text-neutral-content">
           <Sparkles size={10} aria-hidden /> {listing.matchScore}% match
         </span>
       </div>
       <div className="grid gap-1 p-3 text-left">
-        <p className="flex items-center gap-1 text-[11px] text-base-content/60">
+        <p className="flex items-center gap-1 text-xs text-base-content/60">
           <MapPin size={11} aria-hidden /> {listing.address}, {listing.city}
         </p>
         <p className="truncate text-sm font-semibold capitalize">
@@ -145,20 +145,20 @@ export function OnboardingDone() {
     <div className="flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-primary/8 via-base-100 to-base-100 px-5 py-12 text-center">
       <div className="relative">
         <span className="animate-ping motion-safe-only absolute inset-0 rounded-2xl bg-primary/15 [animation-iteration-count:2]" />
-        <span className="animate-pop-in motion-safe-only relative grid size-16 place-items-center rounded-2xl bg-base-100 text-primary shadow-[0_10px_30px_-10px_rgba(24,119,232,0.6)]">
+        <span className="animate-pop-in motion-safe-only relative grid size-16 place-items-center rounded-2xl bg-base-100 text-primary shadow-lg shadow-primary/30">
           <Sparkles size={30} aria-hidden />
         </span>
       </div>
 
       <h1
-        className="animate-rise-in motion-safe-only mt-7 text-[28px] font-bold tracking-[-0.6px] sm:text-[34px]"
+        className="animate-rise-in motion-safe-only mt-7 text-2xl font-bold tracking-tight sm:text-3xl"
         style={{ animationDelay: '120ms' }}
       >
         You&apos;re all set{firstName ? `, ${firstName}` : ''}
       </h1>
 
       <p
-        className="animate-rise-in motion-safe-only mt-2 min-h-6 text-[15px] text-base-content/70"
+        className="animate-rise-in motion-safe-only mt-2 min-h-6 text-base text-base-content/70"
         style={{ animationDelay: '200ms' }}
         aria-live="polite"
       >
@@ -195,7 +195,7 @@ export function OnboardingDone() {
       )}
 
       {summary && summary.listings.length > 0 && (
-        <div className="mt-10 flex w-full max-w-[680px] flex-col items-center gap-4 sm:flex-row sm:items-end sm:justify-center">
+        <div className="mt-10 flex w-full max-w-2xl flex-col items-center gap-4 sm:flex-row sm:items-end sm:justify-center">
           {summary.listings.map((listing, index) => (
             <MatchCard key={listing.id} listing={listing} index={index} />
           ))}

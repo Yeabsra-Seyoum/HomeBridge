@@ -1,7 +1,6 @@
 import { auth } from '@clerk/nextjs/server';
 import { NextResponse, type NextRequest } from 'next/server';
 import onboardingOptions from '@/mocks/data/onboarding-options.json';
-import authContent from '@/mocks/data/auth-content.json';
 import {
   filterListings,
   inBudget,
@@ -126,9 +125,6 @@ export async function GET(request: NextRequest, { params }: Params) {
   switch (path) {
     case 'onboarding/options':
       return ok(onboardingOptions);
-
-    case 'content/auth':
-      return ok(authContent);
 
     case 'listings/count': {
       const filters = parseFilters(request.nextUrl.searchParams);

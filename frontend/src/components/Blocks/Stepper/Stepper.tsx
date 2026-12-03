@@ -49,7 +49,7 @@ export function Stepper({
                 )}
               </span>
               <span
-                className={`text-[13px] font-medium ${stepLabelClasses[state]}`}
+                className={`text-sm font-medium ${stepLabelClasses[state]}`}
               >
                 {shortSteps?.[index] ? (
                   <>

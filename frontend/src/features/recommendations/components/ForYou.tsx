@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import ListingCard from '@/features/listings/components/ListingCard';
+import { AppEmptyState } from '@/components/Blocks/EmptyState';
 import PreferenceOnboarding from './PreferenceOnboarding';
 import { RecommendationGreeting, RecommendationSearch } from './RecommendationHeader';
 import RecommendationSidebar from './RecommendationSidebar';
@@ -78,13 +79,13 @@ export default function ForYou({ listings }: { listings: ListingCardData[] }) {
         {TABS.map(([id, label]) => <button key={id} type="button" onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined} className={`shrink-0 border-b-2 px-1 pb-3 text-sm font-semibold ${tab === id ? 'border-primary text-base-content' : 'border-transparent text-base-content/60 hover:text-base-content'}`}>{label}</button>)}
       </nav>
       {!hydrated ? <CardGridSkeleton /> : unavailableTab ? (
-        <EmptyState title={tab === 'newest' ? 'Verified dates are not available yet' : 'No price change history yet'} detail="We’ll show this collection when listing history is available." />
+        <AppEmptyState title={tab === 'newest' ? 'Verified dates are not available yet' : 'No price change history yet'} description="We’ll show this collection when listing history is available." className="mt-8 rounded-xl border border-dashed border-base-content/20 bg-base-200/50" />
       ) : visible.length ? (
         <section className="mt-5 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label={TABS.find(([id]) => id === tab)?.[1]}>
           {visible.map(({ listing, match }) => <ListingCard key={listing.id} listing={listing} match={personalised ? match : undefined} />)}
         </section>
       ) : (
-        <EmptyState title={tab === 'recent' ? 'No recently viewed homes' : query ? 'No homes found' : 'No homes match these filters'} detail={tab === 'recent' ? 'Open a home’s details and it will appear here for your next visit.' : 'Try a different search or clear your preferences to see more verified homes.'} action={personalised ? <button type="button" className="btn btn-outline btn-sm rounded-lg" onClick={() => { setQuery(''); clearPreferences(); setTab('matches'); }}>Clear filters</button> : undefined} />
+        <AppEmptyState title={tab === 'recent' ? 'No recently viewed homes' : query ? 'No homes found' : 'No homes match these filters'} description={tab === 'recent' ? 'Open a home’s details and it will appear here for your next visit.' : 'Try a different search or clear your preferences to see more verified homes.'} action={personalised ? <button type="button" className="btn btn-outline btn-sm rounded-lg" onClick={() => { setQuery(''); clearPreferences(); setTab('matches'); }}>Clear filters</button> : undefined} className="mt-8 rounded-xl border border-dashed border-base-content/20 bg-base-200/50" />
       )}
       </div>
       <RecommendationSidebar preferences={preferences} />
@@ -95,9 +96,6 @@ export default function ForYou({ listings }: { listings: ListingCardData[] }) {
 
 function FilterChip({ children }: { children: React.ReactNode }) {
   return <span className="rounded-full border border-primary/35 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">{children}</span>;
-}
-function EmptyState({ title, detail, action }: { title: string; detail: string; action?: React.ReactNode }) {
-  return <div role="status" className="mt-8 rounded-xl border border-dashed border-base-content/20 bg-base-200/50 p-8 text-center"><h2 className="font-bold">{title}</h2><p className="mx-auto mt-2 max-w-md text-sm text-base-content/65">{detail}</p>{action && <div className="mt-4">{action}</div>}</div>;
 }
 function CardGridSkeleton() {
   return <div aria-label="Loading homes" className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((key) => <div key={key} aria-hidden="true" className="skeleton h-[440px] rounded-xl" />)}</div>;

@@ -5,25 +5,26 @@ import Link from 'next/link';
 import { useMemo, useState, type FormEvent } from 'react';
 import {
   BadgeCheck, CalendarDays, Check, CheckCheck, FileSignature, MoreHorizontal,
-  Paperclip, Phone, Send, SlidersHorizontal,
+  MessageCircle, MessagesSquare, Paperclip, Phone, Send, SlidersHorizontal, WifiOff,
 } from 'lucide-react';
 import { AppButton } from '@/components/Blocks/Button/AppButton';
 import { AppAvatar } from '@/components/Blocks/Avatar';
+import { AppEmptyState } from '@/components/Blocks/EmptyState';
 import { AppInput } from '@/components/Blocks/Input/AppInput';
 
 const PROPERTY_IMAGE = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=900&q=80&auto=format&fit=crop';
 type InboxFilter = 'All' | 'Unread 2' | 'Archived';
-type InboxItem = { id: string; name: string; initials: string; color: string; online: boolean; property: string; location: string; preview: string; time: string; unread?: boolean; archived?: boolean };
-type ChatMessage = { id: number; sender: 'buyer' | 'agent'; text: string; time: string };
-
-const INBOX: InboxItem[] = [
+export type MessageConversation = { id: string; name: string; initials: string; color: string; online: boolean; property: string; location: string; preview: string; time: string; unread?: boolean; archived?: boolean };
+type InboxItem = MessageConversation;
+export type ChatMessage = { id: string | number; sender: 'buyer' | 'agent'; text: string; time: string };
+const PREVIEW_CONVERSATIONS: MessageConversation[] = [
   { id: 'dawit', name: 'Dawit Bekele', initials: 'DB', color: 'bg-success', online: true, property: 'Modern 3-Bedroom Apartment', location: 'Bole, Bole Atlas', preview: 'Contract sent · Review & sign', time: '14:05', unread: true },
   { id: 'meron', name: 'Meron Alemu', initials: 'MA', color: 'bg-warning', online: true, property: 'Studio', location: 'Kazanchis', preview: 'Sure, the studio is still free', time: '11:30', unread: true },
   { id: 'yonas', name: 'Yonas Girma', initials: 'YG', color: 'bg-secondary', online: false, property: 'Villa', location: 'CMC', preview: 'Thanks for visiting!', time: 'Mon' },
   { id: 'hana', name: 'Hana Tadesse', initials: 'HT', color: 'bg-error', online: false, property: '2-Bed', location: 'Sarbet', preview: 'You: What about parking?', time: 'Sun' },
   { id: 'bereket', name: 'Bereket Kassa', initials: 'BK', color: 'bg-info', online: false, property: 'Condo', location: 'Ayat', preview: 'The price includes...', time: '2 Dec', archived: true },
 ];
-const STARTER_MESSAGES: ChatMessage[] = [
+const PREVIEW_MESSAGES: ChatMessage[] = [
   { id: 1, sender: 'buyer', text: 'Hi Dawit! Is the Bole apartment still available? Can I visit this weekend?', time: '09:12' },
   { id: 2, sender: 'agent', text: "Hello Selam, yes it is. I've sent you a viewing slot for Saturday.", time: '09:20' },
   { id: 3, sender: 'agent', text: "Great meeting you today. As agreed, I've prepared the contract below.", time: '14:05' },
@@ -31,22 +32,32 @@ const STARTER_MESSAGES: ChatMessage[] = [
 const QUICK_REPLIES = ['Is the price negotiable?', 'Can I see more photos?', 'Book another viewing'];
 const DEAL_STEPS = ['Message sent', 'Viewing completed', 'Contract signed', 'Deposit paid', 'Keys handed over'];
 
-export default function MessagesWorkspace() {
-  const [selectedId, setSelectedId] = useState('dawit');
+export default function MessagesWorkspace({
+  conversations: conversationData = PREVIEW_CONVERSATIONS,
+  messagesByConversation = {},
+  initialConversationId = null,
+  online = true,
+}: {
+  conversations?: MessageConversation[];
+  messagesByConversation?: Record<string, ChatMessage[]>;
+  initialConversationId?: string | null;
+  online?: boolean;
+} = {}) {
+  const [selectedId, setSelectedId] = useState<string | null>(initialConversationId);
   const [filter, setFilter] = useState<InboxFilter>('All');
   const [search, setSearch] = useState('');
   const [draft, setDraft] = useState('');
-  const [messages, setMessages] = useState(STARTER_MESSAGES);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [viewingAccepted, setViewingAccepted] = useState(false);
-  const selected = INBOX.find((item) => item.id === selectedId) ?? INBOX[0];
-  const conversations = useMemo(() => INBOX.filter((item) => {
+  const selected = conversationData.find((item) => item.id === selectedId) ?? null;
+  const conversations = useMemo(() => conversationData.filter((item) => {
     const matchesFilter = filter === 'All' || (filter === 'Unread 2' ? item.unread : item.archived);
     return matchesFilter && `${item.name} ${item.property} ${item.location}`.toLowerCase().includes(search.toLowerCase());
-  }), [filter, search]);
+  }), [conversationData, filter, search]);
 
   function selectConversation(item: InboxItem) {
     setSelectedId(item.id);
-    setMessages(item.id === 'dawit' ? STARTER_MESSAGES : []);
+    setMessages(messagesByConversation[item.id] ?? (item.id === 'dawit' ? PREVIEW_MESSAGES : []));
   }
   function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,29 +68,35 @@ export default function MessagesWorkspace() {
     setDraft('');
   }
 
-  return <main className="mx-auto min-h-[calc(100vh-5rem)] w-full max-w-[1500px] p-3 sm:p-5">
+  return <main className="mx-auto min-h-[calc(100vh-5rem)] w-full max-w-[1500px] px-3 pb-3 pt-0 sm:px-5 sm:pb-5 sm:pt-1">
     <div className="grid min-h-[680px] overflow-hidden rounded-2xl border border-base-content/10 bg-base-100 shadow-sm lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)_230px]">
-      <InboxPanel items={conversations} selectedId={selectedId} filter={filter} search={search} onFilter={setFilter} onSearch={setSearch} onSelect={selectConversation} />
-      <section aria-label={`Conversation with ${selected.name}`} className="flex min-h-[640px] min-w-0 flex-col border-t border-base-content/10 lg:border-l lg:border-t-0">
-        <ConversationHeader item={selected} />
-        <div className="flex-1 space-y-3 overflow-y-auto bg-base-200/60 px-4 py-4 sm:px-5">
-          <div className="mx-auto mb-3 w-fit rounded-md bg-base-200 px-2 py-1 text-[10px] font-medium text-base-content/60">Today</div>
-          <PropertyContextCard title={selected.property} />
-          {messages.map((message) => <MessageBubble key={message.id} message={message} />)}
-          {selectedId === 'dawit' && <>
-            <ViewingRequest accepted={viewingAccepted} onAccept={() => setViewingAccepted(true)} onSuggest={() => setDraft('Could we find another time for the viewing?')} />
-            <ContractMessage />
+      <InboxPanel items={conversations} selectedId={selectedId ?? ''} filter={filter} search={search} onFilter={setFilter} onSearch={setSearch} onSelect={selectConversation} empty={conversationData.length === 0} />
+      {conversationData.length === 0 ? <section className="flex min-h-[640px] items-center justify-center border-t border-base-content/10 lg:border-l lg:border-t-0 xl:col-span-2"><AppEmptyState icon={<MessageCircle size={22} />} title="No messages yet" description="When you message an agent from a listing, the conversation appears here." action={<AppButton href="/listings" variant="primary" size="sm">Explore homes</AppButton>} className="w-full" /></section>
+        : !selected ? <section className="flex min-h-[640px] items-center justify-center border-t border-base-content/10 lg:border-l lg:border-t-0 xl:col-span-2"><AppEmptyState icon={<MessagesSquare size={22} />} title="Select a conversation" description="Pick a conversation on the left to read and reply." className="w-full" /></section>
+          : <>
+            <section aria-label={`Conversation with ${selected.name}`} className="flex min-h-[640px] min-w-0 flex-col border-t border-base-content/10 lg:border-l lg:border-t-0">
+              <ConversationHeader item={selected} />
+              {!online && <div role="status" className="flex items-center gap-2 border-b border-warning/30 bg-warning/10 px-4 py-2 text-[10px] text-warning"><WifiOff size={13} />Reconnecting… messages you send will go out when you&apos;re back online.</div>}
+              <div className="flex-1 space-y-3 overflow-y-auto bg-base-200/60 px-4 py-4 sm:px-5">
+                <div className="mx-auto mb-3 w-fit rounded-md bg-base-200 px-2 py-1 text-[10px] font-medium text-base-content/60">Today</div>
+                <PropertyContextCard title={selected.property} />
+                {messages.map((message) => <MessageBubble key={message.id} message={message} />)}
+                {selected.id === 'dawit' && <>
+                  <ViewingRequest accepted={viewingAccepted} onAccept={() => setViewingAccepted(true)} onSuggest={() => setDraft('Could we find another time for the viewing?')} />
+                  <ContractMessage />
+                </>}
+              </div>
+              <Composer value={draft} onChange={setDraft} onSend={sendMessage} />
+            </section>
+            <DealProgressPanel item={selected} className="border-t border-base-content/10 lg:col-span-2 xl:col-span-1 xl:border-l xl:border-t-0" />
           </>}
-        </div>
-        <Composer value={draft} onChange={setDraft} onSend={sendMessage} />
-      </section>
-      <DealProgressPanel item={selected} className="border-t border-base-content/10 lg:col-span-2 xl:col-span-1 xl:border-l xl:border-t-0" />
     </div>
   </main>;
 }
 
-function InboxPanel({ items, selectedId, filter, search, onFilter, onSearch, onSelect }: {
+function InboxPanel({ items, selectedId, filter, search, onFilter, onSearch, onSelect, empty }: {
   items: InboxItem[]; selectedId: string; filter: InboxFilter; search: string;
+  empty: boolean;
   onFilter: (filter: InboxFilter) => void; onSearch: (search: string) => void; onSelect: (item: InboxItem) => void;
 }) {
   const filters: InboxFilter[] = ['All', 'Unread 2', 'Archived'];
@@ -95,14 +112,14 @@ function InboxPanel({ items, selectedId, filter, search, onFilter, onSearch, onS
           <span className="block truncate text-[9px] text-base-content/60">{item.property} · {item.location}</span><span className="mt-0.5 block truncate text-[10px] text-base-content/70">{item.preview}</span></span>
         {item.unread && <span aria-label="Unread" className="mt-7 size-1.5 shrink-0 rounded-full bg-primary" />}
       </button>)}
-      {items.length === 0 && <p className="p-5 text-center text-xs text-base-content/60">No conversations found.</p>}
+      {items.length === 0 && !empty && <p className="p-5 text-center text-xs text-base-content/60">No conversations found.</p>}
     </nav>
   </aside>;
 }
 
 function ConversationHeader({ item }: { item: InboxItem }) {
   return <header className="flex h-[54px] shrink-0 items-center justify-between border-b border-base-content/10 bg-base-100 px-3.5 sm:px-4">
-    <div className="flex min-w-0 items-center gap-2.5"><AppAvatar name={item.name} initials={item.initials} online={item.online} size="sm" className={item.color} /><div className="min-w-0"><p className="flex items-center gap-1 truncate text-[11px] font-bold text-base-content">{item.name}<BadgeCheck size={12} className="shrink-0 text-primary" /></p><p className="flex items-center gap-1 text-[9px] text-success">Online · Addis Homes</p></div></div>
+    <div className="flex min-w-0 items-center gap-2.5"><AppAvatar name={item.name} initials={item.initials} online={item.online} size="sm" className={item.color} /><div className="min-w-0"><p className="flex items-center gap-1 truncate text-[11px] font-bold text-base-content">{item.name}<BadgeCheck size={12} className="shrink-0 text-primary" /></p><p className={`flex items-center gap-1 text-[9px] ${item.online ? 'text-success' : 'text-base-content/50'}`}><span className={`size-1.5 rounded-full ${item.online ? 'bg-success' : 'bg-base-content/30'}`} />{item.online ? 'Online' : 'Offline'} · Addis Homes</p></div></div>
     <div className="flex gap-1.5"><button type="button" aria-label="Call" className="grid size-7 place-items-center rounded-full border border-base-content/10 text-base-content/70 hover:bg-base-200"><Phone size={13} /></button><button type="button" aria-label="More conversation options" className="grid size-7 place-items-center rounded-full border border-base-content/10 text-base-content/70 hover:bg-base-200"><MoreHorizontal size={15} /></button></div>
   </header>;
 }

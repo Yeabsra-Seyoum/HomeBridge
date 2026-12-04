@@ -35,9 +35,11 @@ export function AppAvatar({
   return <span
     role="img"
     aria-label={`${name}${online ? ', online' : ''}`}
-    className={`relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-primary font-bold text-primary-content ${sizeClasses[size]} ${className}`}
+    className={`relative inline-grid shrink-0 place-items-center ${sizeClasses[size]}`}
   >
-    {src && !imageFailed ? <Image src={src} alt="" fill sizes="48px" unoptimized className="object-cover" onError={() => setImageFailed(true)} /> : label}
-    {online && <span aria-hidden="true" className="absolute -right-0.5 bottom-0 size-2.5 rounded-full border-2 border-base-100 bg-success" />}
+    <span className={`relative grid size-full place-items-center overflow-hidden rounded-full bg-primary font-bold text-primary-content ${className}`}>
+      {src && !imageFailed ? <Image src={src} alt="" fill sizes="48px" unoptimized className="object-cover" onError={() => setImageFailed(true)} /> : label}
+    </span>
+    {online && <span aria-hidden="true" className="absolute -right-0.5 bottom-0 z-10 size-2.5 rounded-full border-2 border-base-100 bg-success" />}
   </span>;
 }

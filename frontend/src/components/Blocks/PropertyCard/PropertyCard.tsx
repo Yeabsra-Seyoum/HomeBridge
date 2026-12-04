@@ -9,6 +9,7 @@ import {
   Maximize2,
   BarChart3,
   Building2,
+  Heart,
 } from 'lucide-react';
 
 import { AppButton } from '../../Blocks/Button/AppButton';
@@ -26,6 +27,8 @@ export function PropertyCard({
   listing,
   compare,
   badge,
+  favorite,
+  onViewDetails,
   onImageError,
   children,
 }: PropertyCardProps) {
@@ -74,6 +77,12 @@ export function PropertyCard({
     <span className="absolute right-3 top-3 z-10 rounded-md border border-base-content/10 bg-base-100/90 px-2 py-1 text-[11px] font-semibold text-base-content backdrop-blur-sm">
       {listing.type === 'rent' ? 'For Rent' : 'For Sale'}
     </span>
+  )}
+
+  {favorite && (
+    <button type="button" aria-label={favorite.saved ? 'Remove from favorites' : 'Save to favorites'} aria-pressed={favorite.saved} onClick={favorite.onToggle} className={`absolute right-3 bottom-3 z-10 grid size-9 place-items-center rounded-full bg-white shadow transition hover:scale-105 ${favorite.saved ? 'text-rose-600' : 'text-slate-600'}`}>
+      <Heart size={18} fill={favorite.saved ? 'currentColor' : 'none'} />
+    </button>
   )}
 
 </div>
@@ -175,6 +184,7 @@ export function PropertyCard({
             variant="primary"
             size="md"
             className="!h-9 !min-h-0 flex-1  !border-[#1877e8] !bg-[#1877e8] !text-[13px] !font-semibold !text-white !shadow-none hover:!border-[#1267ca] hover:!bg-[#1267ca]"
+            onClick={onViewDetails}
           >
             View Details
           </AppButton>

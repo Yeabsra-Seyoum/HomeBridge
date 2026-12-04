@@ -10,6 +10,8 @@ import {
 } from '@/lib/comparison-store';
 import type { ListingMatch } from '@/features/recommendations/types/preferences';
 import type { ListingCardData } from '../types/listing';
+import { toggleFavorite, useFavorites } from '@/lib/favorites-store';
+import { recordListingView } from '@/features/recommendations/lib/discovery-store';
 
 const numberFormat = new Intl.NumberFormat('en-US');
 
@@ -28,6 +30,7 @@ export default function ListingCard({
 }) {
   const compared = useIsCompared(listing.id);
   const comparisonFull = useIsComparisonFull();
+  const favorites = useFavorites();
   const image = listing.images[0];
   // Remember which photo failed (offline, broken link) and show the icon instead.
   const [failedImage, setFailedImage] = useState<string>();
@@ -58,9 +61,11 @@ export default function ListingCard({
         disabled: comparisonFull,
         onToggle: () => toggleComparedProperty(listing.id),
       }}
+      favorite={{ saved: favorites.includes(listing.id), onToggle: () => toggleFavorite(listing.id) }}
+      onViewDetails={() => recordListingView(listing.id)}
       badge={
-        match && (
-          <span className="badge badge-primary absolute top-3 right-3 z-10 font-semibold">
+        match && match.score >= 60 && (
+          <span title={match.reasons.join(' · ') || undefined} className={`absolute top-3 right-14 z-10 rounded-md px-2 py-1 text-[11px] font-semibold ${match.score >= 90 ? 'bg-slate-950 text-white' : 'bg-white/95 text-slate-800'}`}>
             {match.score}% match
           </span>
         )

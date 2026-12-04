@@ -27,6 +27,8 @@ export interface PropertyCardCompare {
 export interface PropertyCardProps {
   listing: Listing;
   compare?: PropertyCardCompare;
+  favorite?: { saved: boolean; onToggle: () => void };
+  onViewDetails?: () => void;
   // Replaces the "For Sale" / "For Rent" tag in the top right corner.
   badge?: ReactNode;
   onImageError?: () => void;

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useComparisonCount } from '@/lib/comparison-store';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { AppButton } from '@/components/Blocks/Button/AppButton';
+import NotificationMenu from '@/components/Blocks/notifications/components/NotificationMenu';
 
 type MenuKey = 'explore' | 'why' | 'profile';
 type Theme = 'light' | 'dark';
@@ -202,11 +203,23 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
       else applyTheme(media.matches ? 'dark' : 'light');
     };
 
+    const onThemeSettingsChange = () => {
+      let selectedTheme: string | null = null;
+      try { selectedTheme = window.localStorage.getItem('homebridge-theme'); } catch {}
+      applyTheme(
+        selectedTheme === 'light' || selectedTheme === 'dark'
+          ? selectedTheme
+          : media.matches ? 'dark' : 'light',
+      );
+    };
+
     media.addEventListener('change', onSystemThemeChange);
     window.addEventListener('storage', onStorage);
+    window.addEventListener('homebridge:theme-change', onThemeSettingsChange);
     return () => {
       media.removeEventListener('change', onSystemThemeChange);
       window.removeEventListener('storage', onStorage);
+      window.removeEventListener('homebridge:theme-change', onThemeSettingsChange);
     };
   }, []);
 
@@ -380,6 +393,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
         <div className="flex shrink-0 basis-[225px] items-center justify-end gap-[18px] self-stretch max-[1160px]:basis-auto max-[1160px]:gap-2 max-[940px]:gap-[13px] max-[520px]:col-start-3 max-[520px]:justify-self-end max-[520px]:gap-1.5">
           <ThemeButton theme={theme} onToggle={toggleTheme} />
+          <NotificationMenu />
           {user ? (
             <div
               className="relative flex h-full items-center"

@@ -1,15 +1,17 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
-import { Mail, Upload, X } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Upload, X } from 'lucide-react';
 import { AppAvatar } from '@/components/Blocks/Avatar';
 import { AppBox } from '@/components/Blocks/Box';
 import { AppButton } from '@/components/Blocks/Button';
 import { AppInput } from '@/components/Blocks/Input';
-import { AppEmptyState } from '@/components/Blocks/EmptyState';
 import { useToast } from '@/components/Blocks/ToastNotification';
 import SidebarSetting, { type SettingsSection } from './SidebarSetting';
 import HomePreferencesPanel from './HomePreferencesPanel';
+import NotificationSettingsPanel from './NotificationSettingsPanel';
+import PasswordSecurityPanel from './PasswordSecurityPanel';
+import AppearanceSettingsPanel from './AppearanceSettingsPanel';
 
 export default function SettingsWorkspace() {
   const [active, setActive] = useState<SettingsSection>('profile');
@@ -20,6 +22,24 @@ export default function SettingsWorkspace() {
   const [photo, setPhoto] = useState<string>();
   const fileInput = useRef<HTMLInputElement>(null);
   const { showToast } = useToast();
+
+  useEffect(() => {
+    const selectFromUrl = () => {
+      const section = new URLSearchParams(window.location.search).get('section');
+      if (section === 'preferences' || section === 'notifications' || section === 'security' || section === 'appearance' || section === 'profile') setActive(section);
+    };
+    const onSettingsSection = (event: Event) => {
+      const section = (event as CustomEvent<string>).detail;
+      if (section === 'preferences' || section === 'notifications' || section === 'security' || section === 'appearance' || section === 'profile') setActive(section);
+    };
+    selectFromUrl();
+    window.addEventListener('homebridge:settings-section', onSettingsSection);
+    window.addEventListener('popstate', selectFromUrl);
+    return () => {
+      window.removeEventListener('homebridge:settings-section', onSettingsSection);
+      window.removeEventListener('popstate', selectFromUrl);
+    };
+  }, []);
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,8 +57,8 @@ export default function SettingsWorkspace() {
     reader.readAsDataURL(file);
   }
 
-  return <main className="mx-auto w-[calc(100%-32px)] max-w-[1040px] py-5 max-[520px]:w-[calc(100%-20px)] sm:py-8">
-    <div className="grid items-start gap-4 md:grid-cols-[190px_minmax(0,1fr)] lg:grid-cols-[220px_minmax(0,1fr)]">
+  return <main className="mx-auto w-[calc(100%-32px)] max-w-[1500px] py-8 max-[520px]:w-[calc(100%-20px)] max-[520px]:py-5">
+    <div className="grid max-w-[1040px] items-start gap-4 md:grid-cols-[190px_minmax(0,1fr)] lg:grid-cols-[220px_minmax(0,1fr)]">
       <SidebarSetting active={active} onChange={setActive} />
       {active === 'profile' ? <AppBox bordered radius="xl" padding={5} className="max-w-[760px] border-base-content/10 shadow-sm sm:p-6">
         <h1 className="text-sm font-bold text-base-content">Profile</h1>
@@ -65,18 +85,7 @@ export default function SettingsWorkspace() {
           </div>
           <div className="mt-3 flex justify-end border-t border-base-content/10 pt-3"><AppButton variant="primary" size="sm">Save changes</AppButton></div>
         </form>
-      </AppBox> : active === 'preferences' ? <HomePreferencesPanel /> : <SettingsPlaceholder section={active} />}
+      </AppBox> : active === 'preferences' ? <HomePreferencesPanel /> : active === 'notifications' ? <NotificationSettingsPanel /> : active === 'security' ? <PasswordSecurityPanel /> : active === 'appearance' ? <AppearanceSettingsPanel /> : null}
     </div>
   </main>;
-}
-
-function SettingsPlaceholder({ section }: { section: Exclude<SettingsSection, 'profile'> }) {
-  const details: Record<Exclude<SettingsSection, 'profile'>, { title: string; description: string }> = {
-    preferences: { title: 'Home preferences', description: 'Set the areas, home types, and budgets you want to see.' },
-    notifications: { title: 'Notifications', description: 'Notification controls will be available when account settings are connected.' },
-    security: { title: 'Password and security', description: 'Security settings are not connected to account services yet.' },
-    appearance: { title: 'Appearance', description: 'Choose how HomeBridge looks on this device.' },
-  };
-  const content = details[section];
-  return <AppBox bordered radius="xl" padding={0} className="min-h-72 border-base-content/10 shadow-sm"><AppEmptyState icon={<Mail size={20} />} title={content.title} description={content.description} /></AppBox>;
 }

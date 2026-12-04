@@ -17,10 +17,10 @@ import { Icon } from '../../ui/Icon';
 import type { PropertyCardProps } from './types';
 
 const compareButtonClass =
-  '!h-9 !min-h-0 !gap-1.5  !border-base-content/15 !bg-transparent !px-3 !text-[13px] !font-medium !text-base-content/70 !shadow-none hover:!border-[#1877e8]/40 hover:!bg-[#1877e8]/8 hover:!text-[#1877e8]';
+  '!h-9 !min-h-0 !flex-1 !gap-1.5  !border-base-content/15 !bg-transparent !px-3 !text-[13px] !font-medium !text-base-content/70 !shadow-none hover:!border-[#1877e8]/40 hover:!bg-[#1877e8]/8 hover:!text-[#1877e8]';
 
 const compareAddedClass =
-  '!h-9 !min-h-0 !gap-1.5 !border-[#1877e8] !bg-[#1877e8]/10 !px-3 !text-[13px] !font-semibold !text-[#1877e8] !shadow-none';
+  '!h-9 !min-h-0 !flex-1 !gap-1.5 !border-[#1877e8] !bg-[#1877e8]/10 !px-3 !text-[13px] !font-semibold !text-[#1877e8] !shadow-none';
 
 export function PropertyCard({
   listing,

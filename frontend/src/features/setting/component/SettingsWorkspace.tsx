@@ -58,32 +58,32 @@ export default function SettingsWorkspace() {
   }
 
   return <main className="mx-auto w-[calc(100%-32px)] max-w-[1500px] py-8 max-[520px]:w-[calc(100%-20px)] max-[520px]:py-5">
-    <div className="grid max-w-[1040px] items-start gap-4 md:grid-cols-[190px_minmax(0,1fr)] lg:grid-cols-[220px_minmax(0,1fr)]">
+    <div className="grid max-w-[1280px] items-start gap-5 md:grid-cols-[230px_minmax(0,1fr)] lg:grid-cols-[280px_minmax(0,1fr)]">
       <SidebarSetting active={active} onChange={setActive} />
-      {active === 'profile' ? <AppBox bordered radius="xl" padding={5} className="max-w-[760px] border-base-content/10 shadow-sm sm:p-6">
-        <h1 className="text-sm font-bold text-base-content">Profile</h1>
-        <p className="mt-1 text-[11px] text-base-content/60">Agents see your name and photo when you message them.</p>
-        <form onSubmit={save} className="mt-3">
-          <div className="flex items-center gap-3">
+      {active === 'profile' ? <AppBox bordered radius="xl" padding={6} className="min-h-[420px] max-w-[960px] border-base-content/10 shadow-sm">
+        <h1 className="text-base font-bold text-base-content">Profile</h1>
+        <p className="mt-1 text-sm text-base-content/60">Agents see your name and photo when you message them.</p>
+        <form onSubmit={save} className="mt-5">
+          <div className="flex items-center gap-4">
             <AppAvatar name={`${firstName} ${lastName}`.trim() || 'HomeBridge buyer'} initials={`${firstName[0] ?? ''}${lastName[0] ?? ''}` || 'HB'} src={photo} size="lg" />
             <input ref={fileInput} type="file" accept="image/*" className="sr-only" aria-label="Choose profile photo" onChange={(event) => choosePhoto(event.target.files?.[0])} />
-            <AppButton variant="secondary" size="sm" onClick={() => fileInput.current?.click()}><Upload size={12} />Upload photo</AppButton>
-            {photo && <AppButton variant="secondary" size="sm" onClick={() => { setPhoto(undefined); if (fileInput.current) fileInput.current.value = ''; }}><X size={12} />Remove</AppButton>}
+            <AppButton variant="secondary" size="md" onClick={() => fileInput.current?.click()}><Upload size={14} />Upload photo</AppButton>
+            {photo && <AppButton variant="secondary" size="md" onClick={() => { setPhoto(undefined); if (fileInput.current) fileInput.current.value = ''; }}><X size={14} />Remove</AppButton>}
           </div>
-          <div className="mt-3 grid gap-x-3 gap-y-2.5 sm:grid-cols-2">
-            <AppInput label="First name" size="sm" value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" />
-            <AppInput label="Last name" size="sm" value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" />
-            <div className="sm:col-span-2"><AppInput label="Email" size="sm" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder="Email address" /></div>
+          <div className="mt-5 grid gap-x-4 gap-y-4 sm:grid-cols-2">
+            <AppInput label="First name" size="md" value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" />
+            <AppInput label="Last name" size="md" value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" />
+            <div className="sm:col-span-2"><AppInput label="Email" size="md" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder="Email address" /></div>
             <div className="sm:col-span-2">
-              <label htmlFor="settings-phone" className="mb-1 block text-[11px] font-medium text-base-content">Phone</label>
-              <div className="flex h-9 items-center gap-2 rounded-lg border border-base-content/15 bg-base-100 px-2.5 focus-within:border-primary">
-                <span className="flex items-center gap-1 border-r border-base-content/10 pr-2 text-[11px] text-base-content/80"><span aria-hidden="true">🇪🇹</span>+251</span>
-                <AppInput id="settings-phone" variant="ghost" size="sm" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel-national" placeholder="91 234 5678" className="!h-8 min-w-0 flex-1 !border-0 !px-1 !shadow-none focus:!border-0" />
+              <label htmlFor="settings-phone" className="mb-1.5 block text-sm font-medium text-base-content">Phone</label>
+              <div className="flex h-11 items-center gap-2.5 rounded-lg border border-base-content/15 bg-base-100 px-3 focus-within:border-primary">
+                <span className="flex items-center gap-1.5 border-r border-base-content/10 pr-2.5 text-sm text-base-content/80"><span aria-hidden="true">🇪🇹</span>+251</span>
+                <AppInput id="settings-phone" variant="ghost" size="md" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel-national" placeholder="91 234 5678" className="!h-10 min-w-0 flex-1 !border-0 !px-1 !shadow-none focus:!border-0" />
               </div>
-              <p className="mt-1 text-[10px] text-base-content/55">Add a phone number to get SMS when a viewing is confirmed.</p>
+              <p className="mt-1.5 text-xs text-base-content/55">Add a phone number to get SMS when a viewing is confirmed.</p>
             </div>
           </div>
-          <div className="mt-3 flex justify-end border-t border-base-content/10 pt-3"><AppButton variant="primary" size="sm">Save changes</AppButton></div>
+          <div className="mt-5 flex justify-end border-t border-base-content/10 pt-4"><AppButton variant="primary" size="md">Save changes</AppButton></div>
         </form>
       </AppBox> : active === 'preferences' ? <HomePreferencesPanel /> : active === 'notifications' ? <NotificationSettingsPanel /> : active === 'security' ? <PasswordSecurityPanel /> : active === 'appearance' ? <AppearanceSettingsPanel /> : null}
     </div>

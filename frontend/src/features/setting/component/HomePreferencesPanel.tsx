@@ -60,23 +60,23 @@ export default function HomePreferencesPanel() {
     } catch { showToast('Could not save preferences on this device.', 'error'); }
   }
 
-  const chipClass = (selected: boolean) => `rounded-full border px-2.5 py-1 text-[10px] transition-colors ${selected ? 'border-primary bg-primary/5 font-semibold text-primary' : 'border-base-content/15 bg-base-100 text-base-content/80 hover:border-primary/40'}`;
-  return <AppBox bordered radius="xl" padding={5} className="max-w-[760px] border-base-content/10 shadow-sm sm:p-6">
-    <h1 className="text-sm font-bold text-base-content">Home preferences</h1>
-    <p className="mt-1 text-[11px] text-base-content/60">Choose the areas, budget, and features you want to prioritize.</p>
-    <form onSubmit={save} className="mt-4 space-y-3.5" aria-busy={!loaded}>
-      <fieldset><legend className="mb-1.5 text-[10px] font-semibold">I want to</legend><div className="flex gap-1.5">{(['Buy', 'Rent', 'Both'] as const).map((intent) => <button key={intent} type="button" aria-pressed={form.intent === intent} onClick={() => setForm((current) => ({ ...current, intent }))} className={chipClass(form.intent === intent)}>{intent}</button>)}</div></fieldset>
-      <div className="grid gap-2 sm:grid-cols-2">
-        <AppInput label="Min budget (ETB / month)" size="sm" inputMode="numeric" value={form.minBudget} onChange={(event) => setForm((current) => ({ ...current, minBudget: event.target.value.replace(/[^\d]/g, '') }))} placeholder="Any minimum" />
-        <AppInput label="Max budget (ETB / month)" size="sm" inputMode="numeric" value={form.maxBudget} onChange={(event) => setForm((current) => ({ ...current, maxBudget: event.target.value.replace(/[^\d]/g, '') }))} placeholder="Any maximum" />
+  const chipClass = (selected: boolean) => `rounded-full border px-3 py-1.5 text-xs transition-colors ${selected ? 'border-primary bg-primary/5 font-semibold text-primary' : 'border-base-content/15 bg-base-100 text-base-content/80 hover:border-primary/40'}`;
+  return <AppBox bordered radius="xl" padding={6} className="min-h-[420px] max-w-[960px] border-base-content/10 shadow-sm">
+    <h1 className="text-base font-bold text-base-content">Home preferences</h1>
+    <p className="mt-1 text-sm text-base-content/60">Choose the areas, budget, and features you want to prioritize.</p>
+    <form onSubmit={save} className="mt-5 space-y-5" aria-busy={!loaded}>
+      <fieldset><legend className="mb-2 text-sm font-semibold">I want to</legend><div className="flex gap-2">{(['Buy', 'Rent', 'Both'] as const).map((intent) => <button key={intent} type="button" aria-pressed={form.intent === intent} onClick={() => setForm((current) => ({ ...current, intent }))} className={chipClass(form.intent === intent)}>{intent}</button>)}</div></fieldset>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <AppInput label="Min budget (ETB / month)" size="md" inputMode="numeric" value={form.minBudget} onChange={(event) => setForm((current) => ({ ...current, minBudget: event.target.value.replace(/[^\d]/g, '') }))} placeholder="Any minimum" />
+        <AppInput label="Max budget (ETB / month)" size="md" inputMode="numeric" value={form.maxBudget} onChange={(event) => setForm((current) => ({ ...current, maxBudget: event.target.value.replace(/[^\d]/g, '') }))} placeholder="Any maximum" />
       </div>
-      <fieldset><legend className="mb-1.5 text-[10px] font-semibold">Preferred areas</legend><div className="flex flex-wrap items-center gap-1.5">
+      <fieldset><legend className="mb-2 text-sm font-semibold">Preferred areas</legend><div className="flex flex-wrap items-center gap-2">
         {form.areas.map((area) => <button key={area} type="button" onClick={() => setForm((current) => ({ ...current, areas: current.areas.filter((item) => item !== area) }))} className={chipClass(true)}>{area}<span aria-hidden="true" className="ml-1">×</span><span className="sr-only">Remove {area}</span></button>)}
-        <div className="flex items-center gap-1"><AppSelect aria-label="Select an area to add" size="sm" value={areaToAdd} onChange={(event) => setAreaToAdd(event.target.value)} className="!h-7 !min-h-0 !w-24 !rounded-full !py-0 !text-[10px]"><option value="">+ Add area</option>{AREAS.filter((area) => !form.areas.includes(area)).map((area) => <option key={area} value={area}>{area}</option>)}</AppSelect>{areaToAdd && <AppButton variant="secondary" size="sm" onClick={addArea}>Add</AppButton>}</div>
+        <div className="flex items-center gap-1.5"><AppSelect aria-label="Select an area to add" size="md" value={areaToAdd} onChange={(event) => setAreaToAdd(event.target.value)} className="!h-9 !min-h-0 !w-32 !rounded-full !py-0 !text-xs"><option value="">+ Add area</option>{AREAS.filter((area) => !form.areas.includes(area)).map((area) => <option key={area} value={area}>{area}</option>)}</AppSelect>{areaToAdd && <AppButton variant="secondary" size="md" onClick={addArea}>Add</AppButton>}</div>
       </div></fieldset>
-      <fieldset><legend className="mb-1.5 text-[10px] font-semibold">Bedrooms</legend><div className="inline-flex overflow-hidden rounded-md bg-base-200 p-0.5">{BEDROOMS.map((bed) => <button key={bed} type="button" aria-pressed={form.bedrooms.includes(bed)} onClick={() => toggle('bedrooms', bed)} className={`min-w-8 rounded px-2 py-1 text-[10px] ${form.bedrooms.includes(bed) ? 'bg-base-100 font-semibold text-base-content shadow-sm' : 'text-base-content/65 hover:text-base-content'}`}>{bed}</button>)}</div></fieldset>
-      <fieldset><legend className="mb-1.5 text-[10px] font-semibold">Must-haves</legend><div className="flex flex-wrap gap-1.5">{AMENITIES.map((amenity) => <button key={amenity} type="button" aria-pressed={form.mustHaves.includes(amenity)} onClick={() => toggle('mustHaves', amenity)} className={chipClass(form.mustHaves.includes(amenity))}>{amenity}</button>)}</div></fieldset>
-      <div className="flex justify-end gap-2 border-t border-base-content/10 pt-3"><AppButton variant="secondary" size="sm" onClick={cancel}>Cancel</AppButton><AppButton variant="primary" size="sm">Save preferences</AppButton></div>
+      <fieldset><legend className="mb-2 text-sm font-semibold">Bedrooms</legend><div className="inline-flex overflow-hidden rounded-lg bg-base-200 p-1">{BEDROOMS.map((bed) => <button key={bed} type="button" aria-pressed={form.bedrooms.includes(bed)} onClick={() => toggle('bedrooms', bed)} className={`min-w-10 rounded-md px-3 py-2 text-xs ${form.bedrooms.includes(bed) ? 'bg-base-100 font-semibold text-base-content shadow-sm' : 'text-base-content/65 hover:text-base-content'}`}>{bed}</button>)}</div></fieldset>
+      <fieldset><legend className="mb-2 text-sm font-semibold">Must-haves</legend><div className="flex flex-wrap gap-2">{AMENITIES.map((amenity) => <button key={amenity} type="button" aria-pressed={form.mustHaves.includes(amenity)} onClick={() => toggle('mustHaves', amenity)} className={chipClass(form.mustHaves.includes(amenity))}>{amenity}</button>)}</div></fieldset>
+      <div className="flex justify-end gap-2 border-t border-base-content/10 pt-4"><AppButton variant="secondary" size="md" onClick={cancel}>Cancel</AppButton><AppButton variant="primary" size="md">Save preferences</AppButton></div>
     </form>
   </AppBox>;
 }

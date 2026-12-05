@@ -121,9 +121,9 @@ export default function ContractDetailView({
         />
       </div>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* On phones the summary and the sign box come before the document. */}
-        <div className="grid gap-4 lg:order-last">
+        <div className="grid grid-cols-1 gap-4 lg:order-last">
           <KeyTerms contract={contract} />
           <Signatures contract={contract} />
           <ContractActionPanel

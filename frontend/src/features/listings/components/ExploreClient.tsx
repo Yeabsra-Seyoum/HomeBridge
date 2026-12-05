@@ -1,0 +1,259 @@
+'use client';
+
+import { useEffect, useState, useTransition } from 'react';
+import {
+  SlidersHorizontal,
+  SortDesc,
+  X,
+  RefreshCw,
+  Search,
+  LayoutGrid,
+  List,
+} from 'lucide-react';
+import { useToast } from '@/components/Blocks/ToastNotification';
+import { SkeletonCard } from '@/components/Blocks/Skeleton';
+import ListingCard from './ListingCard';
+import { FilterRail } from './FilterRail';
+import { ActiveFilters } from './ActiveFilters';
+import { CompareTray } from './CompareTray';
+import {
+  getComparedPropertyIds,
+  toggleComparedProperty,
+  useIsComparisonFull,
+} from '@/lib/comparison-store';
+import { useListingQuery } from '../hooks/useListingQuery';
+import { getListingsPage, type ListingsPage } from '../api/listings';
+import { SORT_OPTIONS } from '../types/query';
+
+const PAGE_SIZE_SKELETONS = 6;
+
+export function ExploreClient({
+  initialData,
+}: {
+  initialData: ListingsPage;
+}) {
+  const { query, setQuery } = useListingQuery();
+  const [data, setData]           = useState<ListingsPage>(initialData);
+  const [error, setError]         = useState(false);
+  const [isPending, startTransition] = useTransition();
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const comparisonFull = useIsComparisonFull();
+  const { showToast } = useToast();
+
+  // Re-fetch whenever the URL query changes (driven by setQuery).
+  useEffect(() => {
+    setError(false);
+    startTransition(async () => {
+      try {
+        const fresh = await getListingsPage(query);
+        setData(fresh);
+      } catch {
+        setError(true);
+        // Keep stale data visible.
+      }
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    query.type, query.area, query.beds, query.min, query.max,
+    query.ptype, query.sort, query.page, query.view,
+  ]);
+
+  function clearAllFilters() {
+    setQuery({ type: undefined, area: undefined, beds: undefined,
+               min: undefined, max: undefined, ptype: undefined });
+  }
+
+  function handleCompareToggle(id: string) {
+    const ids = getComparedPropertyIds();
+    if (!ids.includes(id) && comparisonFull) {
+      showToast('You can compare up to 4 homes at a time.', 'warning');
+      return;
+    }
+    toggleComparedProperty(id);
+  }
+
+  return (
+    <div className="mx-auto w-[calc(100%-32px)] max-w-[1500px] py-8 max-[520px]:w-[calc(100%-20px)]">
+
+      {/* ── Page header ── */}
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-[clamp(22px,3vw,30px)] font-extrabold tracking-tight text-base-content">
+            Browse properties
+          </h1>
+          <p className="mt-1 text-sm text-base-content/55">
+            Addis Ababa · all verified listings
+          </p>
+        </div>
+
+        {/* Top controls */}
+        <div className="flex items-center gap-2">
+          {/* Sort */}
+          <select
+            aria-label="Sort listings"
+            value={query.sort ?? 'recommended'}
+            onChange={(e) => setQuery({ sort: e.target.value })}
+            className="h-9 rounded-lg border border-base-content/15 bg-base-100 px-3 text-sm text-base-content focus:border-primary focus:outline-none"
+          >
+            {SORT_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+
+          {/* Mobile filter toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen(true)}
+            className="btn btn-ghost h-9 min-h-0 gap-1.5 rounded-lg border border-base-content/15 text-sm md:hidden"
+          >
+            <SlidersHorizontal size={15} />
+            Filters
+          </button>
+        </div>
+      </div>
+
+      {/* ── Error banner ── */}
+      {error && (
+        <div className="mb-4 flex items-center gap-3 rounded-xl border border-error/30 bg-error/8 px-4 py-3 text-sm text-error">
+          <RefreshCw size={15} />
+          Couldn&apos;t refresh results.
+          <button
+            type="button"
+            onClick={() => {
+              setError(false);
+              startTransition(async () => {
+                try {
+                  setData(await getListingsPage(query));
+                } catch { setError(true); }
+              });
+            }}
+            className="ml-auto font-semibold underline-offset-2 hover:underline"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* ── Main two-column layout ── */}
+      <div className="flex gap-8">
+
+        {/* Desktop FilterRail — sticky 272px */}
+        <div className="hidden shrink-0 md:block" style={{ width: 272 }}>
+          <div className="sticky top-[100px]">
+            <FilterRail query={query} facets={data.facets} onChange={setQuery} />
+          </div>
+        </div>
+
+        {/* Results column */}
+        <div className="min-w-0 flex-1">
+          {/* Active filter chips */}
+          <div className="mb-5">
+            <ActiveFilters
+              query={query}
+              total={data.total}
+              onChange={setQuery}
+              onClearAll={clearAllFilters}
+            />
+          </div>
+
+          {/* Loading skeleton grid */}
+          {isPending ? (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: PAGE_SIZE_SKELETONS }).map((_, i) => (
+                <SkeletonCard key={i} />
+              ))}
+            </div>
+          ) : data.items.length === 0 ? (
+            /* ── Empty state ── */
+            <div className="flex flex-col items-center gap-5 rounded-2xl border border-dashed border-base-content/15 bg-base-200/40 py-16 text-center">
+              <Search size={36} className="text-base-content/25" />
+              <div>
+                <p className="font-semibold text-base-content">No properties match your filters</p>
+                <p className="mt-1 text-sm text-base-content/55">
+                  There are {data.total} homes in Addis Ababa. Try broadening your search.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="btn btn-ghost btn-sm rounded-lg border border-base-content/15 text-sm"
+              >
+                Clear all filters
+              </button>
+            </div>
+          ) : (
+            /* ── Results grid ── */
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {data.items.map((listing) => (
+                <ListingCard
+                  key={listing.id}
+                  listing={listing}
+                  onCompareToggle={() => handleCompareToggle(listing.id)}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* ── Pagination ── */}
+          {data.totalPages > 1 && !isPending && (
+            <div className="mt-10 flex items-center justify-center gap-2">
+              <button
+                type="button"
+                disabled={data.page <= 1}
+                onClick={() => setQuery({ page: data.page - 1 })}
+                className="btn btn-ghost btn-sm rounded-lg border border-base-content/15 disabled:opacity-40"
+              >
+                ← Prev
+              </button>
+              <span className="text-sm text-base-content/60">
+                Page {data.page} of {data.totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={data.page >= data.totalPages}
+                onClick={() => setQuery({ page: data.page + 1 })}
+                className="btn btn-ghost btn-sm rounded-lg border border-base-content/15 disabled:opacity-40"
+              >
+                Next →
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── Mobile filter bottom sheet ── */}
+      {mobileFiltersOpen && (
+        <div className="fixed inset-0 z-50 flex flex-col md:hidden">
+          <div
+            className="flex-1 bg-black/40"
+            onClick={() => setMobileFiltersOpen(false)}
+            aria-hidden
+          />
+          <div className="max-h-[82vh] overflow-y-auto rounded-t-2xl border-t border-base-content/10 bg-base-100 px-5 pb-8 pt-4">
+            <div className="mb-4 flex items-center justify-between">
+              <span className="font-semibold">Filters</span>
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen(false)}
+                className="btn btn-ghost btn-sm rounded-lg"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <FilterRail query={query} facets={data.facets} onChange={setQuery} />
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen(false)}
+              className="btn btn-primary btn-block mt-6 rounded-xl"
+            >
+              Show {data.total} results
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Compare tray (fixed bottom bar) */}
+      <CompareTray />
+    </div>
+  );
+}

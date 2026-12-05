@@ -11,7 +11,10 @@ import { AppButton } from '@/components/Blocks/Button/AppButton';
 import { AppAvatar } from '@/components/Blocks/Avatar';
 import { AppEmptyState } from '@/components/Blocks/EmptyState';
 import { AppInput } from '@/components/Blocks/Input/AppInput';
+import { AppBadge } from '@/components/Blocks/Badge';
+import { AppStatusTimeline, type StatusTimelineStep } from '@/components/Blocks/StatusTimeline';
 import type { ContractSummary } from '@/features/contracts/types/contract';
+import { getContractTimeline, getContractView } from '@/features/contracts/utils/contract-view';
 import { formatMoney } from '@/lib/format';
 
 const PROPERTY_IMAGE = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=900&q=80&auto=format&fit=crop';
@@ -191,17 +194,34 @@ function Composer({ value, onChange, onSend }: { value: string; onChange: (value
 }
 
 function DealProgressPanel({ item, contract, className = '' }: { item: InboxItem; contract: ContractSummary | null; className?: string }) {
+  const timeline = contract
+    ? getContractTimeline(contract)
+    : {
+        steps: DEAL_STEPS.map((label): StatusTimelineStep => ({ label })),
+        current: 2,
+        cancelled: false,
+      };
+  const status = contract
+    ? getContractView(contract)
+    : { statusLabel: 'Viewing completed', tone: 'blue' as const };
+
   return <aside aria-label="Property and deal progress" className={`min-w-0 bg-base-100 p-3.5 ${className}`}>
     <div className="relative h-[105px] overflow-hidden rounded-xl bg-base-200"><Image src={PROPERTY_IMAGE} alt={`Photo of ${item.property}`} fill sizes="(max-width: 1280px) 100vw, 230px" unoptimized className="object-cover" /></div>
     <h2 className="mt-2 text-[11px] font-bold leading-snug text-base-content">{item.property}</h2><p className="text-[9px] text-base-content/60">{item.location}{contract ? ` · ${formatMoney(contract.agreedPrice, contract.currency)}` : ''}</p>
     <Link href="/listings" className="mt-2 flex h-7 items-center justify-center rounded-lg border border-base-content/15 text-[10px] font-semibold text-base-content/90 hover:bg-base-200">View listing</Link>
     <div className="my-3 border-t border-base-content/10" />
-    <h3 className="text-[10px] font-bold text-base-content">Deal progress</h3>
-    <ol className="mt-2 space-y-0" aria-label="Deal progress timeline">{DEAL_STEPS.map((step, index) => {
-      const done = index < 2;
-      const active = index === 2;
-      return <li key={step} className="relative flex min-h-[34px] gap-2.5 pb-1 last:min-h-0"><span className="relative flex w-3.5 shrink-0 justify-center"><span className={`z-10 grid size-3.5 place-items-center rounded-full ${done ? 'bg-primary text-primary-content' : active ? 'border-2 border-primary bg-base-100' : 'border border-base-content/15 bg-base-100'}`}>{done && <Check size={9} strokeWidth={3} />}</span>{index < DEAL_STEPS.length - 1 && <span className={`absolute top-3.5 h-full w-px ${done ? 'bg-primary/40' : 'bg-base-300'}`} />}</span><span className={`text-[9px] leading-4 ${active ? 'font-semibold text-primary' : done ? 'font-semibold text-base-content/90' : 'text-base-content/50'}`}>{step}{active && <small className="block text-[8px] font-normal text-base-content/50">Your action</small>}</span></li>;
-    })}</ol>
+    <div className="mt-3 flex items-center justify-between gap-2">
+      <h3 className="text-[10px] font-bold text-base-content">Deal progress</h3>
+      <AppBadge tone={status.tone} size="sm">{status.statusLabel}</AppBadge>
+    </div>
+    <AppStatusTimeline
+      steps={timeline.steps}
+      current={timeline.current}
+      cancelled={timeline.cancelled}
+      orientation="vertical"
+      aria-label="Deal progress timeline"
+      className="mt-3"
+    />
     {contract && <Link href={`/contracts/${contract.id}`} className="mt-2 flex min-h-8 items-center justify-center gap-1.5 rounded-lg bg-primary/10 px-2 text-[9px] font-semibold text-primary hover:bg-primary/15"><FileSignature size={12} />Open contract</Link>}
   </aside>;
 }

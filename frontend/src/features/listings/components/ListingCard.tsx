@@ -25,12 +25,16 @@ export default function ListingCard({
   match,
   mobileList = false,
   mobileCompact = false,
+  onCompareToggle,
 }: {
   listing: ListingCardData;
   // Shown on the For You page: match score badge and the reasons it matched.
   match?: ListingMatch;
   mobileList?: boolean;
   mobileCompact?: boolean;
+  // When provided, overrides the default compare toggle (e.g. to show a toast
+  // when the tray is full before the toggle happens).
+  onCompareToggle?: () => void;
 }) {
   const compared = useIsCompared(listing.id);
   const comparisonFull = useIsComparisonFull();
@@ -64,8 +68,8 @@ export default function ListingCard({
       }}
       compare={{
         added: compared,
-        disabled: comparisonFull,
-        onToggle: () => toggleComparedProperty(listing.id),
+        disabled: comparisonFull && !compared,
+        onToggle: onCompareToggle ?? (() => toggleComparedProperty(listing.id)),
       }}
       favorite={{ saved: favorites.includes(listing.id), onToggle: () => toggleFavorite(listing.id) }}
       onViewDetails={() => recordListingView(listing.id)}

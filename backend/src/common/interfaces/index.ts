@@ -5,6 +5,7 @@ export interface ActiveUserData {
   email: string;
   role: Role;
   companyId?: string;
+  jti?: string;
 }
 
 export interface PaginatedResult<T> {

@@ -28,7 +28,7 @@ export class ListingsController {
   @Post()
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.AGENT, Role.COMPANY_ADMIN, Role.SYSTEM_ADMIN)
+  @Roles(Role.AGENT, Role.COMPANY, Role.ADMIN)
   @ApiOperation({
     summary: 'Create new property listing (Agents and Companies)',
   })
@@ -56,7 +56,7 @@ export class ListingsController {
   @Patch(':id')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.AGENT, Role.COMPANY_ADMIN, Role.SYSTEM_ADMIN)
+  @Roles(Role.AGENT, Role.COMPANY, Role.ADMIN)
   @ApiOperation({ summary: 'Update listing details' })
   update(
     @Param('id') id: string,
@@ -69,7 +69,7 @@ export class ListingsController {
   @Delete(':id')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.AGENT, Role.COMPANY_ADMIN, Role.SYSTEM_ADMIN)
+  @Roles(Role.AGENT, Role.COMPANY, Role.ADMIN)
   @ApiOperation({ summary: 'Remove property listing' })
   remove(@Param('id') id: string, @CurrentUser() user: ActiveUserData) {
     return this.listingsService.remove(id, user);

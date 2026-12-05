@@ -26,11 +26,6 @@ export class RolesGuard implements CanActivate {
       return false;
     }
 
-    // SYSTEM_ADMIN has access to all protected endpoints
-    if (user.role === Role.SYSTEM_ADMIN) {
-      return true;
-    }
-
     return requiredRoles.includes(user.role);
   }
 }

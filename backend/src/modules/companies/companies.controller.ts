@@ -26,7 +26,7 @@ export class CompaniesController {
   @Post()
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.COMPANY_ADMIN, Role.SYSTEM_ADMIN)
+  @Roles(Role.COMPANY, Role.ADMIN)
   @ApiOperation({ summary: 'Register a new agency or developer company' })
   create(@Body() createCompanyDto: CreateCompanyDto) {
     return this.companiesService.create(createCompanyDto);
@@ -49,7 +49,7 @@ export class CompaniesController {
   @Patch(':id')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.COMPANY_ADMIN, Role.SYSTEM_ADMIN)
+  @Roles(Role.COMPANY, Role.ADMIN)
   @ApiOperation({ summary: 'Update company profile' })
   update(@Param('id') id: string, @Body() updateCompanyDto: UpdateCompanyDto) {
     return this.companiesService.update(id, updateCompanyDto);

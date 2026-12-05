@@ -26,14 +26,14 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post()
-  @Roles(Role.SYSTEM_ADMIN)
+  @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Create user (Admin only)' })
   create(@Body() createUserDto: CreateUserDto) {
     return this.usersService.create(createUserDto);
   }
 
   @Get()
-  @Roles(Role.SYSTEM_ADMIN, Role.COMPANY_ADMIN)
+  @Roles(Role.ADMIN, Role.COMPANY)
   @ApiOperation({ summary: 'List all users with pagination' })
   findAll(@Query() paginationQuery: PaginationQueryDto) {
     return this.usersService.findAll(paginationQuery);
@@ -52,7 +52,7 @@ export class UsersController {
   }
 
   @Delete(':id')
-  @Roles(Role.SYSTEM_ADMIN)
+  @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Delete user account (Admin only)' })
   remove(@Param('id') id: string) {
     return this.usersService.remove(id);

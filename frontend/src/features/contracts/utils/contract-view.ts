@@ -1,4 +1,5 @@
 import type { AppBadgeTone } from '@/components/Blocks/Badge';
+import type { StatusTimelineStep } from '@/components/Blocks/StatusTimeline';
 
 import type { ContractSummary } from '../types/contract';
 
@@ -123,4 +124,38 @@ export function withViewsSorted(contracts: ContractSummary[]) {
       if (aAction !== bAction) return aAction - bAction;
       return b.updatedAt.localeCompare(a.updatedAt);
     });
+}
+
+// The progress bar on the contract page. current is the index of the step in
+// progress; steps.length means every step is done.
+export function getContractTimeline(contract: ContractSummary): {
+  steps: StatusTimelineStep[];
+  current: number;
+  cancelled: boolean;
+} {
+  const payment = contract.latestPayment?.status;
+  const buyerToSign =
+    contract.state === 'AWAITING_SIGNATURES' && !contract.buyerHasSigned;
+  const buyerToPay =
+    contract.state === 'SIGNED' && (!payment || payment === 'FAILED');
+
+  const steps: StatusTimelineStep[] = [
+    { label: 'Draft' },
+    { label: 'Signatures', subLabel: buyerToSign ? 'Your action' : undefined },
+    { label: 'Signed' },
+    {
+      label: 'Deposit paid',
+      subLabel: buyerToPay ? 'Your action' : undefined,
+    },
+    { label: 'Completed' },
+  ];
+
+  if (contract.state === 'DRAFT')
+    return { steps, current: 0, cancelled: false };
+  if (contract.state === 'AWAITING_SIGNATURES') {
+    return { steps, current: 1, cancelled: false };
+  }
+  if (payment === 'VERIFIED') return { steps, current: 5, cancelled: false };
+  if (payment === 'PAID') return { steps, current: 4, cancelled: false };
+  return { steps, current: 3, cancelled: payment === 'FAILED' };
 }

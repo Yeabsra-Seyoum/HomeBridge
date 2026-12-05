@@ -1,6 +1,13 @@
 import { demoListings } from '@/features/listings/api/demo-listings';
 
-import type { ContractSummary } from '../types/contract';
+import { formatMoney } from '@/lib/format';
+
+import type {
+  ContractDetail,
+  ContractSignature,
+  ContractSummary,
+} from '../types/contract';
+import { depositFor } from '../utils/deposit';
 
 function demoListing(listingId: string) {
   const listing = demoListings.find((item) => item.id === listingId);
@@ -104,4 +111,65 @@ const demoContracts: ContractSummary[] = [
 // once the endpoint returns real data.
 export async function getMyContracts(): Promise<ContractSummary[]> {
   return demoContracts;
+}
+
+const DEMO_BUYER_NAME = 'Selam Tesfaye';
+
+function demoTerms(contract: ContractSummary) {
+  const price = contract.agreedPrice;
+  const deposit = depositFor(price);
+  const { title, address } = contract.listing;
+
+  return [
+    `Parties. This agreement is made between ${DEMO_BUYER_NAME} (the buyer) and ${contract.companyName ?? 'the seller'}, represented by agent ${contract.agentName}.`,
+    `Property. ${title} in ${address}, Addis Ababa, as listed on HomeBridge.`,
+    `Price. The agreed price is ${formatMoney(price, contract.currency)}. A deposit of ${formatMoney(deposit, contract.currency)} is paid through HomeBridge within 5 days of both sides signing.`,
+    `Balance. The remaining ${formatMoney(price - deposit, contract.currency)} is paid as agreed between the buyer and the seller.`,
+    'Handover. The keys are handed over within 30 days of full payment.',
+  ].join('\n\n');
+}
+
+function demoSignatures(contract: ContractSummary): ContractSignature[] {
+  const agentSigned = contract.state !== 'DRAFT';
+  const buyerSigned = contract.state === 'SIGNED' || contract.buyerHasSigned;
+
+  return [
+    {
+      role: 'AGENT',
+      signerName: contract.agentName,
+      signedAt: agentSigned ? contract.createdAt : null,
+    },
+    {
+      role: 'BUYER',
+      signerName: DEMO_BUYER_NAME,
+      signedAt: buyerSigned ? contract.updatedAt : null,
+    },
+  ];
+}
+
+// Replace with a fetch to `${process.env.NEXT_PUBLIC_API_URL}/contracts/${id}`
+// once the endpoint returns real data. Returns null when there is no such
+// contract.
+export async function getContract(id: string): Promise<ContractDetail | null> {
+  const contract = demoContracts.find((item) => item.id === id);
+  if (!contract) return null;
+
+  return {
+    ...contract,
+    buyerName: DEMO_BUYER_NAME,
+    terms: demoTerms(contract),
+    signatures: demoSignatures(contract),
+  };
+}
+
+// Replace with PATCH /contracts/:id once the backend stores signatures. For
+// now nothing is saved, so the signature disappears when the page reloads.
+export async function signContract(
+  contractId: string,
+  typedName: string,
+): Promise<{ signedAt: string }> {
+  void contractId;
+  void typedName;
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  return { signedAt: new Date().toISOString() };
 }

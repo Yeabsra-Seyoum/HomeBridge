@@ -27,3 +27,19 @@ export type ContractSummary = {
   // The latest payment made against this contract, if any.
   latestPayment: { amount: number; status: PaymentStatus } | null;
 };
+
+export type ContractSignature = {
+  role: 'AGENT' | 'BUYER';
+  signerName: string;
+  // null until this person signs.
+  signedAt: string | null;
+};
+
+// Everything the contract page shows. terms is the contract text, with
+// paragraphs separated by blank lines.
+export type ContractDetail = ContractSummary & {
+  buyerName: string;
+  terms: string;
+  pdfUrl?: string;
+  signatures: ContractSignature[];
+};

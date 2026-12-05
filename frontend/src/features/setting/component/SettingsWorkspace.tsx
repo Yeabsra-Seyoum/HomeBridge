@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import { ArrowLeft, Upload, X } from 'lucide-react';
 import { AppAvatar } from '@/components/Blocks/Avatar';
 import { AppBox } from '@/components/Blocks/Box';
@@ -13,20 +14,32 @@ import NotificationSettingsPanel from './NotificationSettingsPanel';
 import PasswordSecurityPanel from './PasswordSecurityPanel';
 import AppearanceSettingsPanel from './AppearanceSettingsPanel';
 
+type SettingsOrigin = 'profile' | 'settings';
+
+function readSettingsOrigin(): SettingsOrigin {
+  const from = new URLSearchParams(window.location.search).get('from');
+  if (from === 'profile' || from === 'settings') return from;
+  return window.location.pathname === '/profile' ? 'profile' : 'settings';
+}
+
 export default function SettingsWorkspace() {
   const [active, setActive] = useState<SettingsSection>('profile');
   const [mobileListOpen, setMobileListOpen] = useState(true);
+  const [origin, setOrigin] = useState<SettingsOrigin>('settings');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [photo, setPhoto] = useState<string>();
   const fileInput = useRef<HTMLInputElement>(null);
+  const router = useRouter();
   const { showToast } = useToast();
 
   useEffect(() => {
     const selectFromUrl = () => {
-      const section = new URLSearchParams(window.location.search).get('section');
+      const params = new URLSearchParams(window.location.search);
+      const section = params.get('section');
+      setOrigin(readSettingsOrigin());
       if (section === 'preferences' || section === 'notifications' || section === 'security' || section === 'appearance' || section === 'profile') {
         setActive(section);
         setMobileListOpen(false);
@@ -35,8 +48,11 @@ export default function SettingsWorkspace() {
       }
     };
     const onSettingsSection = (event: Event) => {
-      const section = (event as CustomEvent<string>).detail;
+      const detail = (event as CustomEvent<string | { section: string; from?: string }>).detail;
+      const section = typeof detail === 'string' ? detail : detail.section;
       if (section === 'preferences' || section === 'notifications' || section === 'security' || section === 'appearance' || section === 'profile') {
+        const from = typeof detail === 'string' ? readSettingsOrigin() : detail.from;
+        if (from === 'profile' || from === 'settings') setOrigin(from);
         setActive(section);
         setMobileListOpen(false);
       }
@@ -51,14 +67,20 @@ export default function SettingsWorkspace() {
   }, []);
 
   function selectSection(section: SettingsSection) {
+    const nextOrigin = readSettingsOrigin();
+    setOrigin(nextOrigin);
     setActive(section);
     setMobileListOpen(false);
-    window.history.replaceState({}, '', `/settings?section=${section}`);
+    router.replace(`/settings?section=${section}&from=${nextOrigin}`, { scroll: false });
   }
 
   function showSectionList() {
+    if (origin === 'profile') {
+      router.replace('/profile', { scroll: false });
+      return;
+    }
     setMobileListOpen(true);
-    window.history.replaceState({}, '', '/settings');
+    router.replace('/settings?from=settings', { scroll: false });
   }
 
   function save(event: FormEvent<HTMLFormElement>) {
@@ -81,7 +103,7 @@ export default function SettingsWorkspace() {
     <div className="grid max-w-[1280px] items-start gap-5 md:grid-cols-[230px_minmax(0,1fr)] lg:grid-cols-[280px_minmax(0,1fr)] max-[767px]:block">
       <div className={mobileListOpen ? '' : 'max-[767px]:hidden'}><SidebarSetting active={active} onChange={selectSection} /></div>
       <section className={mobileListOpen ? 'max-[767px]:hidden' : ''}>
-      <button type="button" onClick={showSectionList} className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-base-content hover:bg-base-200 md:hidden"><ArrowLeft size={18} />Back to settings</button>
+      <button type="button" onClick={showSectionList} className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-base-content hover:bg-base-200 md:hidden"><ArrowLeft size={18} />Back to {origin === 'profile' ? 'Account and Settings' : 'Settings'}</button>
       {active === 'profile' ? <AppBox bordered radius="xl" padding={6} className="min-h-[420px] max-w-[960px] border-base-content/10 shadow-sm">
         <h1 className="text-base font-bold text-base-content">Profile</h1>
         <p className="mt-1 text-sm text-base-content/60">Agents see your name and photo when you message them.</p>

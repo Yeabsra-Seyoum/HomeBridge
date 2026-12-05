@@ -5,19 +5,19 @@ import {
 } from 'lucide-react';
 
 const accountLinks = [
-  { label: 'Home preferences', href: '/settings?section=preferences', Icon: SlidersHorizontal },
-  { label: 'Notifications', href: '/settings?section=notifications', Icon: Bell },
+  { label: 'Home preferences', href: '/settings?section=preferences&from=profile', Icon: SlidersHorizontal },
+  { label: 'Notifications', href: '/settings?section=notifications&from=profile', Icon: Bell },
   { label: 'Contracts', href: '/contracts', Icon: FileText },
   { label: 'Payments', href: '/payments', Icon: CreditCard },
-  { label: 'Password and security', href: '/settings?section=security', Icon: LockKeyhole },
-  { label: 'Appearance', href: '/settings?section=appearance', Icon: Sparkles },
+  { label: 'Password and security', href: '/settings?section=security&from=profile', Icon: LockKeyhole },
+  { label: 'Appearance', href: '/settings?section=appearance&from=profile', Icon: Sparkles },
 ];
 
 export default function MobileAccountPage() {
   return (
     <main className="mx-auto w-full max-w-lg px-4 pb-6 pt-1 text-base-content">
-      <h1 className="mb-3 text-xl font-bold">Account</h1>
-      <Link href="/settings?section=profile" className="flex items-center gap-3 rounded-2xl border border-base-content/10 bg-base-100 p-3 no-underline shadow-sm">
+      <h1 className="mb-3 text-xl font-bold">Account and Settings</h1>
+      <Link href="/settings?section=profile&from=profile" className="flex items-center gap-3 rounded-2xl border border-base-content/10 bg-base-100 p-3 no-underline shadow-sm">
         <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-content">ST</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-base-content">Selam Tesfaye</span>

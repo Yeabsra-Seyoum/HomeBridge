@@ -349,10 +349,10 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
   return (
     <header ref={headerRef} className="relative z-50 flow-root">
-      <div className="mx-auto my-4 flex h-[78px] w-[calc(100%-32px)] max-w-[1500px] items-center rounded-[15px] border border-base-content/10 bg-base-100 px-8 text-base-content shadow-[0_5px_18px_color-mix(in_srgb,var(--color-base-content)_7%,transparent)] transition-colors max-[1160px]:px-3 max-[940px]:h-[70px] max-[940px]:justify-between max-[940px]:px-5 max-[520px]:my-[10px] max-[520px]:grid max-[520px]:h-16 max-[520px]:w-[calc(100%-20px)] max-[520px]:grid-cols-[40px_minmax(0,1fr)_auto] max-[520px]:gap-1 max-[520px]:rounded-xl max-[520px]:px-3 max-[360px]:grid-cols-[36px_minmax(0,1fr)_auto] max-[360px]:px-2">
+      <div className="mx-auto my-4 flex h-[78px] w-[calc(100%-32px)] max-w-[1500px] items-center rounded-[15px] border border-base-content/10 bg-base-100 px-8 text-base-content shadow-[0_5px_18px_color-mix(in_srgb,var(--color-base-content)_7%,transparent)] transition-colors max-[1160px]:px-3 max-[940px]:h-[70px] max-[940px]:justify-between max-[940px]:px-5 max-[767px]:my-3 max-[767px]:grid max-[767px]:h-16 max-[767px]:w-[calc(100%-24px)] max-[767px]:grid-cols-[minmax(0,1fr)_auto] max-[767px]:gap-2 max-[767px]:rounded-xl max-[767px]:px-4 max-[520px]:my-[10px] max-[520px]:h-16 max-[520px]:w-[calc(100%-20px)] max-[520px]:grid-cols-[minmax(0,1fr)_auto] max-[520px]:gap-1 max-[520px]:px-3 max-[360px]:grid-cols-[minmax(0,1fr)_auto] max-[360px]:px-2">
         <button
           type="button"
-          className="btn btn-ghost btn-square hidden h-[42px] min-h-0 w-[42px] rounded-[9px] border-0 bg-transparent p-0 text-base-content shadow-none hover:bg-primary/10 hover:text-primary max-[940px]:inline-flex max-[520px]:col-start-1 max-[520px]:h-10 max-[520px]:w-10 max-[360px]:h-9 max-[360px]:w-9"
+          className="btn btn-ghost btn-square hidden h-[42px] min-h-0 w-[42px] rounded-[9px] border-0 bg-transparent p-0 text-base-content shadow-none hover:bg-primary/10 hover:text-primary max-[940px]:inline-flex max-[767px]:hidden"
           aria-label={
             mobileOpen ? 'Close navigation menu' : 'Open navigation menu'
           }
@@ -364,7 +364,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
         <Link
           href="/"
-          className="inline-flex w-fit shrink-0 basis-[225px] items-center whitespace-nowrap text-[29px] font-extrabold leading-none tracking-[-1.35px] text-base-content no-underline max-[1160px]:basis-[145px] max-[1160px]:text-[24px] max-[940px]:basis-auto max-[940px]:text-[26px] max-[520px]:col-start-2 max-[520px]:justify-self-center max-[520px]:text-[22px] max-[520px]:tracking-[-1.1px] max-[360px]:text-[20px]"
+          className="inline-flex w-fit shrink-0 basis-[225px] items-center whitespace-nowrap text-[29px] font-extrabold leading-none tracking-[-1.35px] text-base-content no-underline max-[1160px]:basis-[145px] max-[1160px]:text-[24px] max-[940px]:basis-auto max-[940px]:text-[26px] max-[767px]:col-start-1 max-[767px]:justify-self-start max-[767px]:text-[23px] max-[767px]:tracking-[-1.1px] max-[360px]:text-[20px]"
           onClick={closeMenus}
           aria-label="HomeBridge home"
         >
@@ -391,9 +391,10 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
           {renderDesktopDropdown('why', 'Why HomeBridge')}
         </nav>
 
-        <div className="flex shrink-0 basis-[225px] items-center justify-end gap-[18px] self-stretch max-[1160px]:basis-auto max-[1160px]:gap-2 max-[940px]:gap-[13px] max-[520px]:col-start-3 max-[520px]:justify-self-end max-[520px]:gap-1.5">
+        <div className="flex shrink-0 basis-[225px] items-center justify-end gap-[18px] self-stretch max-[1160px]:basis-auto max-[1160px]:gap-2 max-[940px]:gap-[13px] max-[767px]:col-start-2 max-[767px]:justify-self-end max-[767px]:gap-2">
           <ThemeButton theme={theme} onToggle={toggleTheme} />
           <NotificationMenu />
+          <div className="flex items-center max-[767px]:hidden">
           {user ? (
             <div
               className="relative flex h-full items-center"
@@ -495,6 +496,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
               </Link>
             </div>
           )}
+          </div>
         </div>
       </div>
 

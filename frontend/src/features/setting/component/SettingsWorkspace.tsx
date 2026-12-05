@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Upload, X } from 'lucide-react';
+import { ArrowLeft, Upload, X } from 'lucide-react';
 import { AppAvatar } from '@/components/Blocks/Avatar';
 import { AppBox } from '@/components/Blocks/Box';
 import { AppButton } from '@/components/Blocks/Button';
@@ -15,6 +15,7 @@ import AppearanceSettingsPanel from './AppearanceSettingsPanel';
 
 export default function SettingsWorkspace() {
   const [active, setActive] = useState<SettingsSection>('profile');
+  const [mobileListOpen, setMobileListOpen] = useState(true);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -26,11 +27,19 @@ export default function SettingsWorkspace() {
   useEffect(() => {
     const selectFromUrl = () => {
       const section = new URLSearchParams(window.location.search).get('section');
-      if (section === 'preferences' || section === 'notifications' || section === 'security' || section === 'appearance' || section === 'profile') setActive(section);
+      if (section === 'preferences' || section === 'notifications' || section === 'security' || section === 'appearance' || section === 'profile') {
+        setActive(section);
+        setMobileListOpen(false);
+      } else {
+        setMobileListOpen(true);
+      }
     };
     const onSettingsSection = (event: Event) => {
       const section = (event as CustomEvent<string>).detail;
-      if (section === 'preferences' || section === 'notifications' || section === 'security' || section === 'appearance' || section === 'profile') setActive(section);
+      if (section === 'preferences' || section === 'notifications' || section === 'security' || section === 'appearance' || section === 'profile') {
+        setActive(section);
+        setMobileListOpen(false);
+      }
     };
     selectFromUrl();
     window.addEventListener('homebridge:settings-section', onSettingsSection);
@@ -40,6 +49,17 @@ export default function SettingsWorkspace() {
       window.removeEventListener('popstate', selectFromUrl);
     };
   }, []);
+
+  function selectSection(section: SettingsSection) {
+    setActive(section);
+    setMobileListOpen(false);
+    window.history.replaceState({}, '', `/settings?section=${section}`);
+  }
+
+  function showSectionList() {
+    setMobileListOpen(true);
+    window.history.replaceState({}, '', '/settings');
+  }
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,9 +77,11 @@ export default function SettingsWorkspace() {
     reader.readAsDataURL(file);
   }
 
-  return <main className="mx-auto w-[calc(100%-32px)] max-w-[1500px] py-8 max-[520px]:w-[calc(100%-20px)] max-[520px]:py-5">
-    <div className="grid max-w-[1280px] items-start gap-5 md:grid-cols-[230px_minmax(0,1fr)] lg:grid-cols-[280px_minmax(0,1fr)]">
-      <SidebarSetting active={active} onChange={setActive} />
+  return <main className="mx-auto w-[calc(100%-32px)] max-w-[1500px] py-8 max-[767px]:w-full max-[767px]:px-4 max-[767px]:py-4 max-[520px]:w-full max-[520px]:py-4">
+    <div className="grid max-w-[1280px] items-start gap-5 md:grid-cols-[230px_minmax(0,1fr)] lg:grid-cols-[280px_minmax(0,1fr)] max-[767px]:block">
+      <div className={mobileListOpen ? '' : 'max-[767px]:hidden'}><SidebarSetting active={active} onChange={selectSection} /></div>
+      <section className={mobileListOpen ? 'max-[767px]:hidden' : ''}>
+      <button type="button" onClick={showSectionList} className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-base-content hover:bg-base-200 md:hidden"><ArrowLeft size={18} />Back to settings</button>
       {active === 'profile' ? <AppBox bordered radius="xl" padding={6} className="min-h-[420px] max-w-[960px] border-base-content/10 shadow-sm">
         <h1 className="text-base font-bold text-base-content">Profile</h1>
         <p className="mt-1 text-sm text-base-content/60">Agents see your name and photo when you message them.</p>
@@ -86,6 +108,7 @@ export default function SettingsWorkspace() {
           <div className="mt-5 flex justify-end border-t border-base-content/10 pt-4"><AppButton variant="primary" size="md">Save changes</AppButton></div>
         </form>
       </AppBox> : active === 'preferences' ? <HomePreferencesPanel /> : active === 'notifications' ? <NotificationSettingsPanel /> : active === 'security' ? <PasswordSecurityPanel /> : active === 'appearance' ? <AppearanceSettingsPanel /> : null}
+      </section>
     </div>
   </main>;
 }

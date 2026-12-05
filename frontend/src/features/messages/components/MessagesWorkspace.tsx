@@ -2,9 +2,9 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
-  BadgeCheck, CalendarDays, Check, CheckCheck, FileSignature, MoreHorizontal,
+  ArrowLeft, BadgeCheck, CalendarDays, Check, CheckCheck, FileSignature, MoreHorizontal,
   MessageCircle, MessagesSquare, Paperclip, Phone, Send, SlidersHorizontal, WifiOff,
 } from 'lucide-react';
 import { AppButton } from '@/components/Blocks/Button/AppButton';
@@ -50,6 +50,18 @@ export default function MessagesWorkspace({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [viewingAccepted, setViewingAccepted] = useState(false);
   const selected = conversationData.find((item) => item.id === selectedId) ?? null;
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 767px)');
+    const syncMobileChatLayout = () => {
+      document.body.classList.toggle('mobile-chat-open', Boolean(selected) && mobile.matches);
+    };
+    syncMobileChatLayout();
+    mobile.addEventListener('change', syncMobileChatLayout);
+    return () => {
+      mobile.removeEventListener('change', syncMobileChatLayout);
+      document.body.classList.remove('mobile-chat-open');
+    };
+  }, [selected]);
   const conversations = useMemo(() => conversationData.filter((item) => {
     const matchesFilter = filter === 'All' || (filter === 'Unread 2' ? item.unread : item.archived);
     return matchesFilter && `${item.name} ${item.property} ${item.location}`.toLowerCase().includes(search.toLowerCase());
@@ -68,14 +80,14 @@ export default function MessagesWorkspace({
     setDraft('');
   }
 
-  return <main className="mx-auto min-h-[calc(100vh-5rem)] w-full max-w-[1500px] px-3 pb-3 pt-0 sm:px-5 sm:pb-5 sm:pt-1">
-    <div className="grid min-h-[680px] overflow-hidden rounded-2xl border border-base-content/10 bg-base-100 shadow-sm lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)_230px]">
-      <InboxPanel items={conversations} selectedId={selectedId ?? ''} filter={filter} search={search} onFilter={setFilter} onSearch={setSearch} onSelect={selectConversation} empty={conversationData.length === 0} />
-      {conversationData.length === 0 ? <section className="flex min-h-[640px] items-center justify-center border-t border-base-content/10 lg:border-l lg:border-t-0 xl:col-span-2"><AppEmptyState icon={<MessageCircle size={22} />} title="No messages yet" description="When you message an agent from a listing, the conversation appears here." action={<AppButton href="/listings" variant="primary" size="sm">Explore homes</AppButton>} className="w-full" /></section>
-        : !selected ? <section className="flex min-h-[640px] items-center justify-center border-t border-base-content/10 lg:border-l lg:border-t-0 xl:col-span-2"><AppEmptyState icon={<MessagesSquare size={22} />} title="Select a conversation" description="Pick a conversation on the left to read and reply." className="w-full" /></section>
+  return <main className={`mx-auto min-h-[calc(100vh-5rem)] w-full max-w-[1500px] px-3 pb-3 pt-0 sm:px-5 sm:pb-5 sm:pt-1 max-[767px]:px-0 max-[767px]:pb-0 ${selected ? 'max-[767px]:fixed max-[767px]:inset-0 max-[767px]:z-[60] max-[767px]:h-[100dvh] max-[767px]:min-h-0 max-[767px]:w-full max-[767px]:max-w-none max-[767px]:bg-base-100' : 'max-[767px]:h-[calc(100dvh-146px)] max-[767px]:min-h-[440px]'}`}>
+    <div className="grid min-h-[680px] overflow-hidden rounded-2xl border border-base-content/10 bg-base-100 shadow-sm lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)_230px] max-[767px]:h-full max-[767px]:min-h-0 max-[767px]:grid-cols-1 max-[767px]:rounded-none max-[767px]:border-x-0 max-[767px]:shadow-none">
+      <InboxPanel className={selected ? 'max-[767px]:hidden' : ''} items={conversations} selectedId={selectedId ?? ''} filter={filter} search={search} onFilter={setFilter} onSearch={setSearch} onSelect={selectConversation} empty={conversationData.length === 0} />
+      {conversationData.length === 0 ? <section className="flex min-h-[640px] items-center justify-center border-t border-base-content/10 lg:border-l lg:border-t-0 xl:col-span-2 max-[767px]:hidden"><AppEmptyState icon={<MessageCircle size={22} />} title="No messages yet" description="When you message an agent from a listing, the conversation appears here." action={<AppButton href="/listings" variant="primary" size="sm">Explore homes</AppButton>} className="w-full" /></section>
+        : !selected ? <section className="flex min-h-[640px] items-center justify-center border-t border-base-content/10 lg:border-l lg:border-t-0 xl:col-span-2 max-[767px]:hidden"><AppEmptyState icon={<MessagesSquare size={22} />} title="Select a conversation" description="Pick a conversation on the left to read and reply." className="w-full" /></section>
           : <>
-            <section aria-label={`Conversation with ${selected.name}`} className="flex min-h-[640px] min-w-0 flex-col border-t border-base-content/10 lg:border-l lg:border-t-0">
-              <ConversationHeader item={selected} />
+            <section aria-label={`Conversation with ${selected.name}`} className="flex min-h-[640px] min-w-0 flex-col border-t border-base-content/10 lg:border-l lg:border-t-0 max-[767px]:h-full max-[767px]:min-h-0 max-[767px]:border-t-0">
+              <ConversationHeader item={selected} onBack={() => setSelectedId(null)} />
               {!online && <div role="status" className="flex items-center gap-2 border-b border-warning/30 bg-warning/10 px-4 py-2 text-[10px] text-warning"><WifiOff size={13} />Reconnecting… messages you send will go out when you&apos;re back online.</div>}
               <div className="flex-1 space-y-3 overflow-y-auto bg-base-200/60 px-4 py-4 sm:px-5">
                 <div className="mx-auto mb-3 w-fit rounded-md bg-base-200 px-2 py-1 text-[10px] font-medium text-base-content/60">Today</div>
@@ -88,24 +100,25 @@ export default function MessagesWorkspace({
               </div>
               <Composer value={draft} onChange={setDraft} onSend={sendMessage} />
             </section>
-            <DealProgressPanel item={selected} className="border-t border-base-content/10 lg:col-span-2 xl:col-span-1 xl:border-l xl:border-t-0" />
+            <DealProgressPanel item={selected} className="border-t border-base-content/10 lg:col-span-2 xl:col-span-1 xl:border-l xl:border-t-0 max-[767px]:hidden" />
           </>}
     </div>
   </main>;
 }
 
-function InboxPanel({ items, selectedId, filter, search, onFilter, onSearch, onSelect, empty }: {
+function InboxPanel({ items, selectedId, filter, search, onFilter, onSearch, onSelect, empty, className = '' }: {
   items: InboxItem[]; selectedId: string; filter: InboxFilter; search: string;
   empty: boolean;
+  className?: string;
   onFilter: (filter: InboxFilter) => void; onSearch: (search: string) => void; onSelect: (item: InboxItem) => void;
 }) {
   const filters: InboxFilter[] = ['All', 'Unread 2', 'Archived'];
-  return <aside className="min-w-0 border-b border-base-content/10 bg-base-100 lg:border-b-0">
+  return <aside className={`flex min-h-0 min-w-0 flex-col border-b border-base-content/10 bg-base-100 lg:border-b-0 ${className}`}>
     <div className="border-b border-base-content/5 p-4"><h1 className="text-sm font-bold text-base-content">Messages</h1>
       <div className="relative mt-2"><AppInput block size="sm" value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Search conversations" aria-label="Search conversations" className="!pl-8" /><SlidersHorizontal size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-base-content/50" /></div>
       <div className="mt-2.5 flex gap-1.5">{filters.map((item) => <button key={item} type="button" onClick={() => onFilter(item)} aria-pressed={filter === item} className={`rounded-full border px-2.5 py-1 text-[10px] font-medium transition ${filter === item ? 'border-primary bg-primary/10 text-primary' : 'border-base-content/10 text-base-content/70 hover:bg-base-200'}`}>{item}</button>)}</div>
     </div>
-    <nav aria-label="Conversations" className="max-h-[360px] overflow-y-auto lg:max-h-[calc(100vh-190px)]">
+    <nav aria-label="Conversations" className="max-h-[360px] flex-1 overflow-y-auto lg:max-h-[calc(100vh-190px)] max-[767px]:max-h-none">
       {items.map((item) => <button key={item.id} type="button" onClick={() => onSelect(item)} className={`flex w-full gap-2.5 border-b border-base-content/5 px-3 py-3 text-left transition ${selectedId === item.id ? 'border-l-2 border-l-primary bg-primary/5' : 'border-l-2 border-l-transparent hover:bg-base-200'}`}>
         <AppAvatar name={item.name} initials={item.initials} online={item.online} size="sm" className={item.color} />
         <span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-1"><span className={`truncate text-[11px] ${item.unread ? 'font-bold text-base-content' : 'font-semibold text-base-content/90'}`}>{item.name}</span><span className="shrink-0 text-[9px] text-base-content/50">{item.time}</span></span>
@@ -113,12 +126,14 @@ function InboxPanel({ items, selectedId, filter, search, onFilter, onSearch, onS
         {item.unread && <span aria-label="Unread" className="mt-7 size-1.5 shrink-0 rounded-full bg-primary" />}
       </button>)}
       {items.length === 0 && !empty && <p className="p-5 text-center text-xs text-base-content/60">No conversations found.</p>}
+      {items.length === 0 && empty && <div className="hidden min-h-[280px] place-items-center p-6 max-[767px]:grid"><AppEmptyState icon={<MessageCircle size={22} />} title="No messages yet" description="When you message an agent from a listing, the conversation appears here." action={<AppButton href="/listings" variant="primary" size="sm">Explore homes</AppButton>} /></div>}
     </nav>
   </aside>;
 }
 
-function ConversationHeader({ item }: { item: InboxItem }) {
+function ConversationHeader({ item, onBack }: { item: InboxItem; onBack: () => void }) {
   return <header className="flex h-[54px] shrink-0 items-center justify-between border-b border-base-content/10 bg-base-100 px-3.5 sm:px-4">
+    <button type="button" aria-label="Back to conversations" onClick={onBack} className="mr-1 grid size-8 shrink-0 place-items-center rounded-full text-base-content hover:bg-base-200 md:hidden"><ArrowLeft size={18} /></button>
     <div className="flex min-w-0 items-center gap-2.5"><AppAvatar name={item.name} initials={item.initials} online={item.online} size="sm" className={item.color} /><div className="min-w-0"><p className="flex items-center gap-1 truncate text-[11px] font-bold text-base-content">{item.name}<BadgeCheck size={12} className="shrink-0 text-primary" /></p><p className={`flex items-center gap-1 text-[9px] ${item.online ? 'text-success' : 'text-base-content/50'}`}><span className={`size-1.5 rounded-full ${item.online ? 'bg-success' : 'bg-base-content/30'}`} />{item.online ? 'Online' : 'Offline'} · Addis Homes</p></div></div>
     <div className="flex gap-1.5"><button type="button" aria-label="Call" className="grid size-7 place-items-center rounded-full border border-base-content/10 text-base-content/70 hover:bg-base-200"><Phone size={13} /></button><button type="button" aria-label="More conversation options" className="grid size-7 place-items-center rounded-full border border-base-content/10 text-base-content/70 hover:bg-base-200"><MoreHorizontal size={15} /></button></div>
   </header>;

@@ -23,12 +23,31 @@ export default function ForYou({ listings }: { listings: ListingCardData[] }) {
   const [tab, setTab] = useDiscoveryTab();
   const recentIds = useRecentlyViewed();
   const [query, setQuery] = useState('');
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [firstVisit, setFirstVisit] = useState(false);
   useEffect(() => {
     const key = 'homebridge:recommendations-visited';
     setFirstVisit(!localStorage.getItem(key));
     localStorage.setItem(key, '1');
   }, []);
+  useEffect(() => {
+    if (!mobileSidebarOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileSidebarOpen(false);
+    };
+    const closeOnDesktop = () => {
+      if (window.innerWidth >= 768) setMobileSidebarOpen(false);
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', closeOnEscape);
+    window.addEventListener('resize', closeOnDesktop);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+      window.removeEventListener('resize', closeOnDesktop);
+    };
+  }, [mobileSidebarOpen]);
   const areas = uniqueSorted(listings.map((item) => item.address));
   const propertyTypes = uniqueSorted(listings.map((item) => item.propertyType));
   const preferences: Preferences = {
@@ -54,8 +73,7 @@ export default function ForYou({ listings }: { listings: ListingCardData[] }) {
     <main className="mx-auto w-[calc(100%-32px)] max-w-[1500px] py-8 max-[520px]:w-[calc(100%-20px)] max-[520px]:py-5">
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0">
-      <RecommendationGreeting firstVisit={firstVisit} personalised={personalised} />
-      <RecommendationSearch value={query} onChange={setQuery} />
+      <RecommendationGreeting firstVisit={firstVisit} personalised={personalised} sidebarOpen={mobileSidebarOpen} onOpenSidebar={() => setMobileSidebarOpen(true)} />
       {!personalised ? (
         <PreferenceOnboarding />
       ) : (
@@ -88,7 +106,7 @@ export default function ForYou({ listings }: { listings: ListingCardData[] }) {
         <AppEmptyState title={tab === 'recent' ? 'No recently viewed homes' : query ? 'No homes found' : 'No homes match these filters'} description={tab === 'recent' ? 'Open a home’s details and it will appear here for your next visit.' : 'Try a different search or clear your preferences to see more verified homes.'} action={personalised ? <button type="button" className="btn btn-outline btn-sm rounded-lg" onClick={() => { setQuery(''); clearPreferences(); setTab('matches'); }}>Clear filters</button> : undefined} className="mt-8 rounded-xl border border-dashed border-base-content/20 bg-base-200/50" />
       )}
       </div>
-      <RecommendationSidebar preferences={preferences} />
+      <RecommendationSidebar preferences={preferences} mobileOpen={mobileSidebarOpen} onClose={() => setMobileSidebarOpen(false)} />
       </div>
     </main>
   );

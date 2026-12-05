@@ -23,7 +23,7 @@ export default function ListingCard({
   match,
 }: {
   listing: ListingCardData;
-  // Shown on the For You page: match score badge and the reasons it matched.
+  // Shown on the Fo You page: match score badge and the reasons it matched.
   match?: ListingMatch;
 }) {
   const compared = useIsCompared(listing.id);

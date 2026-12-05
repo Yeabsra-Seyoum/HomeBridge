@@ -117,7 +117,7 @@ export default function CheckoutView({
         Deposit for contract {contractReference(contract.id)}
       </p>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <MethodPicker
           value={method}
           onChange={(next) => {

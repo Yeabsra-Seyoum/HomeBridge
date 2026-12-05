@@ -53,7 +53,9 @@ export function AppStatusTimeline(props: AppStatusTimelineProps): ReactNode {
           <li
             key={index}
             className={layout.item}
-            aria-current={state === 'current' ? 'step' : undefined}
+            aria-current={
+              state === 'current' || state === 'cancelled' ? 'step' : undefined
+            }
           >
             {!isLast && (
               <span

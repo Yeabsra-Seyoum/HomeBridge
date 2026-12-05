@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { Settings } from 'lucide-react';
 import { useComparisonCount } from '@/lib/comparison-store';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { AppButton } from '@/components/Blocks/Button/AppButton';
@@ -411,11 +412,11 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
             aria-current={isActive(pathname, '/settings') ? 'page' : undefined}
             onClick={closeMenus}
             className={classes(
-              'btn btn-ghost btn-circle h-11 min-h-0 w-11 shrink-0 border border-base-content/15 bg-transparent p-0 text-base-content shadow-none hover:border-primary/50 hover:bg-primary/10 hover:text-primary max-[520px]:h-10 max-[520px]:w-10',
+              'btn btn-ghost btn-circle h-11 min-h-0 w-11 shrink-0 border border-base-content/15 bg-transparent p-0 text-base-content shadow-none hover:border-primary/50 hover:bg-primary/10 hover:text-primary max-[767px]:hidden max-[520px]:h-10 max-[520px]:w-10',
               isActive(pathname, '/settings') ? 'text-primary' : '',
             )}
           >
-            <Icon name="settings" size={19} />
+            <Settings size={19} strokeWidth={1.8} />
           </Link>
           <NotificationMenu />
           {!user && (

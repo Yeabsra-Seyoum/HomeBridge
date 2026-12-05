@@ -1,222 +1,128 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { Grid2X2, List } from 'lucide-react';
 import ListingCard from '@/features/listings/components/ListingCard';
+import { AppEmptyState } from '@/components/Blocks/EmptyState';
+import { AppModal } from '@/components/Blocks/Modals';
+import PreferenceOnboarding from './PreferenceOnboarding';
+import { RecommendationGreeting, RecommendationSearch } from './RecommendationHeader';
+import RecommendationSidebar, { RecommendationAccountPanel } from './RecommendationSidebar';
+import RecommendationFilters, { BUDGET_OPTIONS } from './RecommendationFilters';
 import type { ListingCardData } from '@/features/listings/types/listing';
-import { hasPreferences, rankListings, type RankedListing } from '../lib/match';
-import {
-  clearPreferences,
-  setPreferences,
-  useHasHydrated,
-  usePreferences,
-} from '../lib/preferences-store';
+import { hasPreferences, rankListings } from '../lib/match';
+import { clearPreferences, setPreferences, useHasHydrated, usePreferences } from '../lib/preferences-store';
+import { useDiscoveryTab, useRecentlyViewed } from '../lib/discovery-store';
 import type { Preferences } from '../types/preferences';
 
-const BUDGET_OPTIONS = [4_000_000, 6_000_000, 8_000_000, 10_000_000, 15_000_000, 25_000_000];
-
-function formatBudget(amount: number) {
-  return `Up to ETB ${amount / 1_000_000}M`;
-}
-
-function uniqueSorted(values: string[]) {
-  return [...new Set(values)].sort((a, b) => a.localeCompare(b));
-}
+const TABS = [['matches', 'Best matches'], ['newest', 'Newest'], ['price-drops', 'Price drops'], ['recent', 'Recently viewed']] as const;
+function uniqueSorted(values: string[]) { return [...new Set(values)].sort((a, b) => a.localeCompare(b)); }
 
 export default function ForYou({ listings }: { listings: ListingCardData[] }) {
   const hydrated = useHasHydrated();
   const savedPreferences = usePreferences();
-
-  const areas = uniqueSorted(listings.map((listing) => listing.address));
-  const propertyTypes = uniqueSorted(listings.map((listing) => listing.propertyType));
-
-  // Ignore saved choices that are no longer offered (for example an area with
-  // no listings left), so the dropdowns always show what the results use.
+  const [tab, setTab] = useDiscoveryTab();
+  const recentIds = useRecentlyViewed();
+  const [query, setQuery] = useState('');
+  const [mobileView, setMobileView] = useState<'list' | 'grid'>('list');
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [firstVisit, setFirstVisit] = useState(false);
+  useEffect(() => {
+    const key = 'homebridge:recommendations-visited';
+    setFirstVisit(!localStorage.getItem(key));
+    localStorage.setItem(key, '1');
+  }, []);
+  useEffect(() => {
+    if (!mobileSidebarOpen) return;
+    const closeOnDesktop = () => {
+      if (window.innerWidth >= 768) setMobileSidebarOpen(false);
+    };
+    window.addEventListener('resize', closeOnDesktop);
+    return () => {
+      window.removeEventListener('resize', closeOnDesktop);
+    };
+  }, [mobileSidebarOpen]);
+  const areas = uniqueSorted(listings.map((item) => item.address));
+  const propertyTypes = uniqueSorted(listings.map((item) => item.propertyType));
   const preferences: Preferences = {
     preferredArea: areas.find((area) => area === savedPreferences.preferredArea),
     propertyType: propertyTypes.find((type) => type === savedPreferences.propertyType),
     maxBudget: BUDGET_OPTIONS.find((amount) => amount === savedPreferences.maxBudget),
   };
   const personalised = hasPreferences(preferences);
-
   const ranked = rankListings(listings, preferences);
-  const bestMatches = ranked.filter(({ match }) => match.score === 100);
-  const closeMatches = ranked.filter(({ match }) => match.score > 0 && match.score < 100);
-
-  function update(change: Partial<Preferences>) {
-    setPreferences({ ...preferences, ...change });
-  }
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase();
+    return ranked.filter(({ listing }) => !needle || `${listing.title} ${listing.address} ${listing.city} ${listing.propertyType}`.toLocaleLowerCase().includes(needle));
+  }, [ranked, query]);
+  let visible = filtered;
+  if (tab === 'recent') visible = filtered.filter(({ listing }) => recentIds.includes(listing.id)).sort((a, b) => recentIds.indexOf(a.listing.id) - recentIds.indexOf(b.listing.id));
+  if (tab === 'matches') visible = [...filtered].sort((a, b) => b.match.score - a.match.score || a.listing.price - b.listing.price);
+  // Candidate records currently have no verified date or previous-price fields.
+  // Keep these tabs honest until those fields are returned by the listings API.
+  const unavailableTab = tab === 'newest' || tab === 'price-drops';
+  function update(change: Partial<Preferences>) { setPreferences({ ...preferences, ...change }); }
 
   return (
-    <main className="mx-auto w-[calc(100%-32px)] max-w-[1500px] py-12 max-[520px]:w-[calc(100%-20px)] max-[520px]:py-8">
-      <header>
-        <p className="text-sm font-semibold tracking-wide text-primary uppercase">For you</p>
-        <h1 className="mt-2 text-[clamp(30px,3.6vw,44px)] font-extrabold leading-tight tracking-[-1px]">
-          Homes picked for you
-        </h1>
-        <p className="mt-2 max-w-2xl text-base-content/70">
-          Tell us where you want to live, what kind of home you need and your budget. We rank
-          every verified listing by how well it fits.
-        </p>
-      </header>
-
-      <form
-        aria-label="Your preferences"
-        className="card mt-8 border border-base-content/10 bg-base-100"
-        onSubmit={(event) => event.preventDefault()}
-      >
-        <div className="card-body grid gap-x-4 gap-y-1 p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Area</legend>
-            <select
-              className="select w-full"
-              value={preferences.preferredArea ?? ''}
-              disabled={!hydrated}
-              onChange={(event) => update({ preferredArea: event.target.value || undefined })}
-            >
-              <option value="">Any area</option>
-              {areas.map((area) => (
-                <option key={area} value={area}>
-                  {area}
-                </option>
-              ))}
-            </select>
-          </fieldset>
-
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Home type</legend>
-            <select
-              className="select w-full"
-              value={preferences.propertyType ?? ''}
-              disabled={!hydrated}
-              onChange={(event) => update({ propertyType: event.target.value || undefined })}
-            >
-              <option value="">Any type</option>
-              {propertyTypes.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
-          </fieldset>
-
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Max budget</legend>
-            <select
-              className="select w-full"
-              value={preferences.maxBudget ?? ''}
-              disabled={!hydrated}
-              onChange={(event) =>
-                update({ maxBudget: Number(event.target.value) || undefined })
-              }
-            >
-              <option value="">Any budget</option>
-              {BUDGET_OPTIONS.map((amount) => (
-                <option key={amount} value={amount}>
-                  {formatBudget(amount)}
-                </option>
-              ))}
-            </select>
-          </fieldset>
-
-          <button
-            type="button"
-            className="btn btn-ghost rounded-lg sm:justify-self-start lg:mb-1"
-            disabled={!hydrated || !personalised}
-            onClick={clearPreferences}
-          >
-            Clear
-          </button>
-        </div>
-      </form>
-
-      {!hydrated ? (
-        <CardGridSkeleton />
-      ) : !personalised ? (
-        <>
-          <div role="status" className="alert mt-8 border-base-content/10 bg-base-200">
-            Choose an area, home type or budget above to get picks made for you. Until then,
-            here are the latest verified homes.
-          </div>
-          <ResultsSection
-            title="Recently verified"
-            items={listings.map((listing) => ({ listing }))}
-          />
-        </>
-      ) : bestMatches.length === 0 && closeMatches.length === 0 ? (
-        <div className="card mt-8 items-center gap-3 border border-dashed border-base-content/20 bg-base-200 p-10 text-center">
-          <p className="text-lg font-semibold">No homes match yet</p>
-          <p className="max-w-md text-base-content/70">
-            Nothing fits these preferences right now. Try a bigger budget or another area, or
-            check back as new homes are verified.
-          </p>
-          <button type="button" className="btn btn-outline btn-sm rounded-lg" onClick={clearPreferences}>
-            Clear preferences
-          </button>
-        </div>
+    <main className="mx-auto w-[calc(100%-32px)] max-w-[1500px] py-8 max-[520px]:w-[calc(100%-20px)] max-[520px]:py-5">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="min-w-0">
+      <RecommendationGreeting firstVisit={firstVisit} personalised={personalised} sidebarOpen={mobileSidebarOpen} onOpenSidebar={() => setMobileSidebarOpen(true)} />
+      {!personalised ? (
+        <PreferenceOnboarding />
       ) : (
         <>
-          <p role="status" className="mt-8 text-sm text-base-content/70">
-            {summary(bestMatches.length, closeMatches.length)}
-          </p>
-          {bestMatches.length > 0 && (
-            <ResultsSection
-              title="Best matches"
-              description="These meet everything you asked for."
-              items={bestMatches}
-            />
-          )}
-          {closeMatches.length > 0 && (
-            <ResultsSection
-              title="Close matches"
-              description="These meet some of your preferences. The green ticks show which."
-              items={closeMatches}
-            />
-          )}
+          <header>
+            <h1 className="sr-only">Homes picked for you</h1>
+          </header>
+          <div className="mt-4 flex min-h-8 flex-wrap items-center gap-2" aria-label="Active filters">
+            {preferences.preferredArea && <FilterChip>{preferences.preferredArea}</FilterChip>}
+            {preferences.propertyType && <FilterChip>{preferences.propertyType}</FilterChip>}
+            {preferences.maxBudget && <FilterChip>Up to ETB {preferences.maxBudget.toLocaleString()}</FilterChip>}
+            {!preferences.preferredArea && !preferences.propertyType && !preferences.maxBudget && <span className="text-xs text-base-content/55">No active filters</span>}
+            <Link href="/preferences" className="ml-auto text-xs font-semibold text-primary hover:underline">Edit preferences</Link>
+          </div>
         </>
       )}
+
+      <RecommendationFilters areas={areas} propertyTypes={propertyTypes} preferences={preferences} hydrated={hydrated} onChange={update} onClear={clearPreferences} />
+
+      <nav aria-label="Property discovery" className="mt-6 flex gap-5 overflow-x-auto border-b border-base-content/10">
+        {TABS.map(([id, label]) => <button key={id} type="button" onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined} className={`shrink-0 border-b-2 px-1 pb-3 text-sm font-semibold ${tab === id ? 'border-primary text-base-content' : 'border-transparent text-base-content/60 hover:text-base-content'}`}>{label}</button>)}
+      </nav>
+      {!hydrated ? <CardGridSkeleton /> : unavailableTab ? (
+        <AppEmptyState title={tab === 'newest' ? 'Verified dates are not available yet' : 'No price change history yet'} description="We’ll show this collection when listing history is available." className="mt-8 rounded-xl border border-dashed border-base-content/20 bg-base-200/50" />
+      ) : visible.length ? (
+        <>
+          <div className="mt-4 flex justify-end gap-1 min-[768px]:hidden" role="group" aria-label="Listing layout">
+            <button type="button" onClick={() => setMobileView('list')} aria-label="List view" aria-pressed={mobileView === 'list'} className={`grid size-9 place-items-center rounded-md ${mobileView === 'list' ? 'bg-primary text-primary-content' : 'text-base-content/60 hover:bg-base-200'}`}>
+              <List size={18} />
+            </button>
+            <button type="button" onClick={() => setMobileView('grid')} aria-label="Two-column grid view" aria-pressed={mobileView === 'grid'} className={`grid size-9 place-items-center rounded-md ${mobileView === 'grid' ? 'bg-primary text-primary-content' : 'text-base-content/60 hover:bg-base-200'}`}>
+              <Grid2X2 size={18} />
+            </button>
+          </div>
+          <section className={`mt-5 grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 ${mobileView === 'list' ? 'max-[767px]:grid-cols-1' : 'max-[767px]:grid-cols-2'}`} aria-label={TABS.find(([id]) => id === tab)?.[1]}>
+            {visible.map(({ listing, match }) => <ListingCard key={listing.id} listing={listing} match={personalised ? match : undefined} mobileList={mobileView === 'list'} mobileCompact />)}
+          </section>
+        </>
+      ) : (
+        <AppEmptyState title={tab === 'recent' ? 'No recently viewed homes' : query ? 'No homes found' : 'No homes match these filters'} description={tab === 'recent' ? 'Open a home’s details and it will appear here for your next visit.' : 'Try a different search or clear your preferences to see more verified homes.'} action={personalised ? <button type="button" className="btn btn-outline btn-sm rounded-lg" onClick={() => { setQuery(''); clearPreferences(); setTab('matches'); }}>Clear filters</button> : undefined} className="mt-8 rounded-xl border border-dashed border-base-content/20 bg-base-200/50" />
+      )}
+      </div>
+      <RecommendationSidebar preferences={preferences} />
+      </div>
+      <AppModal open={mobileSidebarOpen} onClose={() => setMobileSidebarOpen(false)} title="Your account" size="sm">
+        <RecommendationAccountPanel preferences={preferences} />
+      </AppModal>
     </main>
   );
 }
 
-function summary(best: number, close: number) {
-  const homes = (count: number) => `${count} ${count === 1 ? 'home' : 'homes'}`;
-  const verb = (count: number, singular: string, plural: string) =>
-    count === 1 ? singular : plural;
-  const bestPart = `${homes(best)} ${verb(best, 'matches', 'match')} everything you asked for`;
-  const closePart = `${verb(close, 'comes', 'come')} close`;
-  if (best === 0) return `No perfect matches, but ${homes(close)} ${closePart}.`;
-  if (close === 0) return `${bestPart}.`;
-  return `${bestPart}, and ${close} more ${closePart}.`;
+function FilterChip({ children }: { children: React.ReactNode }) {
+  return <span className="rounded-full border border-primary/35 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">{children}</span>;
 }
-
-function ResultsSection({
-  title,
-  description,
-  items,
-}: {
-  title: string;
-  description?: ReactNode;
-  items: { listing: ListingCardData; match?: RankedListing['match'] }[];
-}) {
-  return (
-    <section className="mt-8" aria-label={title}>
-      <h2 className="text-2xl font-extrabold tracking-[-0.5px]">{title}</h2>
-      {description && <p className="mt-1 text-base-content/70">{description}</p>}
-      <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map(({ listing, match }) => (
-          <ListingCard key={listing.id} listing={listing} match={match} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function CardGridSkeleton() {
-  return (
-    <div aria-hidden="true" className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {[0, 1, 2].map((key) => (
-        <div key={key} className="skeleton h-[440px] rounded-box" />
-      ))}
-    </div>
-  );
+  return <div aria-label="Loading homes" className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((key) => <div key={key} aria-hidden="true" className="skeleton h-[440px] rounded-xl" />)}</div>;
 }

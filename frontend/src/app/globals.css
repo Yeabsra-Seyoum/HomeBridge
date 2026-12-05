@@ -99,3 +99,15 @@ html[data-theme='dark'] {
   --color-primary: var(--color-brand-500);
 }
 
+@media (max-width: 767px) {
+  body.mobile-chat-open {
+    padding-bottom: 0 !important;
+  }
+
+  body.mobile-chat-open > header,
+  body.mobile-chat-open > footer,
+  body.mobile-chat-open > nav[aria-label='Mobile navigation'] {
+    display: none !important;
+  }
+}
+

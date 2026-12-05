@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useComparisonCount } from '@/lib/comparison-store';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { AppButton } from '@/components/Blocks/Button/AppButton';
+import NotificationMenu from '@/components/Blocks/notifications/components/NotificationMenu';
 
 type MenuKey = 'explore' | 'why' | 'profile';
 type Theme = 'light' | 'dark';
@@ -203,11 +204,23 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
       else applyTheme(media.matches ? 'dark' : 'light');
     };
 
+    const onThemeSettingsChange = () => {
+      let selectedTheme: string | null = null;
+      try { selectedTheme = window.localStorage.getItem('homebridge-theme'); } catch {}
+      applyTheme(
+        selectedTheme === 'light' || selectedTheme === 'dark'
+          ? selectedTheme
+          : media.matches ? 'dark' : 'light',
+      );
+    };
+
     media.addEventListener('change', onSystemThemeChange);
     window.addEventListener('storage', onStorage);
+    window.addEventListener('homebridge:theme-change', onThemeSettingsChange);
     return () => {
       media.removeEventListener('change', onSystemThemeChange);
       window.removeEventListener('storage', onStorage);
+      window.removeEventListener('homebridge:theme-change', onThemeSettingsChange);
     };
   }, []);
 
@@ -350,7 +363,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
       >
         <button
           type="button"
-          className="btn btn-ghost btn-square hidden h-[42px] min-h-0 w-[42px] rounded-[9px] border-0 bg-transparent p-0 text-base-content shadow-none hover:bg-primary/10 hover:text-primary max-[940px]:inline-flex max-[520px]:col-start-1 max-[520px]:h-10 max-[520px]:w-10 max-[360px]:h-9 max-[360px]:w-9"
+          className="btn btn-ghost btn-square hidden h-[42px] min-h-0 w-[42px] rounded-[9px] border-0 bg-transparent p-0 text-base-content shadow-none hover:bg-primary/10 hover:text-primary max-[940px]:inline-flex max-[767px]:hidden"
           aria-label={
             mobileOpen ? 'Close navigation menu' : 'Open navigation menu'
           }
@@ -362,7 +375,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
         <Link
           href="/"
-          className="inline-flex w-fit shrink-0 basis-[225px] items-center whitespace-nowrap text-[29px] font-extrabold leading-none tracking-[-1.35px] text-base-content no-underline max-[1160px]:basis-[145px] max-[1160px]:text-[24px] max-[940px]:basis-auto max-[940px]:text-[26px] max-[520px]:col-start-2 max-[520px]:justify-self-center max-[520px]:text-[22px] max-[520px]:tracking-[-1.1px] max-[360px]:text-[20px]"
+          className="inline-flex w-fit shrink-0 basis-[225px] items-center whitespace-nowrap text-[29px] font-extrabold leading-none tracking-[-1.35px] text-base-content no-underline max-[1160px]:basis-[145px] max-[1160px]:text-[24px] max-[940px]:basis-auto max-[940px]:text-[26px] max-[767px]:col-start-1 max-[767px]:justify-self-start max-[767px]:text-[23px] max-[767px]:tracking-[-1.1px] max-[360px]:text-[20px]"
           onClick={closeMenus}
           aria-label="HomeBridge home"
         >
@@ -389,8 +402,32 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
           {renderDesktopDropdown('why', 'Why HomeBridge')}
         </nav>
 
-        <div className="flex shrink-0 basis-[225px] items-center justify-end gap-[18px] self-stretch max-[1160px]:basis-auto max-[1160px]:gap-2 max-[940px]:gap-[13px] max-[520px]:col-start-3 max-[520px]:justify-self-end max-[520px]:gap-1.5">
+        <div className="flex shrink-0 basis-[225px] items-center justify-end gap-[18px] self-stretch max-[1160px]:basis-auto max-[1160px]:gap-2 max-[940px]:gap-[13px] max-[767px]:col-start-2 max-[767px]:justify-self-end max-[767px]:gap-2">
           <ThemeButton theme={theme} onToggle={toggleTheme} />
+          <Link
+            href="/settings"
+            aria-label="Settings"
+            title="Settings"
+            aria-current={isActive(pathname, '/settings') ? 'page' : undefined}
+            onClick={closeMenus}
+            className={classes(
+              'btn btn-ghost btn-circle h-11 min-h-0 w-11 shrink-0 border border-base-content/15 bg-transparent p-0 text-base-content shadow-none hover:border-primary/50 hover:bg-primary/10 hover:text-primary max-[520px]:h-10 max-[520px]:w-10',
+              isActive(pathname, '/settings') ? 'text-primary' : '',
+            )}
+          >
+            <Icon name="settings" size={19} />
+          </Link>
+          <NotificationMenu />
+          {!user && (
+            <Link
+              href="/login"
+              className="hidden whitespace-nowrap text-xs font-semibold text-base-content no-underline hover:text-primary max-[767px]:inline-flex"
+              onClick={closeMenus}
+            >
+              Sign in
+            </Link>
+          )}
+          <div className="flex items-center max-[767px]:hidden">
           {user ? (
             <div
               className="relative flex h-full items-center"
@@ -492,6 +529,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
               </Link>
             </div>
           )}
+          </div>
         </div>
       </div>
 

@@ -19,7 +19,9 @@ export type IconName =
   | 'chevron'
   | 'menu'
   | 'close'
-  | 'check';
+  | 'check'
+  | 'sparkles'
+  | 'messages';
 
 export function Icon({
   name,
@@ -129,6 +131,18 @@ export function Icon({
       </>
     ),
     check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+    sparkles: (
+      <>
+        <path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z" />
+        <path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14ZM5 3l.7 1.8L7.5 5.5l-1.8.7L5 8l-.7-1.8-1.8-.7 1.8-.7L5 3Z" />
+      </>
+    ),
+    messages: (
+      <>
+        <path d="M20 11.5a6.5 6.5 0 0 1-6.5 6.5H7l-4 3v-9.5A6.5 6.5 0 0 1 9.5 5H13" />
+        <path d="M15 3h6v6h-6z" />
+      </>
+    ),
   };
 
   return (

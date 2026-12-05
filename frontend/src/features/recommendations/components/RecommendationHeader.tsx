@@ -10,12 +10,12 @@ export function RecommendationGreeting({ firstVisit, personalised, onOpenSidebar
   useEffect(() => {
     if (firstVisit) { setGreeting('Welcome to HomeBridge'); return; }
     const hour = new Date().getHours();
-    setGreeting(hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening');
+    setGreeting(hour < 12 ? 'Good morning selam' : hour < 18 ? 'Good afternoon selam' : 'Good evening selam');
   }, [firstVisit]);
   return <header className="mb-3">
     <h1 className="text-2xl font-extrabold tracking-tight max-[767px]:text-xl">
       <span className="max-[767px]:hidden">{greeting}</span>
-      <button type="button" onPointerEnter={(event) => { if (event.pointerType === 'mouse') onOpenSidebar(); }} onClick={onOpenSidebar} aria-label={`${greeting}, Selam. Open buyer sidebar`} aria-haspopup="dialog" aria-expanded={sidebarOpen} className="hidden min-h-10 items-center gap-1 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-[767px]:inline-flex">{greeting}, Selam<ChevronRight size={18} className="text-primary" /></button>
+      <button type="button" onPointerEnter={(event) => { if (event.pointerType === 'mouse') onOpenSidebar(); }} onClick={onOpenSidebar} aria-label={`${greeting}, Open your account`} aria-haspopup="dialog" aria-expanded={sidebarOpen} className="hidden min-h-10 items-center gap-1 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-[767px]:inline-flex">{greeting}<ChevronRight size={18} className="text-primary" /></button>
     </h1>
     <p className="mt-0.5 truncate text-sm text-base-content/65">{personalised ? 'Homes selected around your preferences.' : 'Browse verified homes or set preferences for better matches.'}</p>
   </header>;

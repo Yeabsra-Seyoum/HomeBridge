@@ -23,17 +23,22 @@ function formatMoney(amount: number, currency: string) {
 export default function ListingCard({
   listing,
   match,
+  mobileList = false,
+  mobileCompact = false,
 }: {
   listing: ListingCardData;
   // Shown on the For You page: match score badge and the reasons it matched.
   match?: ListingMatch;
+  mobileList?: boolean;
+  mobileCompact?: boolean;
 }) {
   const compared = useIsCompared(listing.id);
   const comparisonFull = useIsComparisonFull();
   const favorites = useFavorites();
-  const image = listing.images[0];
-  // Remember which photo failed (offline, broken link) and show the icon instead.
+  // Skip photos that fail so the carousel can continue with the remaining images.
   const [failedImage, setFailedImage] = useState<string>();
+  const images = listing.images.filter((imageUrl) => imageUrl && imageUrl !== failedImage);
+  const image = images[0];
 
   return (
     <PropertyCard
@@ -51,6 +56,7 @@ export default function ListingCard({
         baths: listing.bathrooms,
         sqm: listing.squareMeters,
         imageUrl: image !== failedImage ? image : undefined,
+        imageUrls: images,
         type: 'buy',
         verified: true,
         companyName: listing.companyName,
@@ -70,7 +76,9 @@ export default function ListingCard({
           </span>
         )
       }
-      onImageError={() => setFailedImage(image)}
+      onImageError={(imageUrl) => setFailedImage(imageUrl)}
+      mobileList={mobileList}
+      mobileCompact={mobileCompact}
     >
       {match && match.reasons.length > 0 && (
         <ul

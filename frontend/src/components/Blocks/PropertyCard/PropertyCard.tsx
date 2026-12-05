@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -31,31 +34,58 @@ export function PropertyCard({
   onViewDetails,
   onImageError,
   children,
+  mobileList = false,
+  mobileCompact = false,
 }: PropertyCardProps) {
+  const imageSources = listing.imageUrls?.length ? listing.imageUrls : listing.imageUrl ? [listing.imageUrl] : [];
+  const images = [...new Set(imageSources.filter(Boolean))];
+  const imageCount = images.length;
+  const [imageIndex, setImageIndex] = useState(0);
+  const [isCardHovered, setIsCardHovered] = useState(false);
+  const activeImageIndex = imageCount ? imageIndex % imageCount : 0;
+  const mobileActionClass = mobileCompact
+    ? 'max-[767px]:!h-7 max-[767px]:!min-h-0 max-[767px]:!gap-1 max-[767px]:!px-1 max-[767px]:!text-[10px]'
+    : '';
+
+  useEffect(() => {
+    if (imageCount <= 1) return;
+    const timer = window.setInterval(() => {
+      setImageIndex((current) => (current + 1) % imageCount);
+    }, isCardHovered ? 2000 : 10000);
+    return () => window.clearInterval(timer);
+  }, [imageCount, isCardHovered]);
+
   return (
     <article
-      className={`group flex flex-col overflow-hidden rounded-xl border bg-base-100 transition-colors duration-200 hover:border-[#1877e8]/50 hover:bg-base-200/40 ${
+      onMouseEnter={() => setIsCardHovered(true)}
+      onMouseLeave={() => setIsCardHovered(false)}
+      className={`group flex flex-col overflow-hidden rounded-xl border bg-base-100 transition-colors duration-200 hover:border-[#1877e8]/50 hover:bg-base-200/40 ${mobileList ? 'max-[767px]:flex-row' : ''} ${mobileCompact ? 'max-[767px]:rounded-lg' : ''} ${
         compare?.added ? 'border-[#1877e8]' : 'border-base-content/10'
       }`}
     >
 
       {/* Property Image */}
       {/* Property Image */}
-<div className="relative flex h-52 w-full items-center justify-center overflow-hidden bg-base-200">
+<div className={`relative flex h-52 w-full items-center justify-center overflow-hidden bg-base-200 ${mobileCompact && !mobileList ? 'max-[767px]:h-28' : ''} ${mobileList ? 'max-[767px]:h-auto max-[767px]:min-h-0 max-[767px]:w-[36%] max-[767px]:max-w-36 max-[767px]:shrink-0' : ''}`}>
 
-  {listing.imageUrl ? (
-    <Image
-      src={listing.imageUrl}
-      alt={listing.title}
-      fill
-      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-      // Listing photos come from many hosts, so skip Next's optimizer, which
-      // only accepts hosts listed in next.config.
-      unoptimized
-      className="object-cover transition-transform duration-300 group-hover:scale-105"
-      onError={onImageError}
-    />
-  ) : (
+  {images.length ? images.map((imageUrl, index) => (
+    <div
+      key={imageUrl}
+      aria-hidden={index !== activeImageIndex}
+      className="absolute inset-0 transition-transform duration-700 ease-in-out"
+      style={{ transform: `translateX(${(index - activeImageIndex) * 100}%)` }}
+    >
+      <Image
+        src={imageUrl}
+        alt={index === activeImageIndex ? listing.title : ''}
+        fill
+        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+        unoptimized
+        className="object-cover transition-transform duration-300 group-hover:scale-105"
+        onError={() => onImageError?.(imageUrl)}
+      />
+    </div>
+  )) : (
     <Icon
       name="home"
       size={90}
@@ -66,7 +96,7 @@ export function PropertyCard({
 
   {/* Verified Badge */}
   {listing.verified && (
-    <span className="absolute left-3 top-3 z-10 flex items-center gap-1 rounded-md border border-[#1877e8]/20 bg-[#1877e8]/10 px-2 py-1 text-[11px] font-semibold text-[#1877e8] backdrop-blur-sm">
+    <span className={`absolute left-3 top-3 z-10 flex items-center gap-1 rounded-md border border-[#1877e8]/20 bg-[#1877e8]/10 px-2 py-1 text-[11px] font-semibold text-[#1877e8] backdrop-blur-sm ${mobileCompact ? 'max-[767px]:left-1.5 max-[767px]:top-1.5 max-[767px]:px-1 max-[767px]:py-0.5 max-[767px]:text-[9px]' : ''}`}>
       <BadgeCheck size={12} strokeWidth={2.25} />
       Verified
     </span>
@@ -74,13 +104,13 @@ export function PropertyCard({
 
   {/* Listing Type */}
   {badge ?? (
-    <span className="absolute right-3 top-3 z-10 rounded-md border border-base-content/10 bg-base-100/90 px-2 py-1 text-[11px] font-semibold text-base-content backdrop-blur-sm">
+    <span className={`absolute right-3 top-3 z-10 rounded-md border border-base-content/10 bg-base-100/90 px-2 py-1 text-[11px] font-semibold text-base-content backdrop-blur-sm ${mobileCompact ? 'max-[767px]:right-1.5 max-[767px]:top-1.5 max-[767px]:px-1 max-[767px]:py-0.5 max-[767px]:text-[9px]' : ''}`}>
       {listing.type === 'rent' ? 'For Rent' : 'For Sale'}
     </span>
   )}
 
   {favorite && (
-    <button type="button" aria-label={favorite.saved ? 'Remove from favorites' : 'Save to favorites'} aria-pressed={favorite.saved} onClick={favorite.onToggle} className={`absolute right-3 bottom-3 z-10 grid size-9 place-items-center rounded-full bg-white shadow transition hover:scale-105 ${favorite.saved ? 'text-rose-600' : 'text-slate-600'}`}>
+    <button type="button" aria-label={favorite.saved ? 'Remove from favorites' : 'Save to favorites'} aria-pressed={favorite.saved} onClick={favorite.onToggle} className={`absolute right-3 bottom-3 z-10 grid size-9 place-items-center rounded-full bg-white shadow transition hover:scale-105 ${mobileCompact ? 'max-[767px]:right-1.5 max-[767px]:bottom-1.5 max-[767px]:size-7' : ''} ${favorite.saved ? 'text-rose-600' : 'text-slate-600'}`}>
       <Heart size={18} fill={favorite.saved ? 'currentColor' : 'none'} />
     </button>
   )}
@@ -88,21 +118,21 @@ export function PropertyCard({
 </div>
 
       {/* Property Information */}
-      <div className="flex flex-1 flex-col gap-3 p-5">
+      <div className={`flex min-w-0 flex-1 flex-col gap-3 p-5 ${mobileCompact ? 'max-[767px]:gap-1.5 max-[767px]:p-2' : ''} ${mobileList ? 'max-[767px]:gap-2 max-[767px]:p-2' : ''}`}>
 
         {/* Location */}
-        <div className="flex items-center gap-1.5 text-xs text-base-content/50">
+        <div className={`flex min-w-0 items-center gap-1.5 text-xs text-base-content/50 ${mobileCompact ? 'max-[767px]:text-[10px]' : ''}`}>
           <MapPin size={12} strokeWidth={2} />
-          <span>{listing.neighborhood}</span>
+          <span className={mobileList ? 'truncate' : ''}>{listing.neighborhood}</span>
         </div>
 
         {/* Title */}
-        <h3 className="text-[15px] font-semibold leading-snug text-[#1877e8] transition-colors duration-200 ">
+        <h3 className={`text-[15px] font-semibold leading-snug text-[#1877e8] transition-colors duration-200 ${mobileCompact ? 'max-[767px]:line-clamp-2 max-[767px]:text-xs' : ''} ${mobileList ? 'max-[767px]:line-clamp-2' : ''}`}>
           {listing.title}
         </h3>
 
         {/* Price */}
-        <p className="text-lg font-bold tracking-tight text-base-content">
+        <p className={`text-lg font-bold tracking-tight text-base-content ${mobileCompact ? 'max-[767px]:text-sm' : ''}`}>
           {listing.price}{' '}
           <span className="text-sm font-normal text-base-content/50">
             {listing.priceLabel}
@@ -110,13 +140,13 @@ export function PropertyCard({
         </p>
 
         {listing.pricePerSqm && (
-          <p className="-mt-2 text-xs text-base-content/60">
+          <p className={`-mt-2 text-xs text-base-content/60 ${mobileCompact ? 'max-[767px]:hidden' : ''}`}>
             {listing.pricePerSqm} / m²
           </p>
         )}
 
         {/* Property Features */}
-        <div className="flex items-center gap-4 border-t border-base-content/10 pt-3 text-xs text-base-content/60">
+        <div className={`flex items-center gap-4 border-t border-base-content/10 pt-3 text-xs text-base-content/60 ${mobileCompact ? 'max-[767px]:flex-wrap max-[767px]:gap-x-2 max-[767px]:gap-y-1 max-[767px]:pt-1.5 max-[767px]:text-[10px]' : ''} ${mobileList ? 'max-[767px]:flex-wrap max-[767px]:gap-x-2 max-[767px]:gap-y-1 max-[767px]:pt-2' : ''}`}>
 
           <span className="flex items-center gap-1.5">
             <Bed size={13} strokeWidth={1.75} />
@@ -136,7 +166,7 @@ export function PropertyCard({
         </div>
 
         {(listing.companyName || listing.paymentTerms) && (
-          <div className="flex flex-col gap-1 text-xs text-base-content/70">
+          <div className={`flex flex-col gap-1 text-xs text-base-content/70 ${mobileCompact ? 'max-[767px]:hidden' : ''}`}>
             {listing.companyName && (
               <span className="flex items-center gap-1.5">
                 <Building2 size={13} strokeWidth={1.75} />
@@ -147,15 +177,15 @@ export function PropertyCard({
           </div>
         )}
 
-        {children}
+        {mobileCompact ? <div className="max-[767px]:hidden">{children}</div> : children}
 
         {/* Actions */}
-        <div className="mt-auto flex items-center gap-2 pt-1">
+        <div className={`mt-auto flex items-center gap-2 pt-1 ${mobileCompact ? 'max-[767px]:gap-1 max-[767px]:pt-0' : ''} ${mobileList ? 'max-[767px]:gap-1' : ''}`}>
           {compare ? (
             <AppButton
               variant="secondary"
               size="md"
-              className={compare.added ? compareAddedClass : compareButtonClass}
+              className={`${compare.added ? compareAddedClass : compareButtonClass} ${mobileActionClass}`}
               aria-pressed={compare.added}
               disabled={!compare.added && compare.disabled}
               onClick={compare.onToggle}
@@ -172,7 +202,7 @@ export function PropertyCard({
             href={`/compare?add=${listing.id}`}
             variant="secondary"
             size="md"
-            className={compareButtonClass}
+            className={`${compareButtonClass} ${mobileActionClass}`}
             title="Add to compare"
           >
             <BarChart3 size={14} strokeWidth={1.75} />
@@ -183,7 +213,7 @@ export function PropertyCard({
             href={`/listings/${listing.id}`}
             variant="primary"
             size="md"
-            className="!h-9 !min-h-0 flex-1  !border-[#1877e8] !bg-[#1877e8] !text-[13px] !font-semibold !text-white !shadow-none hover:!border-[#1267ca] hover:!bg-[#1267ca]"
+            className={`!h-9 !min-h-0 flex-1 !border-[#1877e8] !bg-[#1877e8] !text-[13px] !font-semibold !text-white !shadow-none hover:!border-[#1267ca] hover:!bg-[#1267ca] ${mobileActionClass}`}
             onClick={onViewDetails}
           >
             View Details

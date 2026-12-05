@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { Grid2X2, List } from 'lucide-react';
 import ListingCard from '@/features/listings/components/ListingCard';
 import { AppEmptyState } from '@/components/Blocks/EmptyState';
+import { AppModal } from '@/components/Blocks/Modals';
 import PreferenceOnboarding from './PreferenceOnboarding';
 import { RecommendationGreeting, RecommendationSearch } from './RecommendationHeader';
-import RecommendationSidebar from './RecommendationSidebar';
+import RecommendationSidebar, { RecommendationAccountPanel } from './RecommendationSidebar';
 import RecommendationFilters, { BUDGET_OPTIONS } from './RecommendationFilters';
 import type { ListingCardData } from '@/features/listings/types/listing';
 import { hasPreferences, rankListings } from '../lib/match';
@@ -23,6 +25,7 @@ export default function ForYou({ listings }: { listings: ListingCardData[] }) {
   const [tab, setTab] = useDiscoveryTab();
   const recentIds = useRecentlyViewed();
   const [query, setQuery] = useState('');
+  const [mobileView, setMobileView] = useState<'list' | 'grid'>('list');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [firstVisit, setFirstVisit] = useState(false);
   useEffect(() => {
@@ -32,19 +35,11 @@ export default function ForYou({ listings }: { listings: ListingCardData[] }) {
   }, []);
   useEffect(() => {
     if (!mobileSidebarOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileSidebarOpen(false);
-    };
     const closeOnDesktop = () => {
       if (window.innerWidth >= 768) setMobileSidebarOpen(false);
     };
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', closeOnEscape);
     window.addEventListener('resize', closeOnDesktop);
     return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', closeOnEscape);
       window.removeEventListener('resize', closeOnDesktop);
     };
   }, [mobileSidebarOpen]);
@@ -99,15 +94,28 @@ export default function ForYou({ listings }: { listings: ListingCardData[] }) {
       {!hydrated ? <CardGridSkeleton /> : unavailableTab ? (
         <AppEmptyState title={tab === 'newest' ? 'Verified dates are not available yet' : 'No price change history yet'} description="We’ll show this collection when listing history is available." className="mt-8 rounded-xl border border-dashed border-base-content/20 bg-base-200/50" />
       ) : visible.length ? (
-        <section className="mt-5 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label={TABS.find(([id]) => id === tab)?.[1]}>
-          {visible.map(({ listing, match }) => <ListingCard key={listing.id} listing={listing} match={personalised ? match : undefined} />)}
-        </section>
+        <>
+          <div className="mt-4 flex justify-end gap-1 min-[768px]:hidden" role="group" aria-label="Listing layout">
+            <button type="button" onClick={() => setMobileView('list')} aria-label="List view" aria-pressed={mobileView === 'list'} className={`grid size-9 place-items-center rounded-md ${mobileView === 'list' ? 'bg-primary text-primary-content' : 'text-base-content/60 hover:bg-base-200'}`}>
+              <List size={18} />
+            </button>
+            <button type="button" onClick={() => setMobileView('grid')} aria-label="Two-column grid view" aria-pressed={mobileView === 'grid'} className={`grid size-9 place-items-center rounded-md ${mobileView === 'grid' ? 'bg-primary text-primary-content' : 'text-base-content/60 hover:bg-base-200'}`}>
+              <Grid2X2 size={18} />
+            </button>
+          </div>
+          <section className={`mt-5 grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 ${mobileView === 'list' ? 'max-[767px]:grid-cols-1' : 'max-[767px]:grid-cols-2'}`} aria-label={TABS.find(([id]) => id === tab)?.[1]}>
+            {visible.map(({ listing, match }) => <ListingCard key={listing.id} listing={listing} match={personalised ? match : undefined} mobileList={mobileView === 'list'} mobileCompact />)}
+          </section>
+        </>
       ) : (
         <AppEmptyState title={tab === 'recent' ? 'No recently viewed homes' : query ? 'No homes found' : 'No homes match these filters'} description={tab === 'recent' ? 'Open a home’s details and it will appear here for your next visit.' : 'Try a different search or clear your preferences to see more verified homes.'} action={personalised ? <button type="button" className="btn btn-outline btn-sm rounded-lg" onClick={() => { setQuery(''); clearPreferences(); setTab('matches'); }}>Clear filters</button> : undefined} className="mt-8 rounded-xl border border-dashed border-base-content/20 bg-base-200/50" />
       )}
       </div>
-      <RecommendationSidebar preferences={preferences} mobileOpen={mobileSidebarOpen} onClose={() => setMobileSidebarOpen(false)} />
+      <RecommendationSidebar preferences={preferences} />
       </div>
+      <AppModal open={mobileSidebarOpen} onClose={() => setMobileSidebarOpen(false)} title="Your account" size="sm">
+        <RecommendationAccountPanel preferences={preferences} />
+      </AppModal>
     </main>
   );
 }

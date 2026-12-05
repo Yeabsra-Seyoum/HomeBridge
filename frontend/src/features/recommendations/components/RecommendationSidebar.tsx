@@ -1,15 +1,13 @@
 import Link from 'next/link';
-import { Bell, CheckCircle2, Circle, Home, X } from 'lucide-react';
+import { Bell, CheckCircle2, Circle, Home } from 'lucide-react';
 import type { Preferences } from '../types/preferences';
 
 export default function RecommendationSidebar({
   preferences,
-  mobileOpen = false,
-  onClose,
+  inModal = false,
 }: {
   preferences: Preferences;
-  mobileOpen?: boolean;
-  onClose?: () => void;
+  inModal?: boolean;
 }) {
   const filledPreferences = [
     preferences.preferredArea,
@@ -18,41 +16,22 @@ export default function RecommendationSidebar({
   ].filter(Boolean).length;
   const completion = Math.round((filledPreferences / 3) * 100);
   return (
-    <aside
-      aria-label={mobileOpen ? 'Buyer sidebar' : 'Buyer dashboard'}
-      aria-modal={mobileOpen || undefined}
-      role={mobileOpen ? 'dialog' : undefined}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose?.();
-      }}
-      className={`grid gap-4 lg:sticky lg:top-5 ${mobileOpen ? 'max-[767px]:fixed max-[767px]:inset-0 max-[767px]:z-[80] max-[767px]:block max-[767px]:overflow-y-auto max-[767px]:bg-base-content/35 max-[767px]:p-4' : 'max-[767px]:hidden'}`}
-    >
-      <div className="space-y-4 max-[767px]:mx-auto max-[767px]:max-w-lg">
-        <div className="hidden min-h-10 items-center justify-between rounded-xl border border-base-content/10 bg-base-100 px-3 max-[767px]:flex">
-          <span className="text-sm font-bold">Your account</span>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close buyer sidebar"
-            className="grid size-9 place-items-center rounded-full text-base-content/65 hover:bg-base-200"
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <section className="rounded-xl border border-base-content/10 bg-base-100 p-4 text-base-content shadow-sm">
+    <aside aria-label="Buyer dashboard" className={`grid ${inModal ? 'gap-0 overflow-hidden rounded-xl bg-base-100' : 'sticky top-5 gap-4 max-[767px]:hidden'}`}>
+      <div className={inModal ? 'space-y-0 bg-base-100' : 'space-y-4'}>
+        <section className={`${inModal ? 'border-b border-base-content/10' : 'rounded-xl border border-base-content/10 shadow-sm'} bg-base-100 p-4 text-base-content`}>
           <div className="flex items-center gap-2.5">
             <div
               aria-hidden="true"
               className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-content"
             >
-              HB
+              SL
             </div>
             <div className="min-w-0">
               <h2 className="truncate text-xs font-bold text-base-content">
-                Buyer profile
+               Selam
               </h2>
               <p className="truncate text-[10px] text-base-content/60">
-                HomeBridge account
+                Selam@gmail.com
               </p>
             </div>
           </div>
@@ -101,7 +80,7 @@ export default function RecommendationSidebar({
             </li>
           </ul>
         </section>
-        <section className="rounded-xl border border-base-content/10 bg-base-100 p-4 text-base-content shadow-sm">
+        <section className={`${inModal ? 'border-b border-base-content/10' : 'rounded-xl border border-base-content/10 shadow-sm'} bg-base-100 p-4 text-base-content`}>
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold">Active deals</h2>
             <Link
@@ -120,7 +99,7 @@ export default function RecommendationSidebar({
             </p>
           </div>
         </section>
-        <section className="rounded-xl border border-base-content/10 bg-base-100 p-4 text-base-content shadow-sm">
+        <section className={`${inModal ? '' : 'rounded-xl border border-base-content/10 shadow-sm'} bg-base-100 p-4 text-base-content`}>
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold">Saved searches</h2>
             <Link
@@ -140,4 +119,8 @@ export default function RecommendationSidebar({
       </div>
     </aside>
   );
+}
+
+export function RecommendationAccountPanel({ preferences }: { preferences: Preferences }) {
+  return <RecommendationSidebar preferences={preferences} inModal />;
 }

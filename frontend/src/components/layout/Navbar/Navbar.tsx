@@ -394,6 +394,15 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
         <div className="flex shrink-0 basis-[225px] items-center justify-end gap-[18px] self-stretch max-[1160px]:basis-auto max-[1160px]:gap-2 max-[940px]:gap-[13px] max-[767px]:col-start-2 max-[767px]:justify-self-end max-[767px]:gap-2">
           <ThemeButton theme={theme} onToggle={toggleTheme} />
           <NotificationMenu />
+          {!user && (
+            <Link
+              href="/login"
+              className="hidden whitespace-nowrap text-xs font-semibold text-base-content no-underline hover:text-primary max-[767px]:inline-flex"
+              onClick={closeMenus}
+            >
+              Sign in
+            </Link>
+          )}
           <div className="flex items-center max-[767px]:hidden">
           {user ? (
             <div

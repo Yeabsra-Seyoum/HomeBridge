@@ -9,11 +9,12 @@ import { AppModal } from '@/components/Blocks/Modals';
 import { useToast } from '@/components/Blocks/ToastNotification';
 import { formatMoney } from '@/lib/format';
 
-import { signContract } from '../api/contracts';
+import { signContract } from '../api/actions';
 import type { ContractDetail } from '../types/contract';
+import { matchesSignerName } from '../utils/signature';
 
-// The buyer ticks the box and types their name, then confirms in a popup.
-// The button stays disabled until both are done.
+// The buyer ticks the box and types their name exactly as it appears on the
+// contract, then confirms in a popup.
 export default function SignBox({
   contract,
   onSigned,
@@ -25,6 +26,7 @@ export default function SignBox({
   const checkboxId = useId();
   const [agreed, setAgreed] = useState(false);
   const [name, setName] = useState('');
+  const [nameError, setNameError] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [signing, setSigning] = useState(false);
 
@@ -59,7 +61,12 @@ export default function SignBox({
         className="mt-3 grid gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (ready) setConfirming(true);
+          if (!ready) return;
+          if (!matchesSignerName(typedName, contract.buyerName)) {
+            setNameError(true);
+            return;
+          }
+          setConfirming(true);
         }}
       >
         <label
@@ -79,9 +86,15 @@ export default function SignBox({
         <AppInput
           label="Type your full name to sign"
           value={name}
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => {
+            setName(event.target.value);
+            setNameError(false);
+          }}
           autoComplete="name"
           placeholder={contract.buyerName}
+          helperText={`Type it as it appears on the contract: ${contract.buyerName}`}
+          error={nameError}
+          errorMessage={`This doesn't match the name on the contract. Type ${contract.buyerName}.`}
           block
           className="font-serif text-lg"
         />

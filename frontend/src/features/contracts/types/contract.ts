@@ -25,7 +25,11 @@ export type ContractSummary = {
   companyName?: string;
   buyerHasSigned: boolean;
   // The latest payment made against this contract, if any.
-  latestPayment: { amount: number; status: PaymentStatus } | null;
+  latestPayment: {
+    id?: string;
+    amount: number;
+    status: PaymentStatus;
+  } | null;
 };
 
 export type ContractSignature = {

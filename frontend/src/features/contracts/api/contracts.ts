@@ -1,5 +1,6 @@
 import { demoListings } from '@/features/listings/api/demo-listings';
 
+import { settleDemoPayments } from '@/features/payments/api/payments';
 import { formatMoney } from '@/lib/format';
 
 import type {
@@ -26,7 +27,7 @@ function demoListing(listingId: string) {
 
 // Demo data until the contracts API is connected. Field names follow the
 // backend Contract model, so the API response can replace this directly.
-const demoContracts: ContractSummary[] = [
+const initialDemoContracts: ContractSummary[] = [
   {
     id: '5521',
     type: 'PURCHASE',
@@ -64,7 +65,7 @@ const demoContracts: ContractSummary[] = [
     ...demoListing('demo-cmc-2bed'),
     agentName: 'Samuel Haile',
     buyerHasSigned: true,
-    latestPayment: { amount: 1240000, status: 'FAILED' },
+    latestPayment: { id: 'pay_5463', amount: 1240000, status: 'FAILED' },
   },
   {
     id: '5410',
@@ -77,7 +78,7 @@ const demoContracts: ContractSummary[] = [
     ...demoListing('demo-kazanchis-studio'),
     agentName: 'Meron Alemu',
     buyerHasSigned: true,
-    latestPayment: { amount: 435000, status: 'PAID' },
+    latestPayment: { id: 'pay_5410', amount: 435000, status: 'PAID' },
   },
   {
     id: '5377',
@@ -103,14 +104,29 @@ const demoContracts: ContractSummary[] = [
     ...demoListing('demo-summit-3bed'),
     agentName: 'Bereket Kassa',
     buyerHasSigned: true,
-    latestPayment: { amount: 759000, status: 'VERIFIED' },
+    latestPayment: { id: 'pay_5302', amount: 759000, status: 'VERIFIED' },
   },
 ];
+
+// The demo data lives in the server's memory, so signing and paying carry
+// over between pages until the dev server restarts. It is kept on globalThis
+// so hot reloads do not reset it.
+const demoStore = globalThis as typeof globalThis & {
+  homebridgeDemoContracts?: ContractSummary[];
+};
+const demoContracts = (demoStore.homebridgeDemoContracts ??=
+  initialDemoContracts);
+
+// Used by the demo signing and payment actions to update a contract.
+export function findDemoContract(id: string) {
+  return demoContracts.find((item) => item.id === id);
+}
 
 // Replace with a fetch to `${process.env.NEXT_PUBLIC_API_URL}/contracts`
 // once the endpoint returns real data.
 export async function getMyContracts(): Promise<ContractSummary[]> {
-  return demoContracts;
+  settleDemoPayments();
+  return demoContracts.map((contract) => ({ ...contract }));
 }
 
 const DEMO_BUYER_NAME = 'Selam Tesfaye';
@@ -151,7 +167,8 @@ function demoSignatures(contract: ContractSummary): ContractSignature[] {
 // once the endpoint returns real data. Returns null when there is no such
 // contract.
 export async function getContract(id: string): Promise<ContractDetail | null> {
-  const contract = demoContracts.find((item) => item.id === id);
+  settleDemoPayments();
+  const contract = findDemoContract(id);
   if (!contract) return null;
 
   return {
@@ -160,16 +177,4 @@ export async function getContract(id: string): Promise<ContractDetail | null> {
     terms: demoTerms(contract),
     signatures: demoSignatures(contract),
   };
-}
-
-// Replace with PATCH /contracts/:id once the backend stores signatures. For
-// now nothing is saved, so the signature disappears when the page reloads.
-export async function signContract(
-  contractId: string,
-  typedName: string,
-): Promise<{ signedAt: string }> {
-  void contractId;
-  void typedName;
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  return { signedAt: new Date().toISOString() };
 }

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useComparisonCount } from '@/lib/comparison-store';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { AppButton } from '@/components/Blocks/Button/AppButton';
 
 type MenuKey = 'explore' | 'why' | 'profile';
 type Theme = 'light' | 'dark';
@@ -123,25 +124,25 @@ const exploreItems = [
 
 const whyItems = [
   {
-    href: '/about',
+    href: '/about#our-story',
     icon: 'story' as const,
     title: 'Our Story',
     description: 'Learn about our mission',
   },
   {
-    href: '/how-it-works',
+    href: '/about#how-it-works',
     icon: 'workflow' as const,
     title: 'How It Works',
     description: 'Simple. Transparent. Secure.',
   },
   {
-    href: '/trust-and-safety',
+    href: '/about#trust-and-safety',
     icon: 'shield' as const,
     title: 'Trust & Safety',
     description: 'Your security is our priority',
   },
   {
-    href: '/help',
+    href: '/about#help-center',
     icon: 'help' as const,
     title: 'Help Center',
     description: 'Get support and answers',
@@ -157,6 +158,7 @@ const primaryLinks = [
 
 export default function Navbar({ user = null, onLogout }: NavbarProps) {
   const pathname = usePathname();
+  const isHome = pathname === '/';
   const headerRef = useRef<HTMLElement>(null);
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -286,9 +288,7 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
   const renderDesktopDropdown = (menu: 'explore' | 'why', label: string) => {
     const activeRoutes =
-      menu === 'explore'
-        ? ['/listings', '/saved', '/compare']
-        : ['/about', '/how-it-works', '/trust-and-safety', '/help'];
+      menu === 'explore' ? ['/listings', '/saved', '/compare'] : ['/about'];
     const active = activeRoutes.some((route) => isActive(pathname, route));
     const expanded = openMenu === menu;
 
@@ -337,7 +337,17 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
   return (
     <header ref={headerRef} className="relative z-50 flow-root">
-      <div className="mx-auto my-4 flex h-[78px] w-[calc(100%-32px)] max-w-[1500px] items-center rounded-[15px] border border-base-content/10 bg-base-100 px-8 text-base-content shadow-[0_5px_18px_color-mix(in_srgb,var(--color-base-content)_7%,transparent)] transition-colors max-[1160px]:px-3 max-[940px]:h-[70px] max-[940px]:justify-between max-[940px]:px-5 max-[520px]:my-[10px] max-[520px]:grid max-[520px]:h-16 max-[520px]:w-[calc(100%-20px)] max-[520px]:grid-cols-[40px_minmax(0,1fr)_auto] max-[520px]:gap-1 max-[520px]:rounded-xl max-[520px]:px-3 max-[360px]:grid-cols-[36px_minmax(0,1fr)_auto] max-[360px]:px-2">
+      <div
+        // On the home page the navbar floats on the hero photo as a dark,
+        // see-through bar. The dark theme turns its text white.
+        data-theme={isHome ? 'dark' : undefined}
+        className={classes(
+          'mx-auto my-4 flex h-[78px] w-[calc(100%-32px)] max-w-[1500px] items-center rounded-[15px] px-8 text-base-content transition-colors max-[1160px]:px-3 max-[940px]:h-[70px] max-[940px]:justify-between max-[940px]:px-5 max-[520px]:my-[10px] max-[520px]:grid max-[520px]:h-16 max-[520px]:w-[calc(100%-20px)] max-[520px]:grid-cols-[40px_minmax(0,1fr)_auto] max-[520px]:gap-1 max-[520px]:rounded-xl max-[520px]:px-3 max-[360px]:grid-cols-[36px_minmax(0,1fr)_auto] max-[360px]:px-2',
+          isHome
+            ? 'border border-white/15 bg-gray-950/35 backdrop-blur-md'
+            : 'border border-base-content/10 bg-base-100 shadow-[0_5px_18px_color-mix(in_srgb,var(--color-base-content)_7%,transparent)]',
+        )}
+      >
         <button
           type="button"
           className="btn btn-ghost btn-square hidden h-[42px] min-h-0 w-[42px] rounded-[9px] border-0 bg-transparent p-0 text-base-content shadow-none hover:bg-primary/10 hover:text-primary max-[940px]:inline-flex max-[520px]:col-start-1 max-[520px]:h-10 max-[520px]:w-10 max-[360px]:h-9 max-[360px]:w-9"

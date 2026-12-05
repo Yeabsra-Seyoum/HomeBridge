@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
 
 export type IconName =
+  | 'home'
   | 'search'
   | 'filters'
   | 'saved'
   | 'compare'
+  | 'arrow-right'
   | 'story'
   | 'workflow'
   | 'shield'
@@ -16,10 +18,27 @@ export type IconName =
   | 'moon'
   | 'chevron'
   | 'menu'
-  | 'close';
+  | 'close'
+  | 'check';
 
-export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
+export function Icon({
+  name,
+  size = 20,
+  className,
+  'aria-label': ariaLabel,
+}: {
+  name: IconName;
+  size?: number;
+  className?: string;
+  'aria-label'?: string;
+}) {
   const paths: Record<IconName, ReactNode> = {
+    home: (
+      <>
+        <path d="m3 11 9-8 9 8" />
+        <path d="M5 10v10h14V10M9 20v-6h6v6" />
+      </>
+    ),
     search: (
       <>
         <circle cx="11" cy="11" r="7" />
@@ -41,6 +60,7 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
         <path d="M12 3v18M5 7h14M7 7l-4 8h8L7 7Zm10 0-4 8h8l-4-8ZM4 21h16" />
       </>
     ),
+    'arrow-right': <path d="M5 12h14m-7-7 7 7-7 7" />,
     story: (
       <>
         <path d="M4 21V7l4-3v17M8 8h12v13H8" />
@@ -108,13 +128,16 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
         <path d="m6 6 12 12M18 6 6 18" />
       </>
     ),
+    check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   };
 
   return (
     <svg
-      aria-hidden="true"
+      aria-hidden={ariaLabel ? undefined : true}
+      aria-label={ariaLabel}
       width={size}
       height={size}
+      className={className}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

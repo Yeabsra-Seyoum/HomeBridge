@@ -46,7 +46,11 @@ export class ListingsService {
     };
   }
 
-  async update(id: string, updateListingDto: UpdateListingDto, user: ActiveUserData) {
+  async update(
+    id: string,
+    updateListingDto: UpdateListingDto,
+    user: ActiveUserData,
+  ) {
     return {
       id,
       ...updateListingDto,

@@ -40,7 +40,9 @@ export class RegisterDto {
   @IsString()
   phone?: string;
 
-  @ApiPropertyOptional({ description: 'Company ID if registering as an agent under an agency' })
+  @ApiPropertyOptional({
+    description: 'Company ID if registering as an agent under an agency',
+  })
   @IsOptional()
   @IsString()
   companyId?: string;

@@ -1,0 +1,87 @@
+'use client';
+
+import { useState } from 'react';
+import { PropertyCard } from '@/components/Blocks/PropertyCard';
+import { Icon } from '@/components/ui/Icon';
+import {
+  toggleComparedProperty,
+  useIsCompared,
+  useIsComparisonFull,
+} from '@/lib/comparison-store';
+import type { ListingMatch } from '@/features/recommendations/types/preferences';
+import type { ListingCardData } from '../types/listing';
+
+const numberFormat = new Intl.NumberFormat('en-US');
+
+function formatMoney(amount: number, currency: string) {
+  return `${currency} ${numberFormat.format(Math.round(amount))}`;
+}
+
+// Shows a listing in the shared PropertyCard, connected to the compare store.
+export default function ListingCard({
+  listing,
+  match,
+}: {
+  listing: ListingCardData;
+  // Shown on the For You page: match score badge and the reasons it matched.
+  match?: ListingMatch;
+}) {
+  const compared = useIsCompared(listing.id);
+  const comparisonFull = useIsComparisonFull();
+  const image = listing.images[0];
+  // Remember which photo failed (offline, broken link) and show the icon instead.
+  const [failedImage, setFailedImage] = useState<string>();
+
+  return (
+    <PropertyCard
+      listing={{
+        id: listing.id,
+        title: listing.title,
+        neighborhood: `${listing.address}, ${listing.city}`,
+        price: formatMoney(listing.price, listing.currency),
+        priceLabel: '',
+        pricePerSqm: formatMoney(
+          listing.price / listing.squareMeters,
+          listing.currency,
+        ),
+        beds: listing.bedrooms,
+        baths: listing.bathrooms,
+        sqm: listing.squareMeters,
+        imageUrl: image !== failedImage ? image : undefined,
+        type: 'buy',
+        verified: true,
+        companyName: listing.companyName,
+        paymentTerms: listing.paymentTerms,
+      }}
+      compare={{
+        added: compared,
+        disabled: comparisonFull,
+        onToggle: () => toggleComparedProperty(listing.id),
+      }}
+      badge={
+        match && (
+          <span className="badge badge-primary absolute top-3 right-3 z-10 font-semibold">
+            {match.score}% match
+          </span>
+        )
+      }
+      onImageError={() => setFailedImage(image)}
+    >
+      {match && match.reasons.length > 0 && (
+        <ul
+          aria-label="Why it matches"
+          className="flex flex-wrap gap-x-3 gap-y-1 text-[13px] font-medium text-base-content/80"
+        >
+          {match.reasons.map((reason) => (
+            <li key={reason} className="flex items-center gap-1">
+              <span className="text-success">
+                <Icon name="check" size={14} />
+              </span>
+              {reason}
+            </li>
+          ))}
+        </ul>
+      )}
+    </PropertyCard>
+  );
+}

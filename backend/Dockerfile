@@ -21,12 +21,15 @@ ENV NODE_ENV=${NODE_ENV}
 COPY --from=build /usr/src/app/node_modules ./node_modules
 COPY --from=build /usr/src/app/dist ./dist
 COPY --from=build /usr/src/app/package*.json ./
+COPY --from=build /usr/src/app/prisma ./prisma
+COPY --from=build /usr/src/app/prisma.config.ts ./prisma.config.ts
 
 USER node
 
 EXPOSE 4000
 
-CMD ["node", "dist/src/main"]
+# Run migrations then start the app
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main"]
 
 # Development stage (used by docker-compose)
 FROM node:20-alpine AS development

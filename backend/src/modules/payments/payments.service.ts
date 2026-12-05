@@ -7,12 +7,16 @@ import { ActiveUserData } from '../../common/interfaces';
 
 @Injectable()
 export class PaymentsService {
-  async processPayment(createPaymentDto: CreatePaymentDto, user: ActiveUserData) {
+  async processPayment(
+    createPaymentDto: CreatePaymentDto,
+    user: ActiveUserData,
+  ) {
     return {
       id: 'pay_' + Date.now(),
       ...createPaymentDto,
       userId: user.id,
-      transactionReference: 'txn_' + Math.random().toString(36).substring(2, 12),
+      transactionReference:
+        'txn_' + Math.random().toString(36).substring(2, 12),
       status: PaymentStatus.COMPLETED,
       createdAt: new Date(),
       updatedAt: new Date(),

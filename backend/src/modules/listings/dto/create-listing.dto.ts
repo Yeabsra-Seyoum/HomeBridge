@@ -16,7 +16,9 @@ export class CreateListingDto {
   @IsNotEmpty()
   title: string;
 
-  @ApiProperty({ example: 'Beautiful modern villa located in a quiet neighborhood...' })
+  @ApiProperty({
+    example: 'Beautiful modern villa located in a quiet neighborhood...',
+  })
   @IsString()
   @IsNotEmpty()
   description: string;
@@ -66,13 +68,19 @@ export class CreateListingDto {
   @IsNotEmpty()
   country: string;
 
-  @ApiPropertyOptional({ type: [String], example: ['https://cdn.homebridge.com/img1.jpg'] })
+  @ApiPropertyOptional({
+    type: [String],
+    example: ['https://cdn.homebridge.com/img1.jpg'],
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   images?: string[];
 
-  @ApiPropertyOptional({ type: [String], example: ['Swimming Pool', 'Garden', 'Garage'] })
+  @ApiPropertyOptional({
+    type: [String],
+    example: ['Swimming Pool', 'Garden', 'Garage'],
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })

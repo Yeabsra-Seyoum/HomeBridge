@@ -1,5 +1,5 @@
-import { BaseEntity } from '../../database/entities/base.entity';
-import { ContractStatus } from '../../common/enums';
+import { BaseEntity } from '../../../database/entities/base.entity';
+import { ContractStatus } from '../../../common/enums';
 
 export class Contract extends BaseEntity {
   listingId: string;

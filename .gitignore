@@ -5,3 +5,12 @@ Thumbs.db
 # Editor settings
 .vscode/
 .idea/
+node_modules
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# TypeScript incremental build cache — generated file, never commit
+*.tsbuildinfo

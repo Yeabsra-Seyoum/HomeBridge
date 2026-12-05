@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Navbar from '@/components/layout/Navbar/Navbar';
 import Footer from '@/components/layout/Footer/Footer';
+import { ToastProvider } from '@/components/Blocks/ToastNotification';
 import './globals.css';
 
 export const metadata: Metadata = { 
@@ -12,13 +13,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className="flex min-h-screen flex-col bg-base-100 text-base-content">
-        <Navbar />
-        
-        <main className="flex-1">
-          {children}
-        </main>
-        
-        <Footer />
+        <ToastProvider>
+            <Navbar />
+
+            <main className="flex-1">
+              {children}
+            </main>
+
+            <Footer />
+        </ToastProvider>
       </body>
     </html>
   );

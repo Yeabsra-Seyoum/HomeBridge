@@ -67,7 +67,12 @@ export class AuthService {
     return user;
   }
 
-  private async generateTokens(user: { id: string; email: string; role: string; companyId?: string }) {
+  private async generateTokens(user: {
+    id: string;
+    email: string;
+    role: string;
+    companyId?: string;
+  }) {
     const payload = {
       sub: user.id,
       email: user.email,
@@ -82,7 +87,10 @@ export class AuthService {
       }),
       this.jwtService.signAsync(payload, {
         secret: this.configService.get<string>('auth.jwtRefreshSecret'),
-        expiresIn: this.configService.get<string>('auth.jwtRefreshExpiresIn', '7d'),
+        expiresIn: this.configService.get<string>(
+          'auth.jwtRefreshExpiresIn',
+          '7d',
+        ),
       }),
     ]);
 

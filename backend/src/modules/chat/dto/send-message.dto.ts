@@ -12,7 +12,9 @@ export class SendMessageDto {
   @IsString()
   conversationId?: string;
 
-  @ApiProperty({ example: 'Hello, is this property still available for viewing?' })
+  @ApiProperty({
+    example: 'Hello, is this property still available for viewing?',
+  })
   @IsString()
   @IsNotEmpty()
   content: string;

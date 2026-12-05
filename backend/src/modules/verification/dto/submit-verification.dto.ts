@@ -1,9 +1,18 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ArrayMinSize, IsArray, IsEnum, IsOptional, IsString } from 'class-validator';
+import {
+  ArrayMinSize,
+  IsArray,
+  IsEnum,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import { VerificationType } from '../entities/verification.entity';
 
 export class SubmitVerificationDto {
-  @ApiProperty({ enum: VerificationType, example: VerificationType.REAL_ESTATE_LICENSE })
+  @ApiProperty({
+    enum: VerificationType,
+    example: VerificationType.REAL_ESTATE_LICENSE,
+  })
   @IsEnum(VerificationType)
   type: VerificationType;
 

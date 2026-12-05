@@ -17,7 +17,9 @@ export class UpdateUserDto {
   @IsString()
   phone?: string;
 
-  @ApiPropertyOptional({ example: 'https://cdn.homebridge.com/avatars/user.jpg' })
+  @ApiPropertyOptional({
+    example: 'https://cdn.homebridge.com/avatars/user.jpg',
+  })
   @IsOptional()
   @IsString()
   avatarUrl?: string;

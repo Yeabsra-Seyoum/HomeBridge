@@ -5,7 +5,10 @@ import { ActiveUserData } from '../../common/interfaces';
 
 @Injectable()
 export class VerificationService {
-  async submit(submitVerificationDto: SubmitVerificationDto, user: ActiveUserData) {
+  async submit(
+    submitVerificationDto: SubmitVerificationDto,
+    user: ActiveUserData,
+  ) {
     return {
       id: 'ver_' + Date.now(),
       userId: user.id,
@@ -25,7 +28,11 @@ export class VerificationService {
     };
   }
 
-  async review(id: string, reviewDto: ReviewVerificationDto, reviewer: ActiveUserData) {
+  async review(
+    id: string,
+    reviewDto: ReviewVerificationDto,
+    reviewer: ActiveUserData,
+  ) {
     return {
       id,
       status: reviewDto.status,

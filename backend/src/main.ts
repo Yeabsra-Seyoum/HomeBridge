@@ -4,7 +4,10 @@ import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter, AllExceptionsFilter } from './common/filters';
-import { TransformInterceptor, LoggingInterceptor } from './common/interceptors';
+import {
+  TransformInterceptor,
+  LoggingInterceptor,
+} from './common/interceptors';
 import { SWAGGER_CONFIG } from './common/constants';
 
 async function bootstrap() {
@@ -14,7 +17,10 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
   const port = configService.get<number>('app.port', 4000);
   const apiPrefix = configService.get<string>('app.apiPrefix', 'api/v1');
-  const corsOrigin = configService.get<string>('app.corsOrigin', 'http://localhost:3000');
+  const corsOrigin = configService.get<string>(
+    'app.corsOrigin',
+    'http://localhost:3000',
+  );
 
   // Global API Prefix
   app.setGlobalPrefix(apiPrefix);
@@ -32,10 +38,7 @@ async function bootstrap() {
     new LoggingInterceptor(),
     new TransformInterceptor(),
   );
-  app.useGlobalFilters(
-    new AllExceptionsFilter(),
-    new HttpExceptionFilter(),
-  );
+  app.useGlobalFilters(new AllExceptionsFilter(), new HttpExceptionFilter());
 
   // Global Request Validation
   app.useGlobalPipes(
@@ -75,8 +78,12 @@ async function bootstrap() {
   });
 
   await app.listen(port);
-  logger.log(`🚀 HomeBridge API is running on: http://localhost:${port}/${apiPrefix}`);
-  logger.log(`📚 Swagger documentation available at: http://localhost:${port}/docs`);
+  logger.log(
+    `🚀 HomeBridge API is running on: http://localhost:${port}/${apiPrefix}`,
+  );
+  logger.log(
+    `📚 Swagger documentation available at: http://localhost:${port}/docs`,
+  );
 }
 
 bootstrap();

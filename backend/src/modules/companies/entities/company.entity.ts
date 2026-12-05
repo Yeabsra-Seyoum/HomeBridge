@@ -1,5 +1,5 @@
-import { BaseEntity } from '../../database/entities/base.entity';
-import { VerificationStatus } from '../../common/enums';
+import { BaseEntity } from '../../../database/entities/base.entity';
+import { VerificationStatus } from '../../../common/enums';
 
 export class Company extends BaseEntity {
   name: string;

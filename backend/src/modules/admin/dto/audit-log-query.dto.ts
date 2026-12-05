@@ -13,7 +13,9 @@ export class AuditLogQueryDto extends PaginationQueryDto {
   @IsString()
   userId?: string;
 
-  @ApiPropertyOptional({ description: 'Filter by entity type (User, Listing, Contract, etc.)' })
+  @ApiPropertyOptional({
+    description: 'Filter by entity type (User, Listing, Contract, etc.)',
+  })
   @IsOptional()
   @IsString()
   entityType?: string;

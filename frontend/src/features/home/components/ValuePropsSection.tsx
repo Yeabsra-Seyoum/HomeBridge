@@ -21,7 +21,7 @@ const VALUE_PROPS: ValueProp[] = [
     icon: GitCompareArrows,
     title: 'Smart Side-by-Side Compare',
     description:
-      'Compare up to 4 properties on price per sqm, amenities, and neighborhood metrics to make a confident, data-backed decision.',
+      'Compare up to 4 properties on price per sqm, amenities, and neighbourhood metrics to make a confident, data-backed decision.',
     href: '/compare',
     linkLabel: 'Try Compare',
   },
@@ -44,8 +44,7 @@ export default function ValuePropsSection() {
             Why HomeBridge?
           </h2>
           <p className="max-w-[500px] text-[15px] leading-relaxed text-base-content/60">
-            Built ground-up for the Ethiopian market, with safeguards no other
-            platform offers.
+            Built ground-up for the Ethiopian market, with safeguards no other platform offers.
           </p>
         </div>
 
@@ -54,15 +53,19 @@ export default function ValuePropsSection() {
           {VALUE_PROPS.map(({ icon: PropIcon, title, description, href, linkLabel }) => (
             <div
               key={title}
-              className="group flex flex-col gap-5 rounded-xl border border-base-content/10 bg-base-100 p-7 transition-colors duration-200 hover:border-[#1877e8]/50 hover:bg-base-200/40"
+              className="group flex flex-col gap-5 rounded-xl border border-base-content/10
+                bg-base-100 p-7 transition-colors duration-200
+                hover:border-primary/40 hover:bg-base-200/40"
             >
-              {/* Icon */}
-              <span className="grid size-12 place-items-center rounded-xl border border-[#1877e8]/20 bg-[#1877e8]/8 text-[#1877e8]">
+              {/* Icon container — uses semantic primary token */}
+              <span className="grid size-12 place-items-center rounded-xl
+                border border-primary/20 bg-primary/8 text-primary">
                 <PropIcon size={22} strokeWidth={1.75} />
               </span>
 
               <div className="flex flex-col gap-2">
-                <h3 className="text-[17px] font-semibold leading-snug text-base-content transition-colors duration-200 group-hover:text-[#1877e8]">
+                <h3 className="text-[17px] font-semibold leading-snug text-base-content
+                  transition-colors duration-200 group-hover:text-primary">
                   {title}
                 </h3>
                 <p className="text-[14px] leading-relaxed text-base-content/60">
@@ -73,9 +76,10 @@ export default function ValuePropsSection() {
               {href && linkLabel && (
                 <Link
                   href={href}
-                  className="mt-auto inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1877e8] no-underline transition-all hover:gap-2.5"
+                  className="mt-auto inline-flex items-center gap-1.5 text-[13px]
+                    font-semibold text-primary no-underline transition-all hover:gap-2.5"
                 >
-                  {linkLabel}{' '}
+                  {linkLabel}
                   <ArrowRight
                     size={14}
                     strokeWidth={2.25}

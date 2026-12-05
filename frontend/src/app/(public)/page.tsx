@@ -1,68 +1,77 @@
+/**
+ * HomeBridge public homepage.
+ *
+ * Server component — no 'use client' needed.  layout.tsx already wraps
+ * everything in <main>, so we use a React fragment here (no duplicate <main>).
+ *
+ * Data: getFeaturedListings() is an async stub that returns demo listings; swap
+ * it for a real API call when the endpoint is ready without touching this file.
+ */
+
 import HeroSection from '@/features/home/components/HeroSection';
 import ValuePropsSection from '@/features/home/components/ValuePropsSection';
-import FeaturedListings, {
-  type Listing,
-} from '@/features/home/components/FeaturedListings';
+import FeaturedListings from '@/features/home/components/FeaturedListings';
 import RoleBenefitsSection from '@/features/home/components/RoleBenefitsSection';
+import type { PropertyCardListing } from '@/components/Blocks/PropertyCard';
 
-// ─── Data ─────────────────────────────────────────────────────────────────────
-// Stub — replace with a real API/DB call when the listings endpoint is ready.
-// Kept here (not in the feature component) so the page owns its data fetching
-// and FeaturedListings stays a pure presentational component.
+// ─── Featured listings data ───────────────────────────────────────────────────
+// Stub — replace with fetch(`${process.env.NEXT_PUBLIC_API_URL}/listings?featured=true`)
+// when the backend is ready.  Prices in ETB, priceLabel for rent listings.
 
-function getFeaturedListings(): Listing[] {
+function getFeaturedListings(): PropertyCardListing[] {
   return [
     {
-      id: 'bole-1',
-      title: 'Modern 3-Bed Apartment in Bole Medhanialem',
+      id: 'demo-bole-3bed',
+      title: '3-bedroom apartment in Bole Medhanialem',
       neighborhood: 'Bole, Addis Ababa',
-      price: 'ETB 18,500,000',
-      priceLabel: 'for sale',
+      price: 'ETB 9,200,000',
       beds: 3,
       baths: 2,
-      sqm: 148,
+      sqm: 145,
       imageUrl:
-        'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=75',
+        'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=70&auto=format&fit=crop',
       type: 'buy',
+      verified: true,
     },
     {
-      id: 'airport-1',
-      title: 'Luxury Villa in Old Airport',
-      neighborhood: 'Old Airport, Addis Ababa',
-      price: 'ETB 42,000,000',
-      priceLabel: 'for sale',
-      beds: 5,
-      baths: 4,
-      sqm: 310,
-      imageUrl:
-        'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=75',
-      type: 'buy',
-    },
-    {
-      id: 'cmc-1',
-      title: 'Contemporary Duplex in CMC Michael',
-      neighborhood: 'CMC, Addis Ababa',
-      price: 'ETB 85,000',
-      priceLabel: '/ mo',
-      beds: 4,
-      baths: 3,
-      sqm: 220,
-      imageUrl:
-        'https://images.unsplash.com/photo-1576941089067-2de3c901e126?auto=format&fit=crop&w=800&q=75',
-      type: 'rent',
-    },
-    {
-      id: 'kazanchis-1',
-      title: 'Executive Penthouse in Kazanchis',
-      neighborhood: 'Kazanchis, Addis Ababa',
-      price: 'ETB 28,000,000',
-      priceLabel: 'for sale',
+      id: 'demo-ayat-villa',
+      title: '4-bedroom villa in Ayat',
+      neighborhood: 'Ayat, Addis Ababa',
+      price: 'ETB 18,500,000',
       beds: 4,
       baths: 3,
       sqm: 260,
       imageUrl:
-        'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=800&q=75',
+        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=70&auto=format&fit=crop',
       type: 'buy',
+      verified: true,
+    },
+    {
+      id: 'demo-cmc-2bed',
+      title: '2-bedroom apartment in CMC',
+      neighborhood: 'CMC, Addis Ababa',
+      price: 'ETB 52,000',
+      priceLabel: '/ month',
+      beds: 2,
+      baths: 1,
+      sqm: 98,
+      imageUrl:
+        'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=70&auto=format&fit=crop',
+      type: 'rent',
+      verified: true,
+    },
+    {
+      id: 'demo-kazanchis-studio',
+      title: 'Studio apartment in Kazanchis',
+      neighborhood: 'Kazanchis, Addis Ababa',
+      price: 'ETB 3,250,000',
+      beds: 0,
+      baths: 1,
+      sqm: 52,
+      imageUrl:
+        'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=70&auto=format&fit=crop',
+      type: 'buy',
+      verified: true,
     },
   ];
 }

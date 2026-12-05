@@ -4,9 +4,9 @@ import { ShieldCheck, Building2, UserPlus, LogIn, ArrowRight } from 'lucide-reac
 function CheckItem({ text }: { text: string }) {
   return (
     <li className="flex items-start gap-3 text-[14px] text-base-content/70">
-      <span className="mt-0.5 shrink-0 text-[#1877e8]">
+      {/* Semantic check icon using the existing Icon component's check path */}
+      <span className="mt-0.5 shrink-0 text-primary" aria-hidden>
         <svg
-          aria-hidden="true"
           width={16}
           height={16}
           viewBox="0 0 24 24"
@@ -49,22 +49,28 @@ export default function RoleBenefitsSection() {
             Get started on HomeBridge
           </h2>
           <p className="max-w-[460px] text-[15px] leading-relaxed text-base-content/60">
-            Whether you&apos;re searching for a home or listing a property,
-            everything you need is in one verified platform.
+            Whether you&apos;re searching for a home or listing a property, everything you
+            need is in one verified platform.
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
 
           {/* ── Card 1: Buyers & Renters ── */}
-          <div className="group flex flex-col gap-7 rounded-2xl border border-base-content/10 bg-base-100 p-8 transition-colors duration-200 hover:border-[#1877e8]/50 hover:bg-base-200/40 max-[520px]:p-6">
+          <div className="group flex flex-col gap-7 rounded-2xl border border-base-content/10
+            bg-base-100 p-8 transition-colors duration-200
+            hover:border-primary/40 hover:bg-base-200/40 max-[520px]:p-6">
 
-            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#1877e8]/20 bg-[#1877e8]/8 px-3.5 py-1.5 text-[12px] font-semibold text-[#1877e8]">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full
+              border border-primary/20 bg-primary/8 px-3.5 py-1.5
+              text-[12px] font-semibold text-primary">
               <ShieldCheck size={13} strokeWidth={2} />
               For Home Buyers &amp; Renters
             </span>
 
-            <h3 className="text-[clamp(20px,2.5vw,26px)] font-extrabold leading-snug tracking-tight text-base-content transition-colors duration-200 group-hover:text-[#1877e8]">
+            <h3 className="text-[clamp(20px,2.5vw,26px)] font-extrabold leading-snug
+              tracking-tight text-base-content transition-colors duration-200
+              group-hover:text-primary">
               Find and verify your next home with confidence
             </h3>
 
@@ -74,17 +80,22 @@ export default function RoleBenefitsSection() {
               ))}
             </ul>
 
+            {/* mt-auto keeps buttons flush with the card bottom */}
             <div className="mt-auto flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/register/buyer"
-                className="inline-flex h-11 items-center gap-2 rounded-lg border border-[#1877e8] bg-[#1877e8] px-5 text-[14px] font-semibold text-white no-underline shadow-none transition-colors hover:border-[#1267ca] hover:bg-[#1267ca]"
+                className="btn btn-primary inline-flex h-11 min-h-0 items-center gap-2
+                  rounded-lg px-5 text-[14px] font-semibold no-underline shadow-none"
               >
                 <UserPlus size={15} strokeWidth={2} />
                 Register as Buyer
               </Link>
               <Link
                 href="/login"
-                className="inline-flex h-11 items-center gap-2 rounded-lg border border-base-content/15 bg-transparent px-5 text-[14px] font-semibold text-base-content no-underline transition-colors hover:border-base-content/25 hover:bg-base-200"
+                className="inline-flex h-11 items-center gap-2 rounded-lg
+                  border border-base-content/15 bg-transparent px-5 text-[14px]
+                  font-semibold text-base-content no-underline transition-colors
+                  hover:border-base-content/25 hover:bg-base-200"
               >
                 <LogIn size={15} strokeWidth={2} />
                 Sign In
@@ -93,14 +104,20 @@ export default function RoleBenefitsSection() {
           </div>
 
           {/* ── Card 2: Sellers & Real Estate ── */}
-          <div className="group flex flex-col gap-7 rounded-2xl border border-base-content/10 bg-base-100 p-8 transition-colors duration-200 hover:border-[#1877e8]/50 hover:bg-base-200/40 max-[520px]:p-6">
+          <div className="group flex flex-col gap-7 rounded-2xl border border-base-content/10
+            bg-base-100 p-8 transition-colors duration-200
+            hover:border-primary/40 hover:bg-base-200/40 max-[520px]:p-6">
 
-            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#1877e8]/20 bg-[#1877e8]/8 px-3.5 py-1.5 text-[12px] font-semibold text-[#1877e8]">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full
+              border border-primary/20 bg-primary/8 px-3.5 py-1.5
+              text-[12px] font-semibold text-primary">
               <Building2 size={13} strokeWidth={2} />
               For Property Owners &amp; Real Estate
             </span>
 
-            <h3 className="text-[clamp(20px,2.5vw,26px)] font-extrabold leading-snug tracking-tight text-base-content transition-colors duration-200 group-hover:text-[#1877e8]">
+            <h3 className="text-[clamp(20px,2.5vw,26px)] font-extrabold leading-snug
+              tracking-tight text-base-content transition-colors duration-200
+              group-hover:text-primary">
               List verified properties and close deals faster
             </h3>
 
@@ -113,14 +130,18 @@ export default function RoleBenefitsSection() {
             <div className="mt-auto flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/login?role=seller"
-                className="inline-flex h-11 items-center gap-2 rounded-lg border border-[#1877e8] bg-[#1877e8] px-5 text-[14px] font-semibold text-white no-underline shadow-none transition-colors hover:border-[#1267ca] hover:bg-[#1267ca]"
+                className="btn btn-primary inline-flex h-11 min-h-0 items-center gap-2
+                  rounded-lg px-5 text-[14px] font-semibold no-underline shadow-none"
               >
                 <ArrowRight size={15} strokeWidth={2} />
                 Start Selling
               </Link>
               <Link
                 href="/login?role=seller"
-                className="inline-flex h-11 items-center gap-2 rounded-lg border border-base-content/15 bg-transparent px-5 text-[14px] font-semibold text-base-content no-underline transition-colors hover:border-base-content/25 hover:bg-base-200"
+                className="inline-flex h-11 items-center gap-2 rounded-lg
+                  border border-base-content/15 bg-transparent px-5 text-[14px]
+                  font-semibold text-base-content no-underline transition-colors
+                  hover:border-base-content/25 hover:bg-base-200"
               >
                 <LogIn size={15} strokeWidth={2} />
                 Seller Sign In

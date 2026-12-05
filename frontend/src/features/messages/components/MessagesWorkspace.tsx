@@ -11,8 +11,12 @@ import { AppButton } from '@/components/Blocks/Button/AppButton';
 import { AppAvatar } from '@/components/Blocks/Avatar';
 import { AppEmptyState } from '@/components/Blocks/EmptyState';
 import { AppInput } from '@/components/Blocks/Input/AppInput';
+import type { ContractSummary } from '@/features/contracts/types/contract';
+import { formatMoney } from '@/lib/format';
 
 const PROPERTY_IMAGE = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=900&q=80&auto=format&fit=crop';
+const SELECTED_CONVERSATION_KEY = 'homebridge.messages.selectedConversation';
+const EMPTY_MESSAGES_BY_CONVERSATION: Record<string, ChatMessage[]> = {};
 type InboxFilter = 'All' | 'Unread 2' | 'Archived';
 export type MessageConversation = { id: string; name: string; initials: string; color: string; online: boolean; property: string; location: string; preview: string; time: string; unread?: boolean; archived?: boolean };
 type InboxItem = MessageConversation;
@@ -33,11 +37,13 @@ const QUICK_REPLIES = ['Is the price negotiable?', 'Can I see more photos?', 'Bo
 const DEAL_STEPS = ['Message sent', 'Viewing completed', 'Contract signed', 'Deposit paid', 'Keys handed over'];
 
 export default function MessagesWorkspace({
+  contract = null,
   conversations: conversationData = PREVIEW_CONVERSATIONS,
-  messagesByConversation = {},
+  messagesByConversation = EMPTY_MESSAGES_BY_CONVERSATION,
   initialConversationId = null,
   online = true,
 }: {
+  contract?: ContractSummary | null;
   conversations?: MessageConversation[];
   messagesByConversation?: Record<string, ChatMessage[]>;
   initialConversationId?: string | null;
@@ -50,6 +56,14 @@ export default function MessagesWorkspace({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [viewingAccepted, setViewingAccepted] = useState(false);
   const selected = conversationData.find((item) => item.id === selectedId) ?? null;
+  useEffect(() => {
+    const savedId = initialConversationId ?? window.sessionStorage.getItem(SELECTED_CONVERSATION_KEY);
+    const savedConversation = conversationData.find((item) => item.id === savedId);
+    if (!savedConversation) return;
+    setSelectedId(savedConversation.id);
+    setMessages(messagesByConversation[savedConversation.id] ?? (savedConversation.id === 'dawit' ? PREVIEW_MESSAGES : []));
+    window.sessionStorage.setItem(SELECTED_CONVERSATION_KEY, savedConversation.id);
+  }, [conversationData, initialConversationId, messagesByConversation]);
   useEffect(() => {
     const mobile = window.matchMedia('(max-width: 767px)');
     const syncMobileChatLayout = () => {
@@ -69,6 +83,7 @@ export default function MessagesWorkspace({
 
   function selectConversation(item: InboxItem) {
     setSelectedId(item.id);
+    window.sessionStorage.setItem(SELECTED_CONVERSATION_KEY, item.id);
     setMessages(messagesByConversation[item.id] ?? (item.id === 'dawit' ? PREVIEW_MESSAGES : []));
   }
   function sendMessage(event: FormEvent<HTMLFormElement>) {
@@ -95,12 +110,12 @@ export default function MessagesWorkspace({
                 {messages.map((message) => <MessageBubble key={message.id} message={message} />)}
                 {selected.id === 'dawit' && <>
                   <ViewingRequest accepted={viewingAccepted} onAccept={() => setViewingAccepted(true)} onSuggest={() => setDraft('Could we find another time for the viewing?')} />
-                  <ContractMessage />
+                  {contract && <ContractMessage contract={contract} />}
                 </>}
               </div>
               <Composer value={draft} onChange={setDraft} onSend={sendMessage} />
             </section>
-            <DealProgressPanel item={selected} className="border-t border-base-content/10 lg:col-span-2 xl:col-span-1 xl:border-l xl:border-t-0 max-[767px]:hidden" />
+            <DealProgressPanel item={selected} contract={selected.id === 'dawit' ? contract : null} className="border-t border-base-content/10 lg:col-span-2 xl:col-span-1 xl:border-l xl:border-t-0 max-[767px]:hidden" />
           </>}
     </div>
   </main>;
@@ -156,11 +171,11 @@ function ViewingRequest({ accepted, onAccept, onSuggest }: { accepted: boolean; 
   </article>;
 }
 
-function ContractMessage() {
+function ContractMessage({ contract }: { contract: ContractSummary }) {
   return <article className="w-fit max-w-[92%] rounded-xl border-l-2 border-warning bg-base-100 p-3 shadow-sm ring-1 ring-base-content/10">
-    <p className="flex items-center gap-1.5 text-[10px] font-semibold text-warning"><FileSignature size={12} />Contract offer · awaiting your signature</p>
-    <p className="mt-1 text-[11px] font-bold text-base-content">Sale price ETB 14,500,000</p>
-    <Link href="/contracts/CTR-5521" className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2.5 py-1.5 text-[10px] font-semibold text-primary hover:bg-primary/15"><FileSignature size={12} />Review &amp; sign</Link>
+    <p className="flex items-center gap-1.5 text-[10px] font-semibold text-warning"><FileSignature size={12} />Contract · {contract.state === 'AWAITING_SIGNATURES' && !contract.buyerHasSigned ? 'awaiting your signature' : contract.state === 'DRAFT' ? 'being prepared' : 'ready to view'}</p>
+    <p className="mt-1 text-[11px] font-bold text-base-content">Sale price {formatMoney(contract.agreedPrice, contract.currency)}</p>
+    <Link href={`/contracts/${contract.id}`} className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2.5 py-1.5 text-[10px] font-semibold text-primary hover:bg-primary/15"><FileSignature size={12} />Review &amp; sign</Link>
   </article>;
 }
 
@@ -175,10 +190,10 @@ function Composer({ value, onChange, onSend }: { value: string; onChange: (value
   </div>;
 }
 
-function DealProgressPanel({ item, className = '' }: { item: InboxItem; className?: string }) {
+function DealProgressPanel({ item, contract, className = '' }: { item: InboxItem; contract: ContractSummary | null; className?: string }) {
   return <aside aria-label="Property and deal progress" className={`min-w-0 bg-base-100 p-3.5 ${className}`}>
     <div className="relative h-[105px] overflow-hidden rounded-xl bg-base-200"><Image src={PROPERTY_IMAGE} alt={`Photo of ${item.property}`} fill sizes="(max-width: 1280px) 100vw, 230px" unoptimized className="object-cover" /></div>
-    <h2 className="mt-2 text-[11px] font-bold leading-snug text-base-content">{item.property}</h2><p className="text-[9px] text-base-content/60">{item.location} · ETB 14,500,000</p>
+    <h2 className="mt-2 text-[11px] font-bold leading-snug text-base-content">{item.property}</h2><p className="text-[9px] text-base-content/60">{item.location}{contract ? ` · ${formatMoney(contract.agreedPrice, contract.currency)}` : ''}</p>
     <Link href="/listings" className="mt-2 flex h-7 items-center justify-center rounded-lg border border-base-content/15 text-[10px] font-semibold text-base-content/90 hover:bg-base-200">View listing</Link>
     <div className="my-3 border-t border-base-content/10" />
     <h3 className="text-[10px] font-bold text-base-content">Deal progress</h3>
@@ -187,6 +202,6 @@ function DealProgressPanel({ item, className = '' }: { item: InboxItem; classNam
       const active = index === 2;
       return <li key={step} className="relative flex min-h-[34px] gap-2.5 pb-1 last:min-h-0"><span className="relative flex w-3.5 shrink-0 justify-center"><span className={`z-10 grid size-3.5 place-items-center rounded-full ${done ? 'bg-primary text-primary-content' : active ? 'border-2 border-primary bg-base-100' : 'border border-base-content/15 bg-base-100'}`}>{done && <Check size={9} strokeWidth={3} />}</span>{index < DEAL_STEPS.length - 1 && <span className={`absolute top-3.5 h-full w-px ${done ? 'bg-primary/40' : 'bg-base-300'}`} />}</span><span className={`text-[9px] leading-4 ${active ? 'font-semibold text-primary' : done ? 'font-semibold text-base-content/90' : 'text-base-content/50'}`}>{step}{active && <small className="block text-[8px] font-normal text-base-content/50">Your action</small>}</span></li>;
     })}</ol>
-    <Link href="/contracts/CTR-5521" className="mt-2 flex min-h-8 items-center justify-center gap-1.5 rounded-lg bg-primary/10 px-2 text-[9px] font-semibold text-primary hover:bg-primary/15"><FileSignature size={12} />Open contract CTR-5521</Link>
+    {contract && <Link href={`/contracts/${contract.id}`} className="mt-2 flex min-h-8 items-center justify-center gap-1.5 rounded-lg bg-primary/10 px-2 text-[9px] font-semibold text-primary hover:bg-primary/15"><FileSignature size={12} />Open contract</Link>}
   </aside>;
 }

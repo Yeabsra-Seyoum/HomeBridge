@@ -1,5 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+} from 'class-validator';
 
 export class CreateContractDto {
   @ApiProperty({ example: 'lst_123456789' })
@@ -22,12 +28,16 @@ export class CreateContractDto {
   @Min(0)
   depositAmount: number;
 
-  @ApiProperty({ example: 'Standard purchase agreement subject to inspection.' })
+  @ApiProperty({
+    example: 'Standard purchase agreement subject to inspection.',
+  })
   @IsString()
   @IsNotEmpty()
   terms: string;
 
-  @ApiPropertyOptional({ example: 'https://cdn.homebridge.com/contracts/doc1.pdf' })
+  @ApiPropertyOptional({
+    example: 'https://cdn.homebridge.com/contracts/doc1.pdf',
+  })
   @IsOptional()
   @IsString()
   documentUrl?: string;

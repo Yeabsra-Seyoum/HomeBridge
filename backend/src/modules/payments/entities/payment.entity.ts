@@ -1,4 +1,4 @@
-import { BaseEntity } from '../../database/entities/base.entity';
+import { BaseEntity } from '../../../database/entities/base.entity';
 
 export enum PaymentStatus {
   PENDING = 'PENDING',

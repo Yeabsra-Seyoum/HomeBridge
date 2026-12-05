@@ -4,7 +4,10 @@ import { ActiveUserData } from '../../common/interfaces';
 
 @Injectable()
 export class RecommendationsService {
-  async getRecommendations(query: RecommendationQueryDto, user?: ActiveUserData) {
+  async getRecommendations(
+    query: RecommendationQueryDto,
+    user?: ActiveUserData,
+  ) {
     return {
       recommendations: [],
       matchScoreCriteria: ['location', 'price', 'preferences'],

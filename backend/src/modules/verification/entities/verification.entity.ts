@@ -1,5 +1,5 @@
-import { BaseEntity } from '../../database/entities/base.entity';
-import { VerificationStatus } from '../../common/enums';
+import { BaseEntity } from '../../../database/entities/base.entity';
+import { VerificationStatus } from '../../../common/enums';
 
 export enum VerificationType {
   GOVERNMENT_ID = 'GOVERNMENT_ID',

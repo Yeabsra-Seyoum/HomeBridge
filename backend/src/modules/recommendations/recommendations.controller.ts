@@ -16,7 +16,9 @@ export class RecommendationsController {
 
   @Public()
   @Get()
-  @ApiOperation({ summary: 'Get personalized or trending property recommendations' })
+  @ApiOperation({
+    summary: 'Get personalized or trending property recommendations',
+  })
   getRecommendations(
     @Query() query: RecommendationQueryDto,
     @CurrentUser() user?: ActiveUserData,

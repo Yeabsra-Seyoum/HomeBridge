@@ -11,3 +11,6 @@ node_modules
 .env
 .env.*
 !.env.example
+
+# TypeScript incremental build cache — generated file, never commit
+*.tsbuildinfo

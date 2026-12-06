@@ -20,8 +20,8 @@
 
 import { useSyncExternalStore } from 'react';
 
-const STORAGE_KEY   = 'homebridge:saved-properties';
-const CHANGE_EVENT  = 'homebridge:saved-change';
+const STORAGE_KEY  = 'homebridge:saved-properties';
+const CHANGE_EVENT = 'homebridge:saved-change';
 
 // ─── Read / write ─────────────────────────────────────────────────────────────
 
@@ -77,7 +77,6 @@ export function toggleSavedProperty(
     }
     return;
   }
-
   const ids = getSavedPropertyIds();
   if (ids.includes(id)) {
     setSavedPropertyIds(ids.filter((current) => current !== id));

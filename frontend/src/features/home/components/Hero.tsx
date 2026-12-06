@@ -1,16 +1,27 @@
 import { ShieldCheck } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 import { AppBadge } from '@/components/Blocks/Badge';
+import { listingsHref } from '@/lib/query-params';
 
 import type { ListingStats } from '../api/listing-stats';
+import heroPhoto from '../assets/hero.webp';
 import HeroSearch from './HeroSearch';
 
-// Free photo from Unsplash (unsplash.com/license).
-const HERO_PHOTO =
-  'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=2400&q=75&auto=format&fit=crop';
-
+// Photo from Unsplash (unsplash.com/license), saved in the project so the
+// hero does not depend on Unsplash being reachable.
 const numberFormat = new Intl.NumberFormat('en-US');
+
+// One-tap searches for the areas people look at most.
+const quickAreas = [
+  'Bole',
+  'CMC',
+  'Old Airport',
+  'Kazanchis',
+  'Sarbet',
+  'Ayat',
+];
 
 export default function Hero({ stats }: { stats: ListingStats }) {
   const trustNumbers = [
@@ -37,11 +48,11 @@ export default function Hero({ stats }: { stats: ListingStats }) {
       className="relative isolate -mt-[110px] overflow-hidden bg-gray-950 text-white max-[940px]:-mt-[102px] max-[520px]:-mt-[84px]"
     >
       <Image
-        src={HERO_PHOTO}
+        src={heroPhoto}
         alt=""
         fill
         priority
-        unoptimized
+        placeholder="blur"
         sizes="100vw"
         className="-z-20 object-cover"
       />
@@ -73,6 +84,22 @@ export default function Hero({ stats }: { stats: ListingStats }) {
         <div className="mt-8 w-full max-w-3xl text-base-content">
           <HeroSearch />
         </div>
+
+        <nav
+          aria-label="Popular areas"
+          className="mt-5 flex flex-wrap items-center justify-center gap-2"
+        >
+          <span className="text-sm text-white/70">Popular:</span>
+          {quickAreas.map((area) => (
+            <Link
+              key={area}
+              href={listingsHref({ area })}
+              className="inline-flex h-8 items-center rounded-full border border-white/25 bg-white/10 px-3.5 text-sm font-medium text-white/90 backdrop-blur-sm transition-colors hover:border-white/50 hover:bg-white/20 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              {area}
+            </Link>
+          ))}
+        </nav>
 
         <dl className="mt-10 grid w-full max-w-2xl grid-cols-3 gap-4 max-[520px]:mt-8">
           {trustNumbers.map((item) => (

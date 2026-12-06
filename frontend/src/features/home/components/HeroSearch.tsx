@@ -4,11 +4,13 @@ import { Banknote, Building2, ChevronDown, MapPin, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import type { FormEvent, ReactNode } from 'react';
 
+import { listingsHref } from '@/lib/query-params';
+
 const propertyTypes = [
   { label: 'Any type', value: '' },
-  { label: 'Apartment', value: 'apartment' },
-  { label: 'Villa', value: 'villa' },
-  { label: 'Studio', value: 'studio' },
+  { label: 'Apartment', value: 'Apartment' },
+  { label: 'Villa', value: 'Villa' },
+  { label: 'Studio', value: 'Studio' },
 ];
 
 const budgets = [
@@ -19,29 +21,15 @@ const budgets = [
   { label: 'Up to ETB 40M', value: '40000000' },
 ];
 
-// "Old Airport" becomes "old-airport", the same format the area tiles use.
-function toSlug(text: string) {
-  return text
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-// Builds /listings?area=bole&propertyType=apartment&maxPrice=10000000,
-// leaving out the fields the visitor did not fill in.
+// Builds the same /listings link as the filters on the listings page, for
+// example /listings?area=Bole&ptype=Apartment&max=10000000.
 function buildListingsUrl(form: FormData) {
-  const params = new URLSearchParams();
-  const area = toSlug(String(form.get('area') ?? ''));
-  const propertyType = String(form.get('propertyType') ?? '');
-  const maxPrice = String(form.get('maxPrice') ?? '');
-
-  if (area) params.set('area', area);
-  if (propertyType) params.set('propertyType', propertyType);
-  if (maxPrice) params.set('maxPrice', maxPrice);
-
-  const query = params.toString();
-  return query ? `/listings?${query}` : '/listings';
+  const maxPrice = Number(form.get('maxPrice') ?? '');
+  return listingsHref({
+    area: String(form.get('area') ?? ''),
+    ptype: String(form.get('propertyType') ?? '') || undefined,
+    max: maxPrice > 0 ? maxPrice : undefined,
+  });
 }
 
 function Field({

@@ -3,6 +3,8 @@ import type { ListingQueryDto } from '../types/query';
 
 /** Clamp a number to [min, max], returning undefined if the input is not finite. */
 function clampNum(raw: string | null, min: number, max: number): number | undefined {
+  // A missing param means "no filter". Number(null) and Number('') are 0.
+  if (raw === null || raw.trim() === '') return undefined;
   const n = Number(raw);
   if (!isFinite(n)) return undefined;
   return Math.max(min, Math.min(max, n));

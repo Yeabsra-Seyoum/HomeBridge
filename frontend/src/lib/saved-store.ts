@@ -1,17 +1,21 @@
 'use client';
 
 /**
- * Saved-properties client store.
- * Mirrors comparison-store.ts exactly: localStorage + a custom DOM event
- * keeps all subscribers in sync within and across tabs via useSyncExternalStore.
+ * Saved-properties store.
  *
- * API stub points (replace localStorage calls when auth is wired):
- *   GET  /users/me/saved        – replace getSavedPropertyIds
- *   POST /users/me/saved        – call after the add branch in toggleSavedProperty
- *   DEL  /users/me/saved/:id    – call after the remove branch
+ * Mirrors the comparison-store.ts pattern:
+ *   - localStorage for unauthenticated users
+ *   - Dispatches a custom DOM event so every subscriber re-renders in the
+ *     same tab (useSyncExternalStore) and storage events keep other tabs in
+ *     sync.
  *
- * Logged-out heart clicks: pass isLoggedIn=false (default) and a currentPath
- * to redirect to /login?next=<path> before persisting anything.
+ * API stub points:
+ *   GET  /users/me/saved        → replace getSavedPropertyIds with a fetch
+ *   POST /users/me/saved        → call after localStorage write when authed
+ *   DEL  /users/me/saved/:id    → call after localStorage remove when authed
+ *
+ * Logged-out heart clicks redirect to /login?next=<current-path> so users
+ * land back after sign-in.  Pass the current pathname to toggleSavedProperty.
  */
 
 import { useSyncExternalStore } from 'react';
@@ -40,22 +44,24 @@ export function getSavedPropertyIds(): string[] {
 
 export function setSavedPropertyIds(ids: string[]) {
   if (typeof window === 'undefined') return;
+  const unique = [...new Set(ids.filter(Boolean))];
   try {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify([...new Set(ids.filter(Boolean))]),
-    );
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(unique));
   } catch {
-    // quota exceeded – still fire the event so UI stays consistent
+    // Storage quota exceeded — still fire the event so the UI stays consistent.
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
 /**
  * Toggle a property in the saved list.
- * @param id           Listing ID to toggle.
- * @param currentPath  Current pathname used to build the ?next= redirect URL.
- * @param isLoggedIn   When false, redirects to /login?next=… instead of saving.
+ *
+ * @param id           The listing ID to toggle.
+ * @param currentPath  The current page path, e.g. "/listings/demo-bole-3bed".
+ *                     Used to build the ?next= redirect for logged-out users.
+ *                     Pass undefined to skip the redirect (e.g. already on /login).
+ * @param isLoggedIn   When false the function redirects to /login?next=...
+ *                     instead of persisting the change.
  */
 export function toggleSavedProperty(
   id: string,
@@ -64,40 +70,47 @@ export function toggleSavedProperty(
 ) {
   if (!isLoggedIn) {
     if (typeof window !== 'undefined') {
-      window.location.href = currentPath
+      const next = currentPath
         ? `/login?next=${encodeURIComponent(currentPath)}`
         : '/login';
+      window.location.href = next;
     }
     return;
   }
   const ids = getSavedPropertyIds();
-  setSavedPropertyIds(
-    ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id],
-  );
+  if (ids.includes(id)) {
+    setSavedPropertyIds(ids.filter((current) => current !== id));
+  } else {
+    setSavedPropertyIds([...ids, id]);
+  }
 }
 
 export function removeSavedProperty(id: string) {
-  setSavedPropertyIds(getSavedPropertyIds().filter((i) => i !== id));
+  setSavedPropertyIds(getSavedPropertyIds().filter((current) => current !== id));
 }
 
-// ─── Subscription ─────────────────────────────────────────────────────────────
+// ─── Subscription (useSyncExternalStore) ──────────────────────────────────────
 
-function subscribe(cb: () => void) {
+function subscribe(onStoreChange: () => void) {
   if (typeof window === 'undefined') return () => {};
-  window.addEventListener('storage', cb);
-  window.addEventListener(CHANGE_EVENT, cb);
+  window.addEventListener('storage', onStoreChange);
+  window.addEventListener(CHANGE_EVENT, onStoreChange);
   return () => {
-    window.removeEventListener('storage', cb);
-    window.removeEventListener(CHANGE_EVENT, cb);
+    window.removeEventListener('storage', onStoreChange);
+    window.removeEventListener(CHANGE_EVENT, onStoreChange);
   };
 }
 
-const SERVER_SNAPSHOT: string[] = [];
+function getSnapshot() {
+  return getSavedPropertyIds();
+}
+
+const serverSnapshot: string[] = [];
 
 // ─── Hooks ────────────────────────────────────────────────────────────────────
 
 export function useSavedPropertyIds(): string[] {
-  return useSyncExternalStore(subscribe, getSavedPropertyIds, () => SERVER_SNAPSHOT);
+  return useSyncExternalStore(subscribe, getSnapshot, () => serverSnapshot);
 }
 
 export function useIsSaved(id: string): boolean {

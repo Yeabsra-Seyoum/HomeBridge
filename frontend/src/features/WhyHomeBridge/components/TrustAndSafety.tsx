@@ -13,7 +13,7 @@ export default function TrustAndSafety() {
     >
       <section
         id="trust-and-safety"
-        className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-12"
+        className="mx-auto w-[calc(100%-32px)] max-w-[1500px] px-0 py-12 max-[520px]:w-[calc(100%-20px)]"
       >
         <div className="mb-7 max-w-xl">
           <h2 className="text-[clamp(22px,3vw,30px)] font-extrabold uppercase tracking-tight">

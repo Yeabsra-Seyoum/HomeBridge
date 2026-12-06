@@ -5,6 +5,11 @@ function unsplashPhoto(id: string) {
   return `https://images.unsplash.com/photo-${id}?w=800&q=70&auto=format&fit=crop`;
 }
 
+// The mock listings use a small pool of demo property photos to preview the carousel.
+function demoGallery(...ids: string[]) {
+  return ids.map(unsplashPhoto);
+}
+
 // Demo data until the listings API is connected. Field names match the
 // backend Listing entity, so the API response can replace this directly.
 export const demoListings: ListingCardData[] = [
@@ -19,7 +24,7 @@ export const demoListings: ListingCardData[] = [
     squareMeters: 145,
     address: 'Bole',
     city: 'Addis Ababa',
-    images: [unsplashPhoto('1545324418-cc1a3fa10c00')],
+    images: demoGallery('1545324418-cc1a3fa10c00', '1600210492486-724fe5c67fb0', '1600607687939-ce8a6c25118c'),
     companyName: 'Addis Homes',
     paymentTerms: '30% down, 24 months',
   },
@@ -34,7 +39,7 @@ export const demoListings: ListingCardData[] = [
     squareMeters: 98,
     address: 'CMC',
     city: 'Addis Ababa',
-    images: [unsplashPhoto('1502672260266-1c1ef2d93688')],
+    images: demoGallery('1502672260266-1c1ef2d93688', '1600566753086-00f18fb6b3ea', '1600573472550-8090b5e0745e'),
     companyName: 'Sheger Developers',
     paymentTerms: 'Full payment',
   },
@@ -49,7 +54,7 @@ export const demoListings: ListingCardData[] = [
     squareMeters: 260,
     address: 'Ayat',
     city: 'Addis Ababa',
-    images: [unsplashPhoto('1600585154340-be6161a56a0c')],
+    images: demoGallery('1600585154340-be6161a56a0c', '1600607687920-4e2a09cf159d', '1600566753190-17f0baa2a6c3'),
     companyName: 'Entoto Real Estate',
     paymentTerms: '50% down, 18 months',
   },
@@ -64,7 +69,7 @@ export const demoListings: ListingCardData[] = [
     squareMeters: 52,
     address: 'Kazanchis',
     city: 'Addis Ababa',
-    images: [unsplashPhoto('1522708323590-d24dbb6b0267')],
+    images: demoGallery('1522708323590-d24dbb6b0267', '1600210492486-724fe5c67fb0', '1600566753086-00f18fb6b3ea'),
     companyName: 'Addis Homes',
     paymentTerms: 'Full payment',
   },
@@ -79,7 +84,7 @@ export const demoListings: ListingCardData[] = [
     squareMeters: 132,
     address: 'Summit',
     city: 'Addis Ababa',
-    images: [unsplashPhoto('1574362848149-11496d93a7c7')],
+    images: demoGallery('1574362848149-11496d93a7c7', '1600607687939-ce8a6c25118c', '1600573472550-8090b5e0745e'),
     companyName: 'Sheger Developers',
     paymentTerms: '40% down, 12 months',
   },
@@ -94,8 +99,7 @@ export const demoListings: ListingCardData[] = [
     squareMeters: 110,
     address: 'Lebu',
     city: 'Addis Ababa',
-    // No photo on purpose: shows the card fallback for listings without images.
-    images: [],
+    images: demoGallery('1600607687939-ce8a6c25118c', '1600210492486-724fe5c67fb0', '1600566753190-17f0baa2a6c3'),
     companyName: 'Entoto Real Estate',
     paymentTerms: '30% down, 24 months',
   },
@@ -110,7 +114,7 @@ export const demoListings: ListingCardData[] = [
     squareMeters: 104,
     address: 'Bole',
     city: 'Addis Ababa',
-    images: [unsplashPhoto('1493809842364-78817add7ffb')],
+    images: demoGallery('1493809842364-78817add7ffb', '1600607687920-4e2a09cf159d', '1600566753190-17f0baa2a6c3'),
     companyName: 'Sheger Developers',
     paymentTerms: '25% down, 36 months',
   },
@@ -125,7 +129,7 @@ export const demoListings: ListingCardData[] = [
     squareMeters: 168,
     address: 'Old Airport',
     city: 'Addis Ababa',
-    images: [unsplashPhoto('1560448204-e02f11c3d0e2')],
+    images: demoGallery('1560448204-e02f11c3d0e2', '1600210492486-724fe5c67fb0', '1600573472550-8090b5e0745e'),
     companyName: 'Addis Homes',
     paymentTerms: '30% down, 24 months',
   },
@@ -140,7 +144,7 @@ export const demoListings: ListingCardData[] = [
     squareMeters: 340,
     address: 'CMC',
     city: 'Addis Ababa',
-    images: [unsplashPhoto('1580587771525-78b9dba3b914')],
+    images: demoGallery('1580587771525-78b9dba3b914', '1600585154340-be6161a56a0c', '1600607687939-ce8a6c25118c'),
     companyName: 'Entoto Real Estate',
     paymentTerms: '40% down, 24 months',
   },
@@ -155,7 +159,7 @@ export const demoListings: ListingCardData[] = [
     squareMeters: 58,
     address: 'Sarbet',
     city: 'Addis Ababa',
-    images: [unsplashPhoto('1484154218962-a197022b5858')],
+    images: demoGallery('1484154218962-a197022b5858', '1600566753086-00f18fb6b3ea', '1600566753190-17f0baa2a6c3'),
     companyName: 'Sheger Developers',
     paymentTerms: 'Full payment',
   },

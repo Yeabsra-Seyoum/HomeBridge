@@ -20,7 +20,7 @@ export default function OrderSummary({
   const currency = contract.currency;
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <section
         aria-labelledby="order-summary-title"
         className="card border border-base-content/10 bg-base-100 p-5"

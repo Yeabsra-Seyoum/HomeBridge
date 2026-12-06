@@ -10,6 +10,7 @@ export interface Listing {
   baths: number;
   sqm: number;
   imageUrl?: string;
+  imageUrls?: string[];
   type: 'buy' | 'rent';
   verified?: boolean;
   pricePerSqm?: string;
@@ -27,9 +28,15 @@ export interface PropertyCardCompare {
 export interface PropertyCardProps {
   listing: Listing;
   compare?: PropertyCardCompare;
+  favorite?: { saved: boolean; onToggle: () => void };
+  onViewDetails?: () => void;
   // Replaces the "For Sale" / "For Rent" tag in the top right corner.
   badge?: ReactNode;
-  onImageError?: () => void;
+  onImageError?: (imageUrl: string) => void;
+  // Uses a compact horizontal layout on small screens only.
+  mobileList?: boolean;
+  // Tightens card content on small screens for recommendation layouts.
+  mobileCompact?: boolean;
   // Extra content shown above the buttons.
   children?: ReactNode;
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import type { Preferences } from '../types/preferences';
+import type { BedroomOption, Preferences } from '../types/preferences';
 
 // Saved on this device until buyer preferences are stored by the backend.
 const STORAGE_KEY = 'homebridge:preferences';
@@ -11,16 +11,41 @@ const EMPTY: Preferences = {};
 let cachedRaw: string | null = null;
 let cachedValue: Preferences = EMPTY;
 
+function stringList(value: unknown): string[] | undefined {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === 'string')
+    : undefined;
+}
+
 function parse(raw: string | null): Preferences {
   if (!raw) return EMPTY;
   try {
     const value: unknown = JSON.parse(raw);
     if (typeof value !== 'object' || value === null) return EMPTY;
-    const { preferredArea, propertyType, maxBudget } = value as Record<string, unknown>;
+    const {
+      preferredArea,
+      propertyType,
+      maxBudget,
+      minBudget,
+      preferredAreas,
+      bedrooms,
+      mustHaves,
+    } = value as Record<string, unknown>;
     return {
-      preferredArea: typeof preferredArea === 'string' ? preferredArea : undefined,
+      preferredArea:
+        typeof preferredArea === 'string' ? preferredArea : undefined,
       propertyType: typeof propertyType === 'string' ? propertyType : undefined,
-      maxBudget: typeof maxBudget === 'number' && maxBudget > 0 ? maxBudget : undefined,
+      maxBudget:
+        typeof maxBudget === 'number' && maxBudget > 0 ? maxBudget : undefined,
+      minBudget:
+        typeof minBudget === 'number' && minBudget > 0 ? minBudget : undefined,
+      preferredAreas: stringList(preferredAreas),
+      bedrooms: Array.isArray(bedrooms)
+        ? bedrooms.filter((item): item is BedroomOption =>
+            [0, 1, 2, 3, 4].includes(item),
+          )
+        : undefined,
+      mustHaves: stringList(mustHaves),
     };
   } catch {
     return EMPTY;

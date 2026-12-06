@@ -166,3 +166,26 @@ html[data-theme='light'],
 html[data-theme='dark'] {
   --color-primary: var(--color-brand-500);
 }
+
+/*
+ * Browser autofill: Chrome/Safari paint their own background and text colour
+ * on autofilled inputs, which shows up as a mismatched block inside our
+ * styled field wrappers. Keep the input transparent (the wrapper draws the
+ * field) and inherit the theme's text colour. The long transition delay is
+ * the only reliable way to stop WebKit from applying its background.
+ */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--color-base-content);
+  caret-color: var(--color-base-content);
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* Firefox tints autofilled inputs with a filter instead. */
+input:autofill {
+  filter: none;
+}

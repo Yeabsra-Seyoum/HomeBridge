@@ -54,11 +54,11 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
           {labelAside}
         </div>
         <div
-          className={`input h-12 w-full gap-2.5 rounded-field bg-base-100 px-3.5 text-base transition-shadow focus-within:outline-none ${
+          className={`input h-12 w-full gap-2.5 rounded-field px-3.5 text-base transition-shadow focus-within:outline-none ${
             showInvalid
               ? 'border-error focus-within:ring-4 focus-within:ring-error/15'
               : 'border-base-300 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15'
-          } ${inputProps.readOnly ? 'bg-base-200/60' : ''}`}
+          } ${inputProps.readOnly ? 'bg-base-200/60' : 'bg-base-100'}`}
         >
           {Icon && (
             <Icon

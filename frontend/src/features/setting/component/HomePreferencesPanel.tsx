@@ -12,7 +12,7 @@ const AREAS = ['Bole', 'CMC', 'Old Airport', 'Kazanchis', 'Sarbet', 'Ayat', 'Sum
 const BEDROOMS = ['Studio', '1', '2', '3', '4+'];
 const AMENITIES = ['Parking', 'Furnished', 'Water tank', 'Generator', 'Elevator', 'Pet friendly'];
 type HomePreferences = {
-  intent: 'Buy' | 'Rent' | 'Both';
+  intent: 'Buy';
   minBudget: string;
   maxBudget: string;
   areas: string[];
@@ -27,7 +27,7 @@ function readSaved(): HomePreferences {
     if (!value || typeof value !== 'object') return EMPTY;
     const data = value as Partial<HomePreferences>;
     return {
-      intent: data.intent === 'Rent' || data.intent === 'Both' ? data.intent : 'Buy',
+      intent: 'Buy',
       minBudget: typeof data.minBudget === 'string' ? data.minBudget : '',
       maxBudget: typeof data.maxBudget === 'string' ? data.maxBudget : '',
       areas: Array.isArray(data.areas) ? data.areas.filter((area): area is string => AREAS.includes(area)) : [],
@@ -65,7 +65,7 @@ export default function HomePreferencesPanel() {
     <h1 className="text-base font-bold text-base-content">Home preferences</h1>
     <p className="mt-1 text-sm text-base-content/60">Choose the areas, budget, and features you want to prioritize.</p>
     <form onSubmit={save} className="mt-5 space-y-5" aria-busy={!loaded}>
-      <fieldset><legend className="mb-2 text-sm font-semibold">I want to</legend><div className="flex gap-2">{(['Buy', 'Rent', 'Both'] as const).map((intent) => <button key={intent} type="button" aria-pressed={form.intent === intent} onClick={() => setForm((current) => ({ ...current, intent }))} className={chipClass(form.intent === intent)}>{intent}</button>)}</div></fieldset>
+      <fieldset><legend className="mb-2 text-sm font-semibold">I want to</legend><div className="flex gap-2"><button type="button" aria-pressed="true" className={chipClass(true)}>Buy</button></div></fieldset>
       <div className="grid gap-4 sm:grid-cols-2">
         <AppInput label="Min budget (ETB / month)" size="md" inputMode="numeric" value={form.minBudget} onChange={(event) => setForm((current) => ({ ...current, minBudget: event.target.value.replace(/[^\d]/g, '') }))} placeholder="Any minimum" />
         <AppInput label="Max budget (ETB / month)" size="md" inputMode="numeric" value={form.maxBudget} onChange={(event) => setForm((current) => ({ ...current, maxBudget: event.target.value.replace(/[^\d]/g, '') }))} placeholder="Any maximum" />

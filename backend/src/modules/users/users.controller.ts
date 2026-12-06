@@ -1,60 +1,92 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Put,
   Query,
-  UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { UsersService } from './users.service';
-import { CreateUserDto, UpdateUserDto } from './dto';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../../common/guards/roles.guard';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { Role } from '../../common/enums/role.enum';
+import { ActiveUserData } from '../../common/interfaces';
+import {
+  ListUsersQueryDto,
+  UpdateProfileDto,
+  UpsertPreferencesDto,
+} from './dto';
+import { UsersService } from './users.service';
 
+// JwtAuthGuard and RolesGuard are registered globally in AppModule
 @ApiTags('Users')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth('JWT-auth')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Post()
-  @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Create user (Admin only)' })
-  create(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.create(createUserDto);
+  @Get('me')
+  @ApiOperation({ summary: 'Get own user profile' })
+  getMe(@CurrentUser() user: ActiveUserData) {
+    return this.usersService.getProfile(user.id);
+  }
+
+  @Patch('me')
+  @ApiOperation({ summary: 'Update own profile (fullName, phone)' })
+  updateMe(@CurrentUser() user: ActiveUserData, @Body() dto: UpdateProfileDto) {
+    return this.usersService.updateProfile(user.id, dto);
+  }
+
+  @Get('me/preferences')
+  @Roles(Role.BUYER)
+  @ApiOperation({
+    summary: 'Get buyer search preferences',
+    description: 'Returns null in data when the buyer has not saved any yet.',
+  })
+  getPreferences(@CurrentUser() user: ActiveUserData) {
+    return this.usersService.getPreferences(user.id);
+  }
+
+  @Put('me/preferences')
+  @Roles(Role.BUYER)
+  @ApiOperation({
+    summary: 'Create or update buyer search preferences',
+    description:
+      'Omitted fields keep their current value. Send null to clear a value or [] to clear a list.',
+  })
+  upsertPreferences(
+    @CurrentUser() user: ActiveUserData,
+    @Body() dto: UpsertPreferencesDto,
+  ) {
+    return this.usersService.upsertPreferences(user.id, dto);
   }
 
   @Get()
-  @Roles(Role.ADMIN, Role.COMPANY)
-  @ApiOperation({ summary: 'List all users with pagination' })
-  findAll(@Query() paginationQuery: PaginationQueryDto) {
-    return this.usersService.findAll(paginationQuery);
-  }
-
-  @Get(':id')
-  @ApiOperation({ summary: 'Get user details by ID' })
-  findOne(@Param('id') id: string) {
-    return this.usersService.findOne(id);
-  }
-
-  @Patch(':id')
-  @ApiOperation({ summary: 'Update user profile' })
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.usersService.update(id, updateUserDto);
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'List platform users (Admin only)' })
+  findAll(@Query() query: ListUsersQueryDto) {
+    return this.usersService.findAll(query);
   }
 
   @Delete(':id')
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Delete user account (Admin only)' })
-  remove(@Param('id') id: string) {
-    return this.usersService.remove(id);
+  @ApiOperation({ summary: 'Deactivate (soft-delete) a user (Admin only)' })
+  @ApiResponse({
+    status: 404,
+    description: 'User not found or already deactivated',
+  })
+  deactivate(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: ActiveUserData,
+  ) {
+    return this.usersService.deactivate(id, user.id);
   }
 }

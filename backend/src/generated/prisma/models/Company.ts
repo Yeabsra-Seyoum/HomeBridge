@@ -633,10 +633,6 @@ export type EnumVerificationStateFieldUpdateOperationsInput = {
   set?: $Enums.VerificationState
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type CompanyCreateNestedOneWithoutAgentsInput = {
   create?: Prisma.XOR<Prisma.CompanyCreateWithoutAgentsInput, Prisma.CompanyUncheckedCreateWithoutAgentsInput>
   connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutAgentsInput

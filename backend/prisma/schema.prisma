@@ -86,9 +86,11 @@ model User {
   passwordHash String
   fullName     String
   phone        String?
-  role         Role     @default(BUYER)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  role         Role      @default(BUYER)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  // Set when an admin deactivates the account (soft delete)
+  deletedAt    DateTime?
 
   // 1-to-1 Profile Relationships based on Role
   company         Company?
@@ -110,6 +112,7 @@ model User {
   payments              Payment[]              @relation("PaymentBuyer")
   recommendationRatings RecommendationRating[]
 
+  @@index([deletedAt])
   @@map("users")
 }
 

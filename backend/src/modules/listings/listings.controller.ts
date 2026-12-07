@@ -23,6 +23,7 @@ import {
   ListingQueryDto,
   MyListingsQueryDto,
   ReorderListingImagesDto,
+  SavedListingsQueryDto,
   UpdateListingDto,
 } from './dto';
 import { ListingsService } from './listings.service';
@@ -55,6 +56,17 @@ export class ListingsController {
     @CurrentUser() user: ActiveUserData,
   ) {
     return this.listingsService.findMine(query, user);
+  }
+
+  @Get('saved/all')
+  @Roles(Role.BUYER)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Get buyer saved properties' })
+  getSavedListings(
+    @Query() query: SavedListingsQueryDto,
+    @CurrentUser() user: ActiveUserData,
+  ) {
+    return this.listingsService.getSavedListings(query, user.id);
   }
 
   @Public()
@@ -155,5 +167,45 @@ export class ListingsController {
     @CurrentUser() user: ActiveUserData,
   ) {
     return this.listingsService.removeImage(id, imageId, user);
+  }
+
+  @Post(':id/view')
+  @HttpCode(HttpStatus.OK)
+  @Roles(Role.BUYER)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({
+    summary: 'Log property view',
+    description: 'Records an ActivityEvent (VIEW) for personalized scoring.',
+  })
+  logView(@Param('id', uuid) id: string, @CurrentUser() user: ActiveUserData) {
+    return this.listingsService.logView(id, user.id);
+  }
+
+  @Post(':id/save')
+  @Roles(Role.BUYER)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({
+    summary: 'Save / bookmark listing',
+    description: 'Creates a SavedListing and ActivityEvent (SAVE).',
+  })
+  saveListing(
+    @Param('id', uuid) id: string,
+    @CurrentUser() user: ActiveUserData,
+  ) {
+    return this.listingsService.saveListing(id, user.id);
+  }
+
+  @Delete(':id/save')
+  @Roles(Role.BUYER)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({
+    summary: 'Remove saved listing',
+    description: 'Deletes SavedListing and records ActivityEvent (UNSAVE).',
+  })
+  unsaveListing(
+    @Param('id', uuid) id: string,
+    @CurrentUser() user: ActiveUserData,
+  ) {
+    return this.listingsService.unsaveListing(id, user.id);
   }
 }

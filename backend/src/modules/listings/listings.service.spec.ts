@@ -33,6 +33,16 @@ describe('ListingsService', () => {
     agent: { findUnique: jest.fn(), findFirst: jest.fn() },
     company: { findUnique: jest.fn() },
     auditLog: { create: jest.fn() },
+    savedListing: {
+      findUnique: jest.fn(),
+      findMany: jest.fn(),
+      count: jest.fn(),
+      create: jest.fn(),
+      delete: jest.fn(),
+    },
+    activityEvent: {
+      create: jest.fn(),
+    },
     $transaction: jest.fn(),
   };
 
@@ -540,6 +550,129 @@ describe('ListingsService', () => {
       await expect(
         service.removeImage('listing-1', 'img-x', agentUser),
       ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('buyer signals (view, save, unsave, saved/all)', () => {
+    it('logs a VIEW activity event for an approved listing', async () => {
+      const occurredAt = new Date('2026-12-07T10:00:00Z');
+      mockPrisma.listing.findFirst.mockResolvedValue({ id: 'listing-1' });
+      mockPrisma.activityEvent.create.mockResolvedValue({
+        id: 'evt-1',
+        eventType: 'VIEW',
+        occurredAt,
+      });
+
+      const result = await service.logView('listing-1', 'buyer-1');
+
+      expect(mockPrisma.activityEvent.create).toHaveBeenCalledWith({
+        data: {
+          buyerId: 'buyer-1',
+          listingId: 'listing-1',
+          eventType: 'VIEW',
+        },
+      });
+      expect(result).toEqual({
+        recorded: true,
+        eventType: 'VIEW',
+        listingId: 'listing-1',
+        occurredAt,
+      });
+    });
+
+    it('throws NotFoundException when logging view for non-approved listing', async () => {
+      mockPrisma.listing.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.logView('listing-draft', 'buyer-1'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('saves a listing and creates a SAVE activity event', async () => {
+      const savedAt = new Date('2026-12-07T10:00:00Z');
+      mockPrisma.listing.findFirst.mockResolvedValue({ id: 'listing-1' });
+      mockPrisma.savedListing.findUnique.mockResolvedValue(null);
+      mockPrisma.savedListing.create.mockResolvedValue({
+        id: 'sav-1',
+        savedAt,
+      });
+      mockPrisma.activityEvent.create.mockResolvedValue({ id: 'evt-2' });
+
+      const result = await service.saveListing('listing-1', 'buyer-1');
+
+      expect(mockPrisma.savedListing.create).toHaveBeenCalledWith({
+        data: { buyerId: 'buyer-1', listingId: 'listing-1' },
+      });
+      expect(mockPrisma.activityEvent.create).toHaveBeenCalledWith({
+        data: {
+          buyerId: 'buyer-1',
+          listingId: 'listing-1',
+          eventType: 'SAVE',
+        },
+      });
+      expect(result).toEqual({
+        saved: true,
+        alreadySaved: false,
+        listingId: 'listing-1',
+        savedAt,
+      });
+    });
+
+    it('is idempotent when saving an already-saved listing', async () => {
+      const savedAt = new Date('2026-12-07T09:00:00Z');
+      mockPrisma.listing.findFirst.mockResolvedValue({ id: 'listing-1' });
+      mockPrisma.savedListing.findUnique.mockResolvedValue({
+        id: 'sav-1',
+        savedAt,
+      });
+
+      const result = await service.saveListing('listing-1', 'buyer-1');
+
+      expect(mockPrisma.savedListing.create).not.toHaveBeenCalled();
+      expect(result.alreadySaved).toBe(true);
+    });
+
+    it('unsaves a listing and logs an UNSAVE activity event', async () => {
+      mockPrisma.savedListing.findUnique.mockResolvedValue({ id: 'sav-1' });
+      mockPrisma.savedListing.delete.mockResolvedValue({ id: 'sav-1' });
+      mockPrisma.activityEvent.create.mockResolvedValue({ id: 'evt-3' });
+
+      const result = await service.unsaveListing('listing-1', 'buyer-1');
+
+      expect(mockPrisma.savedListing.delete).toHaveBeenCalledWith({
+        where: {
+          buyerId_listingId: { buyerId: 'buyer-1', listingId: 'listing-1' },
+        },
+      });
+      expect(mockPrisma.activityEvent.create).toHaveBeenCalledWith({
+        data: {
+          buyerId: 'buyer-1',
+          listingId: 'listing-1',
+          eventType: 'UNSAVE',
+        },
+      });
+      expect(result).toEqual({ saved: false, listingId: 'listing-1' });
+    });
+
+    it('returns paginated saved properties for buyer', async () => {
+      const savedAt = new Date('2026-12-07T10:00:00Z');
+      mockPrisma.savedListing.findMany.mockResolvedValue([
+        {
+          savedAt,
+          listing: makeListing({ state: 'APPROVED' }),
+        },
+      ]);
+      mockPrisma.savedListing.count.mockResolvedValue(1);
+
+      const result = await service.getSavedListings(
+        { page: 1, limit: 10 },
+        'buyer-1',
+      );
+
+      expect(result.items).toHaveLength(1);
+      expect(result.items[0].savedAt).toEqual(savedAt);
+      expect(result.items[0].totalPrice).toBe(6000000);
+      expect(result.total).toBe(1);
     });
   });
 });

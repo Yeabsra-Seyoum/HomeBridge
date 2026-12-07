@@ -63,6 +63,7 @@ export type ListingMinAggregateOutputType = {
   reviewedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type ListingMaxAggregateOutputType = {
@@ -88,6 +89,7 @@ export type ListingMaxAggregateOutputType = {
   reviewedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type ListingCountAggregateOutputType = {
@@ -113,6 +115,7 @@ export type ListingCountAggregateOutputType = {
   reviewedAt: number
   createdAt: number
   updatedAt: number
+  deletedAt: number
   _all: number
 }
 
@@ -154,6 +157,7 @@ export type ListingMinAggregateInputType = {
   reviewedAt?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type ListingMaxAggregateInputType = {
@@ -179,6 +183,7 @@ export type ListingMaxAggregateInputType = {
   reviewedAt?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type ListingCountAggregateInputType = {
@@ -204,6 +209,7 @@ export type ListingCountAggregateInputType = {
   reviewedAt?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
   _all?: true
 }
 
@@ -316,6 +322,7 @@ export type ListingGroupByOutputType = {
   reviewedAt: Date | null
   createdAt: Date
   updatedAt: Date
+  deletedAt: Date | null
   _count: ListingCountAggregateOutputType | null
   _avg: ListingAvgAggregateOutputType | null
   _sum: ListingSumAggregateOutputType | null
@@ -364,6 +371,7 @@ export type ListingWhereInput = {
   reviewedAt?: Prisma.DateTimeNullableFilter<"Listing"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Listing"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Listing"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Listing"> | Date | string | null
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   agent?: Prisma.XOR<Prisma.AgentScalarRelationFilter, Prisma.AgentWhereInput>
   reviewer?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -399,6 +407,7 @@ export type ListingOrderByWithRelationInput = {
   reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   company?: Prisma.CompanyOrderByWithRelationInput
   agent?: Prisma.AgentOrderByWithRelationInput
   reviewer?: Prisma.UserOrderByWithRelationInput
@@ -437,6 +446,7 @@ export type ListingWhereUniqueInput = Prisma.AtLeast<{
   reviewedAt?: Prisma.DateTimeNullableFilter<"Listing"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Listing"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Listing"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Listing"> | Date | string | null
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   agent?: Prisma.XOR<Prisma.AgentScalarRelationFilter, Prisma.AgentWhereInput>
   reviewer?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -472,6 +482,7 @@ export type ListingOrderByWithAggregationInput = {
   reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ListingCountOrderByAggregateInput
   _avg?: Prisma.ListingAvgOrderByAggregateInput
   _max?: Prisma.ListingMaxOrderByAggregateInput
@@ -505,6 +516,7 @@ export type ListingScalarWhereWithAggregatesInput = {
   reviewedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Listing"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Listing"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Listing"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Listing"> | Date | string | null
 }
 
 export type ListingCreateInput = {
@@ -527,6 +539,7 @@ export type ListingCreateInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   agent: Prisma.AgentCreateNestedOneWithoutListingsInput
   reviewer?: Prisma.UserCreateNestedOneWithoutReviewedListingsInput
@@ -562,6 +575,7 @@ export type ListingUncheckedCreateInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   images?: Prisma.ListingImageUncheckedCreateNestedManyWithoutListingInput
   savedBy?: Prisma.SavedListingUncheckedCreateNestedManyWithoutListingInput
   activityEvents?: Prisma.ActivityEventUncheckedCreateNestedManyWithoutListingInput
@@ -591,6 +605,7 @@ export type ListingUpdateInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   agent?: Prisma.AgentUpdateOneRequiredWithoutListingsNestedInput
   reviewer?: Prisma.UserUpdateOneWithoutReviewedListingsNestedInput
@@ -626,6 +641,7 @@ export type ListingUncheckedUpdateInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   images?: Prisma.ListingImageUncheckedUpdateManyWithoutListingNestedInput
   savedBy?: Prisma.SavedListingUncheckedUpdateManyWithoutListingNestedInput
   activityEvents?: Prisma.ActivityEventUncheckedUpdateManyWithoutListingNestedInput
@@ -658,6 +674,7 @@ export type ListingCreateManyInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type ListingUpdateManyMutationInput = {
@@ -680,6 +697,7 @@ export type ListingUpdateManyMutationInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ListingUncheckedUpdateManyInput = {
@@ -705,6 +723,7 @@ export type ListingUncheckedUpdateManyInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ListingListRelationFilter = {
@@ -740,6 +759,7 @@ export type ListingCountOrderByAggregateInput = {
   reviewedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type ListingAvgOrderByAggregateInput = {
@@ -772,6 +792,7 @@ export type ListingMaxOrderByAggregateInput = {
   reviewedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type ListingMinOrderByAggregateInput = {
@@ -797,6 +818,7 @@ export type ListingMinOrderByAggregateInput = {
   reviewedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type ListingSumOrderByAggregateInput = {
@@ -1092,6 +1114,7 @@ export type ListingCreateWithoutReviewerInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   agent: Prisma.AgentCreateNestedOneWithoutListingsInput
   images?: Prisma.ListingImageCreateNestedManyWithoutListingInput
@@ -1125,6 +1148,7 @@ export type ListingUncheckedCreateWithoutReviewerInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   images?: Prisma.ListingImageUncheckedCreateNestedManyWithoutListingInput
   savedBy?: Prisma.SavedListingUncheckedCreateNestedManyWithoutListingInput
   activityEvents?: Prisma.ActivityEventUncheckedCreateNestedManyWithoutListingInput
@@ -1186,6 +1210,7 @@ export type ListingScalarWhereInput = {
   reviewedAt?: Prisma.DateTimeNullableFilter<"Listing"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Listing"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Listing"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Listing"> | Date | string | null
 }
 
 export type ListingCreateWithoutCompanyInput = {
@@ -1208,6 +1233,7 @@ export type ListingCreateWithoutCompanyInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   agent: Prisma.AgentCreateNestedOneWithoutListingsInput
   reviewer?: Prisma.UserCreateNestedOneWithoutReviewedListingsInput
   images?: Prisma.ListingImageCreateNestedManyWithoutListingInput
@@ -1241,6 +1267,7 @@ export type ListingUncheckedCreateWithoutCompanyInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   images?: Prisma.ListingImageUncheckedCreateNestedManyWithoutListingInput
   savedBy?: Prisma.SavedListingUncheckedCreateNestedManyWithoutListingInput
   activityEvents?: Prisma.ActivityEventUncheckedCreateNestedManyWithoutListingInput
@@ -1296,6 +1323,7 @@ export type ListingCreateWithoutAgentInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   reviewer?: Prisma.UserCreateNestedOneWithoutReviewedListingsInput
   images?: Prisma.ListingImageCreateNestedManyWithoutListingInput
@@ -1329,6 +1357,7 @@ export type ListingUncheckedCreateWithoutAgentInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   images?: Prisma.ListingImageUncheckedCreateNestedManyWithoutListingInput
   savedBy?: Prisma.SavedListingUncheckedCreateNestedManyWithoutListingInput
   activityEvents?: Prisma.ActivityEventUncheckedCreateNestedManyWithoutListingInput
@@ -1384,6 +1413,7 @@ export type ListingCreateWithoutImagesInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   agent: Prisma.AgentCreateNestedOneWithoutListingsInput
   reviewer?: Prisma.UserCreateNestedOneWithoutReviewedListingsInput
@@ -1418,6 +1448,7 @@ export type ListingUncheckedCreateWithoutImagesInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   savedBy?: Prisma.SavedListingUncheckedCreateNestedManyWithoutListingInput
   activityEvents?: Prisma.ActivityEventUncheckedCreateNestedManyWithoutListingInput
   contracts?: Prisma.ContractUncheckedCreateNestedManyWithoutListingInput
@@ -1462,6 +1493,7 @@ export type ListingUpdateWithoutImagesInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   agent?: Prisma.AgentUpdateOneRequiredWithoutListingsNestedInput
   reviewer?: Prisma.UserUpdateOneWithoutReviewedListingsNestedInput
@@ -1496,6 +1528,7 @@ export type ListingUncheckedUpdateWithoutImagesInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   savedBy?: Prisma.SavedListingUncheckedUpdateManyWithoutListingNestedInput
   activityEvents?: Prisma.ActivityEventUncheckedUpdateManyWithoutListingNestedInput
   contracts?: Prisma.ContractUncheckedUpdateManyWithoutListingNestedInput
@@ -1524,6 +1557,7 @@ export type ListingCreateWithoutSavedByInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   agent: Prisma.AgentCreateNestedOneWithoutListingsInput
   reviewer?: Prisma.UserCreateNestedOneWithoutReviewedListingsInput
@@ -1558,6 +1592,7 @@ export type ListingUncheckedCreateWithoutSavedByInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   images?: Prisma.ListingImageUncheckedCreateNestedManyWithoutListingInput
   activityEvents?: Prisma.ActivityEventUncheckedCreateNestedManyWithoutListingInput
   contracts?: Prisma.ContractUncheckedCreateNestedManyWithoutListingInput
@@ -1602,6 +1637,7 @@ export type ListingUpdateWithoutSavedByInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   agent?: Prisma.AgentUpdateOneRequiredWithoutListingsNestedInput
   reviewer?: Prisma.UserUpdateOneWithoutReviewedListingsNestedInput
@@ -1636,6 +1672,7 @@ export type ListingUncheckedUpdateWithoutSavedByInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   images?: Prisma.ListingImageUncheckedUpdateManyWithoutListingNestedInput
   activityEvents?: Prisma.ActivityEventUncheckedUpdateManyWithoutListingNestedInput
   contracts?: Prisma.ContractUncheckedUpdateManyWithoutListingNestedInput
@@ -1664,6 +1701,7 @@ export type ListingCreateWithoutActivityEventsInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   agent: Prisma.AgentCreateNestedOneWithoutListingsInput
   reviewer?: Prisma.UserCreateNestedOneWithoutReviewedListingsInput
@@ -1698,6 +1736,7 @@ export type ListingUncheckedCreateWithoutActivityEventsInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   images?: Prisma.ListingImageUncheckedCreateNestedManyWithoutListingInput
   savedBy?: Prisma.SavedListingUncheckedCreateNestedManyWithoutListingInput
   contracts?: Prisma.ContractUncheckedCreateNestedManyWithoutListingInput
@@ -1742,6 +1781,7 @@ export type ListingUpdateWithoutActivityEventsInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   agent?: Prisma.AgentUpdateOneRequiredWithoutListingsNestedInput
   reviewer?: Prisma.UserUpdateOneWithoutReviewedListingsNestedInput
@@ -1776,6 +1816,7 @@ export type ListingUncheckedUpdateWithoutActivityEventsInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   images?: Prisma.ListingImageUncheckedUpdateManyWithoutListingNestedInput
   savedBy?: Prisma.SavedListingUncheckedUpdateManyWithoutListingNestedInput
   contracts?: Prisma.ContractUncheckedUpdateManyWithoutListingNestedInput
@@ -1804,6 +1845,7 @@ export type ListingCreateWithoutConversationsInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   agent: Prisma.AgentCreateNestedOneWithoutListingsInput
   reviewer?: Prisma.UserCreateNestedOneWithoutReviewedListingsInput
@@ -1838,6 +1880,7 @@ export type ListingUncheckedCreateWithoutConversationsInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   images?: Prisma.ListingImageUncheckedCreateNestedManyWithoutListingInput
   savedBy?: Prisma.SavedListingUncheckedCreateNestedManyWithoutListingInput
   activityEvents?: Prisma.ActivityEventUncheckedCreateNestedManyWithoutListingInput
@@ -1882,6 +1925,7 @@ export type ListingUpdateWithoutConversationsInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   agent?: Prisma.AgentUpdateOneRequiredWithoutListingsNestedInput
   reviewer?: Prisma.UserUpdateOneWithoutReviewedListingsNestedInput
@@ -1916,6 +1960,7 @@ export type ListingUncheckedUpdateWithoutConversationsInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   images?: Prisma.ListingImageUncheckedUpdateManyWithoutListingNestedInput
   savedBy?: Prisma.SavedListingUncheckedUpdateManyWithoutListingNestedInput
   activityEvents?: Prisma.ActivityEventUncheckedUpdateManyWithoutListingNestedInput
@@ -1944,6 +1989,7 @@ export type ListingCreateWithoutContractsInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   agent: Prisma.AgentCreateNestedOneWithoutListingsInput
   reviewer?: Prisma.UserCreateNestedOneWithoutReviewedListingsInput
@@ -1978,6 +2024,7 @@ export type ListingUncheckedCreateWithoutContractsInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   images?: Prisma.ListingImageUncheckedCreateNestedManyWithoutListingInput
   savedBy?: Prisma.SavedListingUncheckedCreateNestedManyWithoutListingInput
   activityEvents?: Prisma.ActivityEventUncheckedCreateNestedManyWithoutListingInput
@@ -2022,6 +2069,7 @@ export type ListingUpdateWithoutContractsInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   agent?: Prisma.AgentUpdateOneRequiredWithoutListingsNestedInput
   reviewer?: Prisma.UserUpdateOneWithoutReviewedListingsNestedInput
@@ -2056,6 +2104,7 @@ export type ListingUncheckedUpdateWithoutContractsInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   images?: Prisma.ListingImageUncheckedUpdateManyWithoutListingNestedInput
   savedBy?: Prisma.SavedListingUncheckedUpdateManyWithoutListingNestedInput
   activityEvents?: Prisma.ActivityEventUncheckedUpdateManyWithoutListingNestedInput
@@ -2084,6 +2133,7 @@ export type ListingCreateWithoutPaymentsInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   agent: Prisma.AgentCreateNestedOneWithoutListingsInput
   reviewer?: Prisma.UserCreateNestedOneWithoutReviewedListingsInput
@@ -2118,6 +2168,7 @@ export type ListingUncheckedCreateWithoutPaymentsInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   images?: Prisma.ListingImageUncheckedCreateNestedManyWithoutListingInput
   savedBy?: Prisma.SavedListingUncheckedCreateNestedManyWithoutListingInput
   activityEvents?: Prisma.ActivityEventUncheckedCreateNestedManyWithoutListingInput
@@ -2162,6 +2213,7 @@ export type ListingUpdateWithoutPaymentsInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   agent?: Prisma.AgentUpdateOneRequiredWithoutListingsNestedInput
   reviewer?: Prisma.UserUpdateOneWithoutReviewedListingsNestedInput
@@ -2196,6 +2248,7 @@ export type ListingUncheckedUpdateWithoutPaymentsInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   images?: Prisma.ListingImageUncheckedUpdateManyWithoutListingNestedInput
   savedBy?: Prisma.SavedListingUncheckedUpdateManyWithoutListingNestedInput
   activityEvents?: Prisma.ActivityEventUncheckedUpdateManyWithoutListingNestedInput
@@ -2224,6 +2277,7 @@ export type ListingCreateWithoutRecommendationRatingsInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   agent: Prisma.AgentCreateNestedOneWithoutListingsInput
   reviewer?: Prisma.UserCreateNestedOneWithoutReviewedListingsInput
@@ -2258,6 +2312,7 @@ export type ListingUncheckedCreateWithoutRecommendationRatingsInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   images?: Prisma.ListingImageUncheckedCreateNestedManyWithoutListingInput
   savedBy?: Prisma.SavedListingUncheckedCreateNestedManyWithoutListingInput
   activityEvents?: Prisma.ActivityEventUncheckedCreateNestedManyWithoutListingInput
@@ -2302,6 +2357,7 @@ export type ListingUpdateWithoutRecommendationRatingsInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   agent?: Prisma.AgentUpdateOneRequiredWithoutListingsNestedInput
   reviewer?: Prisma.UserUpdateOneWithoutReviewedListingsNestedInput
@@ -2336,6 +2392,7 @@ export type ListingUncheckedUpdateWithoutRecommendationRatingsInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   images?: Prisma.ListingImageUncheckedUpdateManyWithoutListingNestedInput
   savedBy?: Prisma.SavedListingUncheckedUpdateManyWithoutListingNestedInput
   activityEvents?: Prisma.ActivityEventUncheckedUpdateManyWithoutListingNestedInput
@@ -2366,6 +2423,7 @@ export type ListingCreateManyReviewerInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type ListingUpdateWithoutReviewerInput = {
@@ -2388,6 +2446,7 @@ export type ListingUpdateWithoutReviewerInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   agent?: Prisma.AgentUpdateOneRequiredWithoutListingsNestedInput
   images?: Prisma.ListingImageUpdateManyWithoutListingNestedInput
@@ -2421,6 +2480,7 @@ export type ListingUncheckedUpdateWithoutReviewerInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   images?: Prisma.ListingImageUncheckedUpdateManyWithoutListingNestedInput
   savedBy?: Prisma.SavedListingUncheckedUpdateManyWithoutListingNestedInput
   activityEvents?: Prisma.ActivityEventUncheckedUpdateManyWithoutListingNestedInput
@@ -2452,6 +2512,7 @@ export type ListingUncheckedUpdateManyWithoutReviewerInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ListingCreateManyCompanyInput = {
@@ -2476,6 +2537,7 @@ export type ListingCreateManyCompanyInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type ListingUpdateWithoutCompanyInput = {
@@ -2498,6 +2560,7 @@ export type ListingUpdateWithoutCompanyInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   agent?: Prisma.AgentUpdateOneRequiredWithoutListingsNestedInput
   reviewer?: Prisma.UserUpdateOneWithoutReviewedListingsNestedInput
   images?: Prisma.ListingImageUpdateManyWithoutListingNestedInput
@@ -2531,6 +2594,7 @@ export type ListingUncheckedUpdateWithoutCompanyInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   images?: Prisma.ListingImageUncheckedUpdateManyWithoutListingNestedInput
   savedBy?: Prisma.SavedListingUncheckedUpdateManyWithoutListingNestedInput
   activityEvents?: Prisma.ActivityEventUncheckedUpdateManyWithoutListingNestedInput
@@ -2562,6 +2626,7 @@ export type ListingUncheckedUpdateManyWithoutCompanyInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ListingCreateManyAgentInput = {
@@ -2586,6 +2651,7 @@ export type ListingCreateManyAgentInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type ListingUpdateWithoutAgentInput = {
@@ -2608,6 +2674,7 @@ export type ListingUpdateWithoutAgentInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   reviewer?: Prisma.UserUpdateOneWithoutReviewedListingsNestedInput
   images?: Prisma.ListingImageUpdateManyWithoutListingNestedInput
@@ -2641,6 +2708,7 @@ export type ListingUncheckedUpdateWithoutAgentInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   images?: Prisma.ListingImageUncheckedUpdateManyWithoutListingNestedInput
   savedBy?: Prisma.SavedListingUncheckedUpdateManyWithoutListingNestedInput
   activityEvents?: Prisma.ActivityEventUncheckedUpdateManyWithoutListingNestedInput
@@ -2672,6 +2740,7 @@ export type ListingUncheckedUpdateManyWithoutAgentInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -2782,6 +2851,7 @@ export type ListingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   reviewedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   agent?: boolean | Prisma.AgentDefaultArgs<ExtArgs>
   reviewer?: boolean | Prisma.Listing$reviewerArgs<ExtArgs>
@@ -2818,6 +2888,7 @@ export type ListingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   reviewedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   agent?: boolean | Prisma.AgentDefaultArgs<ExtArgs>
   reviewer?: boolean | Prisma.Listing$reviewerArgs<ExtArgs>
@@ -2846,6 +2917,7 @@ export type ListingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   reviewedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   agent?: boolean | Prisma.AgentDefaultArgs<ExtArgs>
   reviewer?: boolean | Prisma.Listing$reviewerArgs<ExtArgs>
@@ -2874,9 +2946,10 @@ export type ListingSelectScalar = {
   reviewedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
 }
 
-export type ListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "companyId" | "agentId" | "title" | "description" | "propertyType" | "city" | "subCity" | "areaOrAddress" | "bedrooms" | "bathrooms" | "sizeM2" | "totalPrice" | "currency" | "paymentTerms" | "finishingLevel" | "state" | "rejectionReason" | "reviewedBy" | "reviewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["listing"]>
+export type ListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "companyId" | "agentId" | "title" | "description" | "propertyType" | "city" | "subCity" | "areaOrAddress" | "bedrooms" | "bathrooms" | "sizeM2" | "totalPrice" | "currency" | "paymentTerms" | "finishingLevel" | "state" | "rejectionReason" | "reviewedBy" | "reviewedAt" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["listing"]>
 export type ListingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   agent?: boolean | Prisma.AgentDefaultArgs<ExtArgs>
@@ -2938,6 +3011,7 @@ export type $ListingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     reviewedAt: Date | null
     createdAt: Date
     updatedAt: Date
+    deletedAt: Date | null
   }, ExtArgs["result"]["listing"]>
   composites: {}
 }
@@ -3393,6 +3467,7 @@ export interface ListingFieldRefs {
   readonly reviewedAt: Prisma.FieldRef<"Listing", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Listing", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Listing", 'DateTime'>
+  readonly deletedAt: Prisma.FieldRef<"Listing", 'DateTime'>
 }
     
 

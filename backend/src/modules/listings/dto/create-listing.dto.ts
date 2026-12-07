@@ -1,93 +1,134 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   IsArray,
   IsEnum,
+  IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
+  IsPositive,
   IsString,
+  IsUUID,
+  Matches,
+  Max,
+  MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
-import { ListingStatus } from '../../../common/enums';
+import { FinishingLevel, PropertyType } from '../../../generated/prisma/enums';
+
+export const MAX_LISTING_IMAGES = 20;
+
+const trim = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() : value;
 
 export class CreateListingDto {
-  @ApiProperty({ example: 'Modern 3-Bedroom Villa with Pool' })
+  @ApiProperty({ example: 'Modern 3-bedroom apartment near Bole Medhanialem' })
+  @Transform(trim)
   @IsString()
-  @IsNotEmpty()
+  @MinLength(6)
+  @MaxLength(150)
   title: string;
 
-  @ApiProperty({
-    example: 'Beautiful modern villa located in a quiet neighborhood...',
-  })
+  @ApiProperty({ example: 'Bright corner unit with a city view...' })
+  @Transform(trim)
   @IsString()
-  @IsNotEmpty()
+  @MinLength(20)
+  @MaxLength(5000)
   description: string;
 
-  @ApiProperty({ example: 450000 })
-  @IsNumber()
-  @Min(0)
-  price: number;
+  @ApiProperty({ enum: PropertyType, example: PropertyType.APARTMENT })
+  @IsEnum(PropertyType)
+  propertyType: PropertyType;
 
-  @ApiPropertyOptional({ default: 'USD' })
-  @IsOptional()
-  @IsString()
-  currency?: string = 'USD';
-
-  @ApiProperty({ example: 'Villa' })
+  @ApiProperty({ example: 'Addis Ababa' })
+  @Transform(trim)
   @IsString()
   @IsNotEmpty()
-  propertyType: string;
+  @MaxLength(100)
+  city: string;
+
+  @ApiProperty({ example: 'Bole' })
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  subCity: string;
+
+  @ApiProperty({ example: 'Near Bole Medhanialem church' })
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  areaOrAddress: string;
 
   @ApiProperty({ example: 3 })
-  @IsNumber()
+  @Type(() => Number)
+  @IsInt()
   @Min(0)
+  @Max(50)
   bedrooms: number;
 
   @ApiProperty({ example: 2 })
-  @IsNumber()
+  @Type(() => Number)
+  @IsInt()
   @Min(0)
+  @Max(50)
   bathrooms: number;
 
-  @ApiProperty({ example: 220 })
-  @IsNumber()
-  @Min(1)
-  squareMeters: number;
+  @ApiProperty({ example: 145.5, description: 'Size in m²' })
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
+  @Max(99_999_999)
+  sizeM2: number;
 
-  @ApiProperty({ example: '123 Palm Grove Ave' })
+  @ApiProperty({ example: 6500000 })
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
+  @Max(999_999_999_999)
+  totalPrice: number;
+
+  @ApiPropertyOptional({ example: 'ETB', default: 'ETB' })
+  @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toUpperCase() : value,
+  )
+  @Matches(/^[A-Z]{3}$/, { message: 'currency must be a 3-letter code' })
+  currency?: string;
+
+  @ApiProperty({ example: '30% down payment, the rest over 24 months' })
+  @Transform(trim)
   @IsString()
   @IsNotEmpty()
-  address: string;
+  @MaxLength(2000)
+  paymentTerms: string;
 
-  @ApiProperty({ example: 'Miami' })
-  @IsString()
-  @IsNotEmpty()
-  city: string;
-
-  @ApiProperty({ example: 'USA' })
-  @IsString()
-  @IsNotEmpty()
-  country: string;
+  @ApiProperty({ enum: FinishingLevel, example: FinishingLevel.FULLY_FINISHED })
+  @IsEnum(FinishingLevel)
+  finishingLevel: FinishingLevel;
 
   @ApiPropertyOptional({
     type: [String],
-    example: ['https://cdn.homebridge.com/img1.jpg'],
+    description: 'Image file references, in gallery order',
+    example: ['listings/abc/cover.jpg'],
   })
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(MAX_LISTING_IMAGES)
   @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  @MaxLength(1000, { each: true })
   images?: string[];
 
   @ApiPropertyOptional({
-    type: [String],
-    example: ['Swimming Pool', 'Garden', 'Garage'],
+    description:
+      'COMPANY only: the agent (from your roster) responsible for this listing. Agents are always assigned to their own listings.',
   })
   @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  features?: string[];
-
-  @ApiPropertyOptional({ enum: ListingStatus, default: ListingStatus.ACTIVE })
-  @IsOptional()
-  @IsEnum(ListingStatus)
-  status?: ListingStatus = ListingStatus.ACTIVE;
+  @IsUUID()
+  agentId?: string;
 }

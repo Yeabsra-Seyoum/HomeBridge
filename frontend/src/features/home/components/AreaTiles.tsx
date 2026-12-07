@@ -1,21 +1,23 @@
 import { ArrowRight } from 'lucide-react';
-import Image from 'next/image';
+import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
 
+import { listingsHref } from '@/lib/query-params';
+
 import type { AreaStat } from '../api/listing-stats';
+import ayatPhoto from '../assets/area-ayat.webp';
+import bolePhoto from '../assets/area-bole.webp';
+import cmcPhoto from '../assets/area-cmc.webp';
+import sarbetPhoto from '../assets/area-sarbet.webp';
 import SectionHeader from './SectionHeader';
 
-// Free photos from Unsplash (unsplash.com/license). Areas without a photo
-// show a plain blue tile.
-function unsplashPhoto(id: string) {
-  return `https://images.unsplash.com/photo-${id}?w=900&q=70&auto=format&fit=crop`;
-}
-
-const areaPhotos: Record<string, string> = {
-  bole: unsplashPhoto('1512917774080-9991f1c4c750'),
-  cmc: unsplashPhoto('1564013799919-ab600027ffc6'),
-  sarbet: unsplashPhoto('1600607687939-ce8a6c25118c'),
-  ayat: unsplashPhoto('1600566753190-17f0baa2a6c3'),
+// Photos from Unsplash (unsplash.com/license), saved in the project. Areas
+// without a photo show a plain blue tile.
+const areaPhotos: Record<string, StaticImageData> = {
+  bole: bolePhoto,
+  cmc: cmcPhoto,
+  sarbet: sarbetPhoto,
+  ayat: ayatPhoto,
 };
 
 const numberFormat = new Intl.NumberFormat('en-US');
@@ -50,7 +52,7 @@ export default function AreaTiles({ areas }: { areas: AreaStat[] }) {
           return (
             <li key={area.slug}>
               <Link
-                href={`/listings?area=${area.slug}`}
+                href={listingsHref({ area: area.name })}
                 className="group relative isolate flex h-56 items-end overflow-hidden rounded-2xl bg-brand-900 p-5 text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary max-[520px]:h-44 max-[520px]:p-4 lg:h-64"
               >
                 {photo && (
@@ -58,7 +60,7 @@ export default function AreaTiles({ areas }: { areas: AreaStat[] }) {
                     src={photo}
                     alt=""
                     fill
-                    unoptimized
+                    placeholder="blur"
                     sizes="(min-width: 1024px) 30vw, 50vw"
                     className="-z-20 object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.04]"
                   />

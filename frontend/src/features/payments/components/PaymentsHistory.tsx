@@ -73,7 +73,7 @@ function SummaryTile({
       >
         {label}
       </p>
-      <p className="mt-1 text-xl font-extrabold tracking-tight tabular-nums sm:text-2xl">
+      <p className="mt-1 text-xl font-extrabold tracking-tight tabular-nums max-[400px]:text-lg sm:text-2xl">
         {value}
       </p>
       <div className="mt-1 text-sm text-base-content/65">{note}</div>

@@ -10,6 +10,8 @@ import {
 } from '@/lib/comparison-store';
 import type { ListingMatch } from '@/features/recommendations/types/preferences';
 import type { ListingCardData } from '../types/listing';
+import { toggleFavorite, useFavorites } from '@/lib/favorites-store';
+import { recordListingView } from '@/features/recommendations/lib/discovery-store';
 
 const numberFormat = new Intl.NumberFormat('en-US');
 
@@ -21,16 +23,26 @@ function formatMoney(amount: number, currency: string) {
 export default function ListingCard({
   listing,
   match,
+  mobileList = false,
+  mobileCompact = false,
+  onCompareToggle,
 }: {
   listing: ListingCardData;
-  // Shown on the For You page: match score badge and the reasons it matched.
+  // Shown on the Fo You page: match score badge and the reasons it matched.
   match?: ListingMatch;
+  mobileList?: boolean;
+  mobileCompact?: boolean;
+  // When provided, overrides the default compare toggle (e.g. to show a toast
+  // when the tray is full before the toggle happens).
+  onCompareToggle?: () => void;
 }) {
   const compared = useIsCompared(listing.id);
   const comparisonFull = useIsComparisonFull();
-  const image = listing.images[0];
-  // Remember which photo failed (offline, broken link) and show the icon instead.
+  const favorites = useFavorites();
+  // Skip photos that fail so the carousel can continue with the remaining images.
   const [failedImage, setFailedImage] = useState<string>();
+  const images = listing.images.filter((imageUrl) => imageUrl && imageUrl !== failedImage);
+  const image = images[0];
 
   return (
     <PropertyCard
@@ -48,6 +60,7 @@ export default function ListingCard({
         baths: listing.bathrooms,
         sqm: listing.squareMeters,
         imageUrl: image !== failedImage ? image : undefined,
+        imageUrls: images,
         type: 'buy',
         verified: true,
         companyName: listing.companyName,
@@ -55,17 +68,21 @@ export default function ListingCard({
       }}
       compare={{
         added: compared,
-        disabled: comparisonFull,
-        onToggle: () => toggleComparedProperty(listing.id),
+        disabled: comparisonFull && !compared,
+        onToggle: onCompareToggle ?? (() => toggleComparedProperty(listing.id)),
       }}
+      favorite={{ saved: favorites.includes(listing.id), onToggle: () => toggleFavorite(listing.id) }}
+      onViewDetails={() => recordListingView(listing.id)}
       badge={
-        match && (
-          <span className="badge badge-primary absolute top-3 right-3 z-10 font-semibold">
+        match && match.score >= 60 && (
+          <span title={match.reasons.join(' · ') || undefined} className={`absolute top-3 right-14 z-10 rounded-md px-2 py-1 text-[11px] font-semibold ${match.score >= 90 ? 'bg-slate-950 text-white' : 'bg-white/95 text-slate-800'}`}>
             {match.score}% match
           </span>
         )
       }
-      onImageError={() => setFailedImage(image)}
+      onImageError={(imageUrl) => setFailedImage(imageUrl)}
+      mobileList={mobileList}
+      mobileCompact={mobileCompact}
     >
       {match && match.reasons.length > 0 && (
         <ul

@@ -7,6 +7,74 @@
   --color-brand-500: #1877e8;
   --color-brand-700: #1261c9;
   --color-brand-900: #0b3d91;
+
+  /* Auth and onboarding motion */
+  --animate-shake: hb-shake 0.4s ease-in-out 1;
+  --animate-pop-in: hb-pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-rise-in: hb-rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fill: hb-fill linear both;
+  --animate-check-draw: hb-check-draw 0.45s 0.25s ease-out both;
+
+  @keyframes hb-shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20%,
+    60% {
+      transform: translateX(-6px);
+    }
+    40%,
+    80% {
+      transform: translateX(6px);
+    }
+  }
+
+  @keyframes hb-pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes hb-rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes hb-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes hb-check-draw {
+    from {
+      stroke-dashoffset: 24;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-safe-only {
+    animation: none !important;
+  }
 }
 
 @plugin "daisyui" {
@@ -99,3 +167,37 @@ html[data-theme='dark'] {
   --color-primary: var(--color-brand-500);
 }
 
+@media (max-width: 767px) {
+  body.mobile-chat-open {
+    padding-bottom: 0 !important;
+  }
+
+  body.mobile-chat-open > header,
+  body.mobile-chat-open > footer,
+  body.mobile-chat-open > nav[aria-label='Mobile navigation'] {
+    display: none !important;
+  }
+}
+
+/*
+ * Browser autofill: Chrome/Safari paint their own background and text colour
+ * on autofilled inputs, which shows up as a mismatched block inside our
+ * styled field wrappers. Keep the input transparent (the wrapper draws the
+ * field) and inherit the theme's text colour. The long transition delay is
+ * the only reliable way to stop WebKit from applying its background.
+ */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--color-base-content);
+  caret-color: var(--color-base-content);
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* Firefox tints autofilled inputs with a filter instead. */
+input:autofill {
+  filter: none;
+}

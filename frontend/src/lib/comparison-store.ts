@@ -8,7 +8,6 @@ const MAX_COMPARISONS = 4;
 
 export function getComparedPropertyIds(): string[] {
   if (typeof window === 'undefined') return [];
-
   try {
     const value: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '[]');
     if (!Array.isArray(value)) return [];
@@ -21,7 +20,6 @@ export function getComparedPropertyIds(): string[] {
 
 export function setComparedPropertyIds(ids: string[]) {
   if (typeof window === 'undefined') return;
-
   const uniqueIds = [...new Set(ids.filter(Boolean))].slice(0, MAX_COMPARISONS);
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(uniqueIds));
@@ -57,7 +55,7 @@ export function useComparisonCount() {
   return useSyncExternalStore(subscribe, getSnapshot, () => 0);
 }
 
-export function useIsCompared(id: string) {
+export function useIsCompared(id: string): boolean {
   return useSyncExternalStore(
     subscribe,
     () => getComparedPropertyIds().includes(id),
@@ -65,6 +63,6 @@ export function useIsCompared(id: string) {
   );
 }
 
-export function useIsComparisonFull() {
+export function useIsComparisonFull(): boolean {
   return useComparisonCount() >= MAX_COMPARISONS;
 }

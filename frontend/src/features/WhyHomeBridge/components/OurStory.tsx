@@ -13,7 +13,7 @@ export default function OurStory() {
     >
       <section
         id="our-story"
-        className="mx-auto max-w-7xl px-5 pb-12 pt-8 sm:px-8 sm:pt-12 lg:px-12"
+        className="mx-auto w-[calc(100%-32px)] max-w-[1500px] px-0 pb-12 pt-8 sm:pt-12 max-[520px]:w-[calc(100%-20px)]"
       >
         <div className="grid items-center gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
           <AppBox className="self-start">

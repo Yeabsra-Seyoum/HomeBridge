@@ -1,21 +1,15 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 export class SendMessageDto {
-  @ApiProperty({ example: 'usr_recipient_123' })
-  @IsString()
-  @IsNotEmpty()
-  recipientId: string;
-
-  @ApiPropertyOptional({ example: 'room_12345' })
-  @IsOptional()
-  @IsString()
-  conversationId?: string;
-
   @ApiProperty({
-    example: 'Hello, is this property still available for viewing?',
+    example: 'Hello, is this apartment still available for a viewing?',
+    maxLength: 2000,
   })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()
-  content: string;
+  @MaxLength(2000)
+  body: string;
 }

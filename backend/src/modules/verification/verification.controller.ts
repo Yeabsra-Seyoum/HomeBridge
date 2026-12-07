@@ -42,7 +42,7 @@ export class VerificationController {
   }
 
   @Patch(':id/review')
-  @Roles(Role.SYSTEM_ADMIN)
+  @Roles(Role.ADMIN)
   @ApiOperation({
     summary: 'Approve or reject verification request (Admin only)',
   })

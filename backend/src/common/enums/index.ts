@@ -1,8 +1,8 @@
 export enum Role {
-  BUYER = 'BUYER',
+  ADMIN = 'ADMIN',
+  COMPANY = 'COMPANY',
   AGENT = 'AGENT',
-  COMPANY_ADMIN = 'COMPANY_ADMIN',
-  SYSTEM_ADMIN = 'SYSTEM_ADMIN',
+  BUYER = 'BUYER',
 }
 
 export enum ListingStatus {

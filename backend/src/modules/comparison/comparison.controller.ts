@@ -1,8 +1,8 @@
-import { Body, Controller, Post } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Public } from '../../common/decorators/public.decorator';
 import { ComparisonService } from './comparison.service';
 import { CompareListingsDto } from './dto';
-import { Public } from '../../common/decorators/public.decorator';
 
 @ApiTags('Comparison')
 @Controller('comparison')
@@ -11,8 +11,16 @@ export class ComparisonController {
 
   @Public()
   @Post()
-  @ApiOperation({ summary: 'Compare side-by-side multiple property listings' })
-  compare(@Body() compareListingsDto: CompareListingsDto) {
-    return this.comparisonService.compare(compareListingsDto);
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Side-by-side comparison matrix for 2 to 4 approved listings',
+  })
+  @ApiResponse({ status: 200, description: 'Structured comparison matrix' })
+  @ApiResponse({
+    status: 404,
+    description: 'One or more listings not found or not approved',
+  })
+  compare(@Body() dto: CompareListingsDto) {
+    return this.comparisonService.compare(dto);
   }
 }

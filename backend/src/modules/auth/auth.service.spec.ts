@@ -265,6 +265,31 @@ describe('AuthService', () => {
       expect(loginResult.refreshToken).toBeDefined();
     });
 
+    it('rejects login for a deactivated account', async () => {
+      const passwordHash = await bcrypt.hash('StrongPassword123!', 4);
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: 'user-1',
+        email: 'buyer@homebridge.et',
+        passwordHash,
+        fullName: 'Buyer One',
+        phone: null,
+        role: Role.BUYER,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: new Date(),
+        buyerPreference: null,
+        company: null,
+        agent: null,
+      });
+
+      await expect(
+        service.login({
+          email: 'buyer@homebridge.et',
+          password: 'StrongPassword123!',
+        }),
+      ).rejects.toThrow('This account has been deactivated');
+    });
+
     it('rotates refresh tokens and rejects reuse of old refresh token', async () => {
       const passwordHash = await bcrypt.hash('StrongPassword123!', 4);
       const userRecord = {

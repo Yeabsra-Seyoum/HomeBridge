@@ -33,6 +33,7 @@ export type UserMinAggregateOutputType = {
   role: $Enums.Role | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -44,6 +45,7 @@ export type UserMaxAggregateOutputType = {
   role: $Enums.Role | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -55,6 +57,7 @@ export type UserCountAggregateOutputType = {
   role: number
   createdAt: number
   updatedAt: number
+  deletedAt: number
   _all: number
 }
 
@@ -68,6 +71,7 @@ export type UserMinAggregateInputType = {
   role?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -79,6 +83,7 @@ export type UserMaxAggregateInputType = {
   role?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -90,6 +95,7 @@ export type UserCountAggregateInputType = {
   role?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
   _all?: true
 }
 
@@ -174,6 +180,7 @@ export type UserGroupByOutputType = {
   role: $Enums.Role
   createdAt: Date
   updatedAt: Date
+  deletedAt: Date | null
   _count: UserCountAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
@@ -206,6 +213,7 @@ export type UserWhereInput = {
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   company?: Prisma.XOR<Prisma.CompanyNullableScalarRelationFilter, Prisma.CompanyWhereInput> | null
   agent?: Prisma.XOR<Prisma.AgentNullableScalarRelationFilter, Prisma.AgentWhereInput> | null
   buyerPreference?: Prisma.XOR<Prisma.BuyerPreferenceNullableScalarRelationFilter, Prisma.BuyerPreferenceWhereInput> | null
@@ -231,6 +239,7 @@ export type UserOrderByWithRelationInput = {
   role?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   company?: Prisma.CompanyOrderByWithRelationInput
   agent?: Prisma.AgentOrderByWithRelationInput
   buyerPreference?: Prisma.BuyerPreferenceOrderByWithRelationInput
@@ -259,6 +268,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   company?: Prisma.XOR<Prisma.CompanyNullableScalarRelationFilter, Prisma.CompanyWhereInput> | null
   agent?: Prisma.XOR<Prisma.AgentNullableScalarRelationFilter, Prisma.AgentWhereInput> | null
   buyerPreference?: Prisma.XOR<Prisma.BuyerPreferenceNullableScalarRelationFilter, Prisma.BuyerPreferenceWhereInput> | null
@@ -284,6 +294,7 @@ export type UserOrderByWithAggregationInput = {
   role?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
@@ -301,6 +312,7 @@ export type UserScalarWhereWithAggregatesInput = {
   role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
 }
 
 export type UserCreateInput = {
@@ -312,6 +324,7 @@ export type UserCreateInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceCreateNestedOneWithoutBuyerInput
@@ -337,6 +350,7 @@ export type UserUncheckedCreateInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentUncheckedCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedCreateNestedOneWithoutBuyerInput
@@ -362,6 +376,7 @@ export type UserUpdateInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUpdateOneWithoutBuyerNestedInput
@@ -387,6 +402,7 @@ export type UserUncheckedUpdateInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUncheckedUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedUpdateOneWithoutBuyerNestedInput
@@ -412,6 +428,7 @@ export type UserCreateManyInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type UserUpdateManyMutationInput = {
@@ -423,6 +440,7 @@ export type UserUpdateManyMutationInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -434,6 +452,7 @@ export type UserUncheckedUpdateManyInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -445,6 +464,7 @@ export type UserCountOrderByAggregateInput = {
   role?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -456,6 +476,7 @@ export type UserMaxOrderByAggregateInput = {
   role?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -467,6 +488,7 @@ export type UserMinOrderByAggregateInput = {
   role?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -493,6 +515,10 @@ export type EnumRoleFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type UserCreateNestedOneWithoutCompanyInput = {
@@ -706,6 +732,7 @@ export type UserCreateWithoutCompanyInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   agent?: Prisma.AgentCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceCreateNestedOneWithoutBuyerInput
   decidedCompanies?: Prisma.CompanyCreateNestedManyWithoutAdminDeciderInput
@@ -730,6 +757,7 @@ export type UserUncheckedCreateWithoutCompanyInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   agent?: Prisma.AgentUncheckedCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedCreateNestedOneWithoutBuyerInput
   decidedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutAdminDeciderInput
@@ -759,6 +787,7 @@ export type UserCreateWithoutDecidedCompaniesInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceCreateNestedOneWithoutBuyerInput
@@ -783,6 +812,7 @@ export type UserUncheckedCreateWithoutDecidedCompaniesInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentUncheckedCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedCreateNestedOneWithoutBuyerInput
@@ -823,6 +853,7 @@ export type UserUpdateWithoutCompanyInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   agent?: Prisma.AgentUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUpdateOneWithoutBuyerNestedInput
   decidedCompanies?: Prisma.CompanyUpdateManyWithoutAdminDeciderNestedInput
@@ -847,6 +878,7 @@ export type UserUncheckedUpdateWithoutCompanyInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   agent?: Prisma.AgentUncheckedUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedUpdateOneWithoutBuyerNestedInput
   decidedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutAdminDeciderNestedInput
@@ -882,6 +914,7 @@ export type UserUpdateWithoutDecidedCompaniesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUpdateOneWithoutBuyerNestedInput
@@ -906,6 +939,7 @@ export type UserUncheckedUpdateWithoutDecidedCompaniesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUncheckedUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedUpdateOneWithoutBuyerNestedInput
@@ -930,6 +964,7 @@ export type UserCreateWithoutAgentInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceCreateNestedOneWithoutBuyerInput
   decidedCompanies?: Prisma.CompanyCreateNestedManyWithoutAdminDeciderInput
@@ -954,6 +989,7 @@ export type UserUncheckedCreateWithoutAgentInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedCreateNestedOneWithoutBuyerInput
   decidedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutAdminDeciderInput
@@ -994,6 +1030,7 @@ export type UserUpdateWithoutAgentInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUpdateOneWithoutBuyerNestedInput
   decidedCompanies?: Prisma.CompanyUpdateManyWithoutAdminDeciderNestedInput
@@ -1018,6 +1055,7 @@ export type UserUncheckedUpdateWithoutAgentInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedUpdateOneWithoutBuyerNestedInput
   decidedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutAdminDeciderNestedInput
@@ -1042,6 +1080,7 @@ export type UserCreateWithoutBuyerPreferenceInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentCreateNestedOneWithoutUserInput
   decidedCompanies?: Prisma.CompanyCreateNestedManyWithoutAdminDeciderInput
@@ -1066,6 +1105,7 @@ export type UserUncheckedCreateWithoutBuyerPreferenceInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentUncheckedCreateNestedOneWithoutUserInput
   decidedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutAdminDeciderInput
@@ -1106,6 +1146,7 @@ export type UserUpdateWithoutBuyerPreferenceInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUpdateOneWithoutUserNestedInput
   decidedCompanies?: Prisma.CompanyUpdateManyWithoutAdminDeciderNestedInput
@@ -1130,6 +1171,7 @@ export type UserUncheckedUpdateWithoutBuyerPreferenceInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUncheckedUpdateOneWithoutUserNestedInput
   decidedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutAdminDeciderNestedInput
@@ -1154,6 +1196,7 @@ export type UserCreateWithoutReviewedListingsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceCreateNestedOneWithoutBuyerInput
@@ -1178,6 +1221,7 @@ export type UserUncheckedCreateWithoutReviewedListingsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentUncheckedCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedCreateNestedOneWithoutBuyerInput
@@ -1218,6 +1262,7 @@ export type UserUpdateWithoutReviewedListingsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUpdateOneWithoutBuyerNestedInput
@@ -1242,6 +1287,7 @@ export type UserUncheckedUpdateWithoutReviewedListingsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUncheckedUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedUpdateOneWithoutBuyerNestedInput
@@ -1266,6 +1312,7 @@ export type UserCreateWithoutSavedListingsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceCreateNestedOneWithoutBuyerInput
@@ -1290,6 +1337,7 @@ export type UserUncheckedCreateWithoutSavedListingsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentUncheckedCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedCreateNestedOneWithoutBuyerInput
@@ -1330,6 +1378,7 @@ export type UserUpdateWithoutSavedListingsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUpdateOneWithoutBuyerNestedInput
@@ -1354,6 +1403,7 @@ export type UserUncheckedUpdateWithoutSavedListingsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUncheckedUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedUpdateOneWithoutBuyerNestedInput
@@ -1378,6 +1428,7 @@ export type UserCreateWithoutActivityEventsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceCreateNestedOneWithoutBuyerInput
@@ -1402,6 +1453,7 @@ export type UserUncheckedCreateWithoutActivityEventsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentUncheckedCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedCreateNestedOneWithoutBuyerInput
@@ -1442,6 +1494,7 @@ export type UserUpdateWithoutActivityEventsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUpdateOneWithoutBuyerNestedInput
@@ -1466,6 +1519,7 @@ export type UserUncheckedUpdateWithoutActivityEventsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUncheckedUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedUpdateOneWithoutBuyerNestedInput
@@ -1490,6 +1544,7 @@ export type UserCreateWithoutBuyerConversationsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceCreateNestedOneWithoutBuyerInput
@@ -1514,6 +1569,7 @@ export type UserUncheckedCreateWithoutBuyerConversationsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentUncheckedCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedCreateNestedOneWithoutBuyerInput
@@ -1554,6 +1610,7 @@ export type UserUpdateWithoutBuyerConversationsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUpdateOneWithoutBuyerNestedInput
@@ -1578,6 +1635,7 @@ export type UserUncheckedUpdateWithoutBuyerConversationsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUncheckedUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedUpdateOneWithoutBuyerNestedInput
@@ -1602,6 +1660,7 @@ export type UserCreateWithoutSentMessagesInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceCreateNestedOneWithoutBuyerInput
@@ -1626,6 +1685,7 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentUncheckedCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedCreateNestedOneWithoutBuyerInput
@@ -1666,6 +1726,7 @@ export type UserUpdateWithoutSentMessagesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUpdateOneWithoutBuyerNestedInput
@@ -1690,6 +1751,7 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUncheckedUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedUpdateOneWithoutBuyerNestedInput
@@ -1714,6 +1776,7 @@ export type UserCreateWithoutBuyerContractsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceCreateNestedOneWithoutBuyerInput
@@ -1738,6 +1801,7 @@ export type UserUncheckedCreateWithoutBuyerContractsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentUncheckedCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedCreateNestedOneWithoutBuyerInput
@@ -1778,6 +1842,7 @@ export type UserUpdateWithoutBuyerContractsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUpdateOneWithoutBuyerNestedInput
@@ -1802,6 +1867,7 @@ export type UserUncheckedUpdateWithoutBuyerContractsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUncheckedUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedUpdateOneWithoutBuyerNestedInput
@@ -1826,6 +1892,7 @@ export type UserCreateWithoutContractSignaturesInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceCreateNestedOneWithoutBuyerInput
@@ -1850,6 +1917,7 @@ export type UserUncheckedCreateWithoutContractSignaturesInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentUncheckedCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedCreateNestedOneWithoutBuyerInput
@@ -1890,6 +1958,7 @@ export type UserUpdateWithoutContractSignaturesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUpdateOneWithoutBuyerNestedInput
@@ -1914,6 +1983,7 @@ export type UserUncheckedUpdateWithoutContractSignaturesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUncheckedUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedUpdateOneWithoutBuyerNestedInput
@@ -1938,6 +2008,7 @@ export type UserCreateWithoutPaymentsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceCreateNestedOneWithoutBuyerInput
@@ -1962,6 +2033,7 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentUncheckedCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedCreateNestedOneWithoutBuyerInput
@@ -2002,6 +2074,7 @@ export type UserUpdateWithoutPaymentsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUpdateOneWithoutBuyerNestedInput
@@ -2026,6 +2099,7 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUncheckedUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedUpdateOneWithoutBuyerNestedInput
@@ -2050,6 +2124,7 @@ export type UserCreateWithoutAuditLogsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceCreateNestedOneWithoutBuyerInput
@@ -2074,6 +2149,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentUncheckedCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedCreateNestedOneWithoutBuyerInput
@@ -2114,6 +2190,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUpdateOneWithoutBuyerNestedInput
@@ -2138,6 +2215,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUncheckedUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedUpdateOneWithoutBuyerNestedInput
@@ -2162,6 +2240,7 @@ export type UserCreateWithoutRecommendationRatingsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceCreateNestedOneWithoutBuyerInput
@@ -2186,6 +2265,7 @@ export type UserUncheckedCreateWithoutRecommendationRatingsInput = {
   role?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   agent?: Prisma.AgentUncheckedCreateNestedOneWithoutUserInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedCreateNestedOneWithoutBuyerInput
@@ -2226,6 +2306,7 @@ export type UserUpdateWithoutRecommendationRatingsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUpdateOneWithoutBuyerNestedInput
@@ -2250,6 +2331,7 @@ export type UserUncheckedUpdateWithoutRecommendationRatingsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   agent?: Prisma.AgentUncheckedUpdateOneWithoutUserNestedInput
   buyerPreference?: Prisma.BuyerPreferenceUncheckedUpdateOneWithoutBuyerNestedInput
@@ -2395,6 +2477,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   role?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   company?: boolean | Prisma.User$companyArgs<ExtArgs>
   agent?: boolean | Prisma.User$agentArgs<ExtArgs>
   buyerPreference?: boolean | Prisma.User$buyerPreferenceArgs<ExtArgs>
@@ -2421,6 +2504,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2432,6 +2516,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
@@ -2443,9 +2528,10 @@ export type UserSelectScalar = {
   role?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "fullName" | "phone" | "role" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "fullName" | "phone" | "role" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   company?: boolean | Prisma.User$companyArgs<ExtArgs>
   agent?: boolean | Prisma.User$agentArgs<ExtArgs>
@@ -2493,6 +2579,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     role: $Enums.Role
     createdAt: Date
     updatedAt: Date
+    deletedAt: Date | null
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -2938,6 +3025,7 @@ export interface UserFieldRefs {
   readonly role: Prisma.FieldRef<"User", 'Role'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly deletedAt: Prisma.FieldRef<"User", 'DateTime'>
 }
     
 

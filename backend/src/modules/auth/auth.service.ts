@@ -226,6 +226,10 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password');
     }
 
+    if (user.deletedAt) {
+      throw new UnauthorizedException('This account has been deactivated');
+    }
+
     const companyId = user.company?.id ?? user.agent?.companyId;
     const tokens = await this.generateTokens({
       id: user.id,
@@ -270,7 +274,7 @@ export class AuthService {
       },
     });
 
-    if (!user) {
+    if (!user || user.deletedAt) {
       throw new UnauthorizedException('User account no longer exists');
     }
 
@@ -306,7 +310,7 @@ export class AuthService {
       },
     });
 
-    if (!user) {
+    if (!user || user.deletedAt) {
       throw new UnauthorizedException('User account no longer exists');
     }
 

@@ -48,12 +48,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         id: true,
         email: true,
         role: true,
+        deletedAt: true,
         company: { select: { id: true } },
         agent: { select: { companyId: true } },
       },
     });
 
-    if (!user) {
+    if (!user || user.deletedAt) {
       throw new UnauthorizedException('User account no longer exists');
     }
 

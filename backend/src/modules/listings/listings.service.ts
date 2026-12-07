@@ -1,64 +1,697 @@
-import { Injectable } from '@nestjs/common';
-import { CreateListingDto, UpdateListingDto, ListingQueryDto } from './dto';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Role } from '../../common/enums/role.enum';
+import { ActiveUserData, PaginatedResult } from '../../common/interfaces';
 import { createPaginatedResponse } from '../../common/utils/pagination.util';
-import { Listing } from './entities/listing.entity';
-import { ActiveUserData } from '../../common/interfaces';
+import { PrismaService } from '../../database/prisma.service';
+import {
+  ListingState,
+  Prisma,
+  VerificationState,
+} from '../../generated/prisma/client';
+import {
+  AddListingImageDto,
+  CreateListingDto,
+  ListingQueryDto,
+  MAX_LISTING_IMAGES,
+  MyListingsQueryDto,
+  ReorderListingImagesDto,
+  UpdateListingDto,
+} from './dto';
+
+/**
+ * Changing any of these on an APPROVED listing sends it back to
+ * PENDING_REVIEW (pricing and legal terms need admin sign-off again).
+ * Other edits are saved without re-review.
+ */
+export const REVIEW_SENSITIVE_FIELDS = [
+  'totalPrice',
+  'currency',
+  'paymentTerms',
+  'sizeM2',
+] as const;
+
+const LISTING_INCLUDE = {
+  images: {
+    orderBy: { position: 'asc' },
+    select: { id: true, fileRef: true, position: true },
+  },
+  agent: {
+    select: {
+      id: true,
+      userId: true,
+      verificationState: true,
+      user: { select: { fullName: true, phone: true } },
+    },
+  },
+  company: {
+    select: {
+      id: true,
+      userId: true,
+      legalName: true,
+      contactEmail: true,
+      contactPhone: true,
+      verificationState: true,
+    },
+  },
+} satisfies Prisma.ListingInclude;
+
+type ListingWithRelations = Prisma.ListingGetPayload<{
+  include: typeof LISTING_INCLUDE;
+}>;
+
+export interface ListingImageResponse {
+  id: string;
+  fileRef: string;
+  position: number;
+}
+
+export interface ListingResponse {
+  id: string;
+  title: string;
+  description: string;
+  propertyType: ListingWithRelations['propertyType'];
+  city: string;
+  subCity: string;
+  areaOrAddress: string;
+  bedrooms: number;
+  bathrooms: number;
+  sizeM2: number;
+  totalPrice: number;
+  pricePerM2: number;
+  currency: string;
+  paymentTerms: string;
+  finishingLevel: ListingWithRelations['finishingLevel'];
+  state: ListingState;
+  rejectionReason: string | null;
+  reviewedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  images: ListingImageResponse[];
+  agent: { id: string; fullName: string; phone: string | null };
+  company: {
+    id: string;
+    legalName: string;
+    contactEmail: string;
+    contactPhone: string;
+  };
+}
+
+/** The agent or company acting on a listing. */
+type Author =
+  | {
+      role: Role.AGENT;
+      agentId: string;
+      companyId: string;
+      verificationState: VerificationState;
+    }
+  | {
+      role: Role.COMPANY;
+      companyId: string;
+      verificationState: VerificationState;
+    };
 
 @Injectable()
 export class ListingsService {
-  async create(createListingDto: CreateListingDto, user: ActiveUserData) {
-    return {
-      id: 'lst_' + Date.now(),
-      ...createListingDto,
-      agentId: user.id,
-      companyId: user.companyId,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+  constructor(private readonly prisma: PrismaService) {}
+
+  // ---------------------------------------------------------------------
+  // Public
+  // ---------------------------------------------------------------------
+
+  async findAll(
+    query: ListingQueryDto,
+  ): Promise<PaginatedResult<ListingResponse>> {
+    const {
+      page = 1,
+      limit = 10,
+      sortBy = 'createdAt',
+      sortOrder = 'DESC',
+      city,
+      subCity,
+      propertyType,
+      minPrice,
+      maxPrice,
+      bedrooms,
+      finishingLevel,
+      minSize,
+      maxSize,
+      search,
+    } = query;
+
+    this.assertRange('minPrice', 'maxPrice', minPrice, maxPrice);
+    this.assertRange('minSize', 'maxSize', minSize, maxSize);
+
+    const where: Prisma.ListingWhereInput = {
+      state: ListingState.APPROVED,
+      deletedAt: null,
+      ...(city && { city: { equals: city, mode: 'insensitive' } }),
+      ...(subCity && { subCity: { equals: subCity, mode: 'insensitive' } }),
+      ...(propertyType && { propertyType }),
+      ...(finishingLevel && { finishingLevel }),
+      ...(bedrooms !== undefined && { bedrooms: { gte: bedrooms } }),
+      ...((minPrice !== undefined || maxPrice !== undefined) && {
+        totalPrice: { gte: minPrice, lte: maxPrice },
+      }),
+      ...((minSize !== undefined || maxSize !== undefined) && {
+        sizeM2: { gte: minSize, lte: maxSize },
+      }),
+      ...(search && {
+        OR: [
+          { title: { contains: search, mode: 'insensitive' } },
+          { description: { contains: search, mode: 'insensitive' } },
+          { areaOrAddress: { contains: search, mode: 'insensitive' } },
+          { subCity: { contains: search, mode: 'insensitive' } },
+          { city: { contains: search, mode: 'insensitive' } },
+        ],
+      }),
     };
+
+    return this.paginate(where, page, limit, sortBy, sortOrder);
   }
 
-  async findAll(query: ListingQueryDto) {
-    const { page = 1, limit = 10 } = query;
-    const listings: Listing[] = [];
-    return createPaginatedResponse(listings, 0, page, limit);
+  /**
+   * Anyone can see an APPROVED listing. Drafts and listings under review
+   * are only visible to their agent, their company, and admins.
+   */
+  async findOne(id: string, viewer?: ActiveUserData): Promise<ListingResponse> {
+    const listing = await this.prisma.listing.findFirst({
+      where: { id, deletedAt: null },
+      include: LISTING_INCLUDE,
+    });
+
+    if (!listing || !this.canView(listing, viewer)) {
+      throw new NotFoundException('Listing not found');
+    }
+
+    return this.toResponse(listing);
   }
 
-  async findOne(id: string) {
-    return {
-      id,
-      title: 'Modern Luxury Villa',
-      description: 'Stunning property with panoramic views',
-      price: 550000,
-      currency: 'USD',
-      propertyType: 'Villa',
-      bedrooms: 4,
-      bathrooms: 3,
-      squareMeters: 300,
-      address: '742 Evergreen Terrace',
-      city: 'Springfield',
-      country: 'USA',
-      images: [],
-      features: ['Pool', 'Garage'],
-      status: 'ACTIVE',
-      agentId: 'usr_mock_agent',
-      createdAt: new Date(),
-      updatedAt: new Date(),
+  // ---------------------------------------------------------------------
+  // Authoring (AGENT / COMPANY)
+  // ---------------------------------------------------------------------
+
+  async create(
+    dto: CreateListingDto,
+    user: ActiveUserData,
+  ): Promise<ListingResponse> {
+    const author = await this.getAuthor(user);
+    const agentId = await this.resolveAgentId(author, dto.agentId);
+    const { images, ...fields } = dto;
+    delete fields.agentId;
+
+    const listing = await this.prisma.listing.create({
+      data: {
+        ...fields,
+        currency: fields.currency ?? 'ETB',
+        companyId: author.companyId,
+        agentId,
+        state: ListingState.DRAFT,
+        images: images?.length
+          ? {
+              create: images.map((fileRef, position) => ({
+                fileRef,
+                position,
+              })),
+            }
+          : undefined,
+      },
+      include: LISTING_INCLUDE,
+    });
+
+    return this.toResponse(listing);
+  }
+
+  async findMine(
+    query: MyListingsQueryDto,
+    user: ActiveUserData,
+  ): Promise<PaginatedResult<ListingResponse>> {
+    const author = await this.getAuthor(user);
+    const {
+      page = 1,
+      limit = 10,
+      sortBy = 'createdAt',
+      sortOrder = 'DESC',
+      state,
+    } = query;
+
+    const where: Prisma.ListingWhereInput = {
+      deletedAt: null,
+      ...(author.role === Role.AGENT
+        ? { agentId: author.agentId }
+        : { companyId: author.companyId }),
+      ...(state && { state }),
     };
+
+    return this.paginate(where, page, limit, sortBy, sortOrder);
   }
 
   async update(
     id: string,
-    updateListingDto: UpdateListingDto,
+    dto: UpdateListingDto,
     user: ActiveUserData,
-  ) {
-    return {
-      id,
-      ...updateListingDto,
-      updatedAt: new Date(),
-    };
+  ): Promise<ListingResponse> {
+    const author = await this.getAuthor(user);
+    const listing = await this.getOwnedListing(id, author);
+
+    const { agentId: requestedAgentId, ...fields } = dto;
+    const data: Prisma.ListingUncheckedUpdateInput = { ...fields };
+
+    if (requestedAgentId !== undefined) {
+      data.agentId = await this.resolveAgentId(author, requestedAgentId);
+    }
+
+    if (
+      listing.state === ListingState.APPROVED &&
+      this.changesReviewSensitiveFields(listing, fields)
+    ) {
+      data.state = ListingState.PENDING_REVIEW;
+    }
+
+    const updateListing = this.prisma.listing.update({
+      where: { id },
+      data,
+      include: LISTING_INCLUDE,
+    });
+
+    if (data.state === undefined) {
+      return this.toResponse(await updateListing);
+    }
+
+    const [updated] = await this.prisma.$transaction([
+      updateListing,
+      this.auditLogCreate(id, 'LISTING_RESUBMITTED', user.id, listing.state, {
+        newStatus: ListingState.PENDING_REVIEW,
+        reason: 'Pricing or legal terms changed on an approved listing',
+      }),
+    ]);
+
+    return this.toResponse(updated);
   }
 
-  async remove(id: string, user: ActiveUserData) {
-    return { id, deleted: true };
+  /** DRAFT or REJECTED -> PENDING_REVIEW */
+  async submit(id: string, user: ActiveUserData): Promise<ListingResponse> {
+    const author = await this.getAuthor(user);
+    const listing = await this.getOwnedListing(id, author);
+
+    if (
+      listing.state !== ListingState.DRAFT &&
+      listing.state !== ListingState.REJECTED
+    ) {
+      throw new ConflictException(
+        `Only DRAFT or REJECTED listings can be submitted (current state: ${listing.state})`,
+      );
+    }
+
+    if (listing.company.verificationState !== VerificationState.APPROVED) {
+      throw new ForbiddenException(
+        'Your company must be verified before listings can be submitted',
+      );
+    }
+
+    if (listing.agent.verificationState !== VerificationState.APPROVED) {
+      throw new ForbiddenException(
+        'The assigned agent must be approved by the company before the listing can be submitted',
+      );
+    }
+
+    if (listing.images.length === 0) {
+      throw new BadRequestException(
+        'Add at least one image before submitting the listing',
+      );
+    }
+
+    const [updated] = await this.prisma.$transaction([
+      this.prisma.listing.update({
+        where: { id },
+        data: { state: ListingState.PENDING_REVIEW, rejectionReason: null },
+        include: LISTING_INCLUDE,
+      }),
+      this.auditLogCreate(id, 'LISTING_SUBMITTED', user.id, listing.state, {
+        newStatus: ListingState.PENDING_REVIEW,
+      }),
+    ]);
+
+    return this.toResponse(updated);
+  }
+
+  /** Soft delete: the listing disappears everywhere but stays in the DB. */
+  async remove(
+    id: string,
+    user: ActiveUserData,
+  ): Promise<{ id: string; deletedAt: Date }> {
+    const author = await this.getAuthor(user);
+    const listing = await this.getOwnedListing(id, author);
+    const deletedAt = new Date();
+
+    await this.prisma.$transaction([
+      this.prisma.listing.update({ where: { id }, data: { deletedAt } }),
+      this.auditLogCreate(id, 'LISTING_ARCHIVED', user.id, listing.state, {
+        newStatus: 'ARCHIVED',
+      }),
+    ]);
+
+    return { id, deletedAt };
+  }
+
+  // ---------------------------------------------------------------------
+  // Gallery
+  // ---------------------------------------------------------------------
+
+  async addImage(
+    id: string,
+    dto: AddListingImageDto,
+    user: ActiveUserData,
+  ): Promise<ListingImageResponse[]> {
+    const author = await this.getAuthor(user);
+    await this.getOwnedListing(id, author);
+
+    return this.prisma.$transaction(async (tx) => {
+      const count = await tx.listingImage.count({ where: { listingId: id } });
+      if (count >= MAX_LISTING_IMAGES) {
+        throw new BadRequestException(
+          `A listing can have at most ${MAX_LISTING_IMAGES} images`,
+        );
+      }
+
+      const position =
+        dto.position === undefined || dto.position > count
+          ? count
+          : dto.position;
+
+      await tx.listingImage.updateMany({
+        where: { listingId: id, position: { gte: position } },
+        data: { position: { increment: 1 } },
+      });
+      await tx.listingImage.create({
+        data: { listingId: id, fileRef: dto.fileRef, position },
+      });
+
+      return this.getGallery(tx, id);
+    });
+  }
+
+  async reorderImages(
+    id: string,
+    dto: ReorderListingImagesDto,
+    user: ActiveUserData,
+  ): Promise<ListingImageResponse[]> {
+    const author = await this.getAuthor(user);
+    const listing = await this.getOwnedListing(id, author);
+
+    const currentIds = new Set(listing.images.map((image) => image.id));
+    const sameSet =
+      dto.imageIds.length === currentIds.size &&
+      dto.imageIds.every((imageId) => currentIds.has(imageId));
+
+    if (!sameSet) {
+      throw new BadRequestException(
+        'imageIds must list every image of this listing exactly once',
+      );
+    }
+
+    await this.prisma.$transaction(
+      dto.imageIds.map((imageId, position) =>
+        this.prisma.listingImage.update({
+          where: { id: imageId },
+          data: { position },
+        }),
+      ),
+    );
+
+    return this.getGallery(this.prisma, id);
+  }
+
+  async removeImage(
+    id: string,
+    imageId: string,
+    user: ActiveUserData,
+  ): Promise<ListingImageResponse[]> {
+    const author = await this.getAuthor(user);
+    const listing = await this.getOwnedListing(id, author);
+
+    const image = listing.images.find((img) => img.id === imageId);
+    if (!image) {
+      throw new NotFoundException('Image not found on this listing');
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      await tx.listingImage.delete({ where: { id: imageId } });
+      // Close the gap so positions stay 0..n-1
+      await tx.listingImage.updateMany({
+        where: { listingId: id, position: { gt: image.position } },
+        data: { position: { decrement: 1 } },
+      });
+      return this.getGallery(tx, id);
+    });
+  }
+
+  // ---------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------
+
+  private async paginate(
+    where: Prisma.ListingWhereInput,
+    page: number,
+    limit: number,
+    sortBy: string,
+    sortOrder: string,
+  ): Promise<PaginatedResult<ListingResponse>> {
+    const direction = sortOrder === 'ASC' ? 'asc' : 'desc';
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.listing.findMany({
+        where,
+        include: LISTING_INCLUDE,
+        // Tie-break on id so paging is stable when sort values repeat
+        orderBy: [{ [sortBy]: direction }, { id: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.listing.count({ where }),
+    ]);
+
+    return createPaginatedResponse(
+      items.map((listing) => this.toResponse(listing)),
+      total,
+      page,
+      limit,
+    );
+  }
+
+  private canView(
+    listing: ListingWithRelations,
+    viewer?: ActiveUserData,
+  ): boolean {
+    if (listing.state === ListingState.APPROVED) return true;
+    if (!viewer) return false;
+    return (
+      viewer.role === Role.ADMIN ||
+      listing.agent.userId === viewer.id ||
+      listing.company.userId === viewer.id
+    );
+  }
+
+  private async getAuthor(user: ActiveUserData): Promise<Author> {
+    if (user.role === Role.AGENT) {
+      const agent = await this.prisma.agent.findUnique({
+        where: { userId: user.id },
+        select: { id: true, companyId: true, verificationState: true },
+      });
+      if (!agent) {
+        throw new ForbiddenException('No agent profile found for this account');
+      }
+      return {
+        role: Role.AGENT,
+        agentId: agent.id,
+        companyId: agent.companyId,
+        verificationState: agent.verificationState,
+      };
+    }
+
+    if (user.role === Role.COMPANY) {
+      const company = await this.prisma.company.findUnique({
+        where: { userId: user.id },
+        select: { id: true, verificationState: true },
+      });
+      if (!company) {
+        throw new ForbiddenException(
+          'No company profile found for this account',
+        );
+      }
+      return {
+        role: Role.COMPANY,
+        companyId: company.id,
+        verificationState: company.verificationState,
+      };
+    }
+
+    throw new ForbiddenException('Only agents and companies manage listings');
+  }
+
+  /**
+   * Agents are always the agent on their own listings. Companies must pick
+   * an approved agent from their own roster.
+   */
+  private async resolveAgentId(
+    author: Author,
+    requestedAgentId?: string,
+  ): Promise<string> {
+    if (author.role === Role.AGENT) {
+      if (requestedAgentId && requestedAgentId !== author.agentId) {
+        throw new ForbiddenException(
+          'Agents cannot assign listings to another agent',
+        );
+      }
+      return author.agentId;
+    }
+
+    if (!requestedAgentId) {
+      throw new BadRequestException(
+        'agentId is required when a company creates a listing',
+      );
+    }
+
+    const agent = await this.prisma.agent.findFirst({
+      where: { id: requestedAgentId, companyId: author.companyId },
+      select: { id: true, verificationState: true },
+    });
+
+    if (!agent) {
+      throw new BadRequestException('agentId is not an agent of your company');
+    }
+    if (agent.verificationState !== VerificationState.APPROVED) {
+      throw new BadRequestException('The selected agent is not approved yet');
+    }
+
+    return agent.id;
+  }
+
+  /** Agents manage their own listings; companies manage all of theirs. */
+  private async getOwnedListing(
+    id: string,
+    author: Author,
+  ): Promise<ListingWithRelations> {
+    const listing = await this.prisma.listing.findFirst({
+      where: { id, deletedAt: null },
+      include: LISTING_INCLUDE,
+    });
+
+    if (!listing) {
+      throw new NotFoundException('Listing not found');
+    }
+
+    const owns =
+      author.role === Role.AGENT
+        ? listing.agentId === author.agentId
+        : listing.companyId === author.companyId;
+
+    if (!owns) {
+      throw new ForbiddenException('You can only manage your own listings');
+    }
+
+    return listing;
+  }
+
+  private changesReviewSensitiveFields(
+    listing: ListingWithRelations,
+    changes: Omit<UpdateListingDto, 'agentId'>,
+  ): boolean {
+    return REVIEW_SENSITIVE_FIELDS.some((field) => {
+      const next = changes[field];
+      if (next === undefined) return false;
+      const current = listing[field];
+      return current instanceof Prisma.Decimal
+        ? !current.equals(next as number)
+        : current !== next;
+    });
+  }
+
+  private getGallery(
+    client: Prisma.TransactionClient | PrismaService,
+    listingId: string,
+  ): Promise<ListingImageResponse[]> {
+    return client.listingImage.findMany({
+      where: { listingId },
+      orderBy: { position: 'asc' },
+      select: { id: true, fileRef: true, position: true },
+    });
+  }
+
+  private assertRange(
+    minField: string,
+    maxField: string,
+    min?: number,
+    max?: number,
+  ): void {
+    if (min !== undefined && max !== undefined && min > max) {
+      throw new BadRequestException(
+        `${minField} must be less than or equal to ${maxField}`,
+      );
+    }
+  }
+
+  private auditLogCreate(
+    listingId: string,
+    action: string,
+    actorId: string,
+    previousStatus: string,
+    extra: { newStatus?: string; reason?: string } = {},
+  ) {
+    return this.prisma.auditLog.create({
+      data: {
+        entityType: 'Listing',
+        entityId: listingId,
+        action,
+        actorId,
+        previousStatus,
+        ...extra,
+      },
+    });
+  }
+
+  private toResponse(listing: ListingWithRelations): ListingResponse {
+    const sizeM2 = listing.sizeM2.toNumber();
+    const totalPrice = listing.totalPrice.toNumber();
+
+    return {
+      id: listing.id,
+      title: listing.title,
+      description: listing.description,
+      propertyType: listing.propertyType,
+      city: listing.city,
+      subCity: listing.subCity,
+      areaOrAddress: listing.areaOrAddress,
+      bedrooms: listing.bedrooms,
+      bathrooms: listing.bathrooms,
+      sizeM2,
+      totalPrice,
+      pricePerM2:
+        sizeM2 > 0 ? Math.round((totalPrice / sizeM2) * 100) / 100 : 0,
+      currency: listing.currency,
+      paymentTerms: listing.paymentTerms,
+      finishingLevel: listing.finishingLevel,
+      state: listing.state,
+      rejectionReason: listing.rejectionReason,
+      reviewedAt: listing.reviewedAt,
+      createdAt: listing.createdAt,
+      updatedAt: listing.updatedAt,
+      images: listing.images,
+      agent: {
+        id: listing.agent.id,
+        fullName: listing.agent.user.fullName,
+        phone: listing.agent.user.phone,
+      },
+      company: {
+        id: listing.company.id,
+        legalName: listing.company.legalName,
+        contactEmail: listing.company.contactEmail,
+        contactPhone: listing.company.contactPhone,
+      },
+    };
   }
 }

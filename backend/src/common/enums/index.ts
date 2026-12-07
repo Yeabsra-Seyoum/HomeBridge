@@ -5,15 +5,6 @@ export enum Role {
   BUYER = 'BUYER',
 }
 
-export enum ListingStatus {
-  DRAFT = 'DRAFT',
-  PENDING_REVIEW = 'PENDING_REVIEW',
-  ACTIVE = 'ACTIVE',
-  RESERVED = 'RESERVED',
-  SOLD = 'SOLD',
-  ARCHIVED = 'ARCHIVED',
-}
-
 export enum ContractStatus {
   DRAFT = 'DRAFT',
   PENDING_SIGNATURES = 'PENDING_SIGNATURES',

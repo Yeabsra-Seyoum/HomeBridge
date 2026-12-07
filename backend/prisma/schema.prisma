@@ -206,6 +206,8 @@ model Listing {
   reviewedAt      DateTime?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
+  // Set when the author archives the listing (soft delete)
+  deletedAt       DateTime?
 
   // Relationships
   company               Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
@@ -224,6 +226,7 @@ model Listing {
   @@index([state])
   @@index([propertyType])
   @@index([city, subCity])
+  @@index([deletedAt])
   @@map("listings")
 }
 

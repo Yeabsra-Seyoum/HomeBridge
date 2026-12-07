@@ -1,4 +1,7 @@
-import { PartialType } from '@nestjs/swagger';
+import { OmitType, PartialType } from '@nestjs/swagger';
 import { CreateListingDto } from './create-listing.dto';
 
-export class UpdateListingDto extends PartialType(CreateListingDto) {}
+// Images are managed through the /listings/:id/images endpoints
+export class UpdateListingDto extends PartialType(
+  OmitType(CreateListingDto, ['images'] as const),
+) {}

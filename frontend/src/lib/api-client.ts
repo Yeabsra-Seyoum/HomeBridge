@@ -3,7 +3,7 @@ import type { ApiError, ApiErrorCode, ApiResponse } from '../types/api';
 // HTTP transport only: it attaches the token, unwraps the backend envelope and
 // turns every failure into an ApiError. It never signs out, shows a toast or
 // navigates; the onUnauthorized callback lets the UI decide what to do.
-// No React or Clerk imports, so it runs on the server, in the browser and in
+// No React or auth-library imports, so it runs on the server, in the browser and in
 // tests with a fake token source.
 
 export type GetToken = (options?: {
@@ -128,9 +128,8 @@ export function createApiClient({
       const token = getToken ? await getToken() : null;
       response = await send(method, path, body, options, token);
 
-      // Clerk session tokens live about 60 s, so a request can leave just as
-      // its token expires. Retry once with a fresh token before treating the
-      // session as over.
+      // A token can expire (or be revoked) while a request is in flight.
+      // Retry once with a fresh token before treating the session as over.
       if (response.status === 401 && getToken) {
         const freshToken = await getToken({ skipCache: true });
         if (freshToken) {

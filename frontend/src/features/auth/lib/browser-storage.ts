@@ -1,9 +1,8 @@
 // Every browser-storage key HomeBridge auth and onboarding use, in one place,
-// so logout can clear them. No passwords, codes or tokens are ever stored.
+// so logout can clear them. No passwords or tokens are ever stored here; the session lives in
+// httpOnly cookies.
 
 export const STORAGE_KEYS = {
-  // When the "Resend code" link unlocks again (epoch ms). Not sensitive.
-  resendAt: 'hb:otp-resend-at',
   // Onboarding answers in progress, per user, for refresh recovery only.
   onboardingDraft: (userId: string) => `hb:onboarding:${userId}`,
   // Saved preferences read by the For You page (existing key).

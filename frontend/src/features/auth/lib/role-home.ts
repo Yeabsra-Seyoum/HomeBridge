@@ -4,8 +4,8 @@ import { safeNext } from './safe-next.ts';
 export const ROLE_HOME: Record<Role, string> = {
   BUYER: '/recommendations',
   AGENT: '/agent/listings',
-  COMPANY_ADMIN: '/company/listings',
-  SYSTEM_ADMIN: '/admin/listings',
+  COMPANY: '/company/listings',
+  ADMIN: '/admin/listings',
 };
 
 // The path each role's own pages live under. Used by the route guard.
@@ -19,11 +19,11 @@ export const ROLE_AREA: Record<Role, string[]> = {
     '/preferences',
   ],
   AGENT: ['/agent'],
-  COMPANY_ADMIN: ['/company'],
-  SYSTEM_ADMIN: ['/admin'],
+  COMPANY: ['/company'],
+  ADMIN: ['/admin'],
 };
 
-// Where a signed-in user goes after sign-up, login or Google:
+// Where a signed-in user goes after sign-up or login:
 // a safe ?next= wins, then onboarding for buyers who haven't done it, then the
 // role's home.
 export function destinationAfterAuth(

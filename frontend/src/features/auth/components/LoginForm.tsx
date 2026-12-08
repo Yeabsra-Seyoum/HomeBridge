@@ -1,26 +1,27 @@
 'use client';
 
-import { useAuth as useClerkAuth, useSignIn } from '@clerk/nextjs';
-import { ArrowLeft, Lock, Mail } from 'lucide-react';
+import { Lock, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
+import { useAuthContext } from '@/providers/AuthProvider';
+import { login } from '../actions/auth';
 import { loginSchema, type LoginValues } from '../schemas/login';
-import { mapClerkError, type AuthErrorView } from '../lib/clerk-errors';
+import {
+  GENERIC_ERROR,
+  mapAuthError,
+  type AuthErrorView,
+} from '../lib/auth-errors';
 import {
   fieldErrorsFrom,
   focusFirstError,
   type FieldErrors,
 } from '../lib/form-errors';
-import { navigateTo } from '../lib/finalize';
+import { destinationAfterAuth } from '../lib/role-home';
 import { safeNext } from '../lib/safe-next';
-import { markCodeSent } from '../hooks/useResendTimer';
 import { AuthField, PasswordField } from './AuthField';
 import { AuthShell } from './AuthShell';
-import { CodeStep } from './CodeStep';
 import { FormBanner } from './FormBanner';
-import { GoogleButton } from './GoogleButton';
-import { OrDivider } from './OrDivider';
 import { SubmitButton } from './SubmitButton';
 
 type Field = keyof LoginValues;
@@ -30,14 +31,10 @@ const fieldId = (field: Field) => `login-${field}`;
 type Banner = Extract<AuthErrorView, { type: 'banner' }>;
 
 export function LoginForm() {
-  const { signIn } = useSignIn();
-  const { isLoaded } = useClerkAuth();
   const router = useRouter();
+  const { reload } = useAuthContext();
   const searchParams = useSearchParams();
   const next = safeNext(searchParams.get('next'));
-  const continuePath = next
-    ? `/continue?next=${encodeURIComponent(next)}`
-    : '/continue';
 
   const [values, setValues] = useState<LoginValues>({
     email: searchParams.get('email') ?? '',
@@ -46,12 +43,7 @@ export function LoginForm() {
   const [errors, setErrors] = useState<FieldErrors<Field>>({});
   const [banner, setBanner] = useState<Banner>();
   const [submitting, setSubmitting] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
-  // New device: Clerk asks for an emailed code before finishing the login.
-  const [codeStep, setCodeStep] = useState(false);
   const passwordRef = useRef<HTMLInputElement>(null);
-
-  const busy = submitting || googleLoading;
 
   function update(field: Field, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -82,14 +74,9 @@ export function LoginForm() {
     focusFirstError(FIELD_ORDER, nextErrors, fieldId);
   }
 
-  async function finish() {
-    if (!signIn) return;
-    await signIn.finalize({ navigate: navigateTo(router, continuePath) });
-  }
-
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy) return;
+    if (submitting) return;
     setBanner(undefined);
 
     const parsed = loginSchema.safeParse(values);
@@ -100,114 +87,22 @@ export function LoginForm() {
       return;
     }
     setErrors({});
-    if (!isLoaded || !signIn) {
-      setBanner({
-        type: 'banner',
-        kind: 'generic',
-        message: 'Still loading. Try again in a moment.',
-      });
-      return;
-    }
-
     setSubmitting(true);
-    const { error } = await signIn.password({
-      identifier: parsed.data.email,
-      password: parsed.data.password,
-    });
-    if (error) {
-      setSubmitting(false);
-      fail(mapClerkError(error, 'sign-in'));
-      return;
-    }
 
-    if (signIn.status === 'complete') {
-      await finish();
-      return;
-    }
-
-    const emailCode =
-      (signIn.status === 'needs_client_trust' ||
-        signIn.status === 'needs_second_factor') &&
-      signIn.supportedSecondFactors.some(
-        (factor) => factor.strategy === 'email_code',
-      );
-    if (emailCode) {
-      const sent = await signIn.mfa.sendEmailCode();
-      setSubmitting(false);
-      if (sent.error) {
-        fail(mapClerkError(sent.error, 'sign-in'));
+    try {
+      const result = await login(parsed.data);
+      if (!result.ok) {
+        setSubmitting(false);
+        fail(mapAuthError(result.error, 'sign-in'));
         return;
       }
-      markCodeSent();
-      setCodeStep(true);
-      return;
+      await reload();
+      router.replace(destinationAfterAuth(result.account, next));
+      router.refresh();
+    } catch {
+      setSubmitting(false);
+      fail({ type: 'banner', kind: 'generic', message: GENERIC_ERROR });
     }
-
-    // Other second factors (authenticator apps, SMS) aren't offered to buyers.
-    setSubmitting(false);
-    fail({
-      type: 'banner',
-      kind: 'generic',
-      message:
-        "This account needs a sign-in step we don't support here yet. Contact support.",
-    });
-  }
-
-  async function continueWithGoogle() {
-    if (busy || !signIn) return;
-    setBanner(undefined);
-    setGoogleLoading(true);
-    const { error } = await signIn.sso({
-      strategy: 'oauth_google',
-      redirectUrl: continuePath,
-      redirectCallbackUrl: next
-        ? `/sso-callback?next=${encodeURIComponent(next)}`
-        : '/sso-callback',
-    });
-    if (error) {
-      setGoogleLoading(false);
-      fail(mapClerkError(error, 'sign-in'));
-    }
-  }
-
-  if (codeStep && signIn) {
-    return (
-      <AuthShell>
-        <button
-          type="button"
-          onClick={() => {
-            setCodeStep(false);
-            setSubmitting(false);
-          }}
-          className="mb-6 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-base-content/65 hover:text-primary"
-        >
-          <ArrowLeft size={16} aria-hidden /> Back to log in
-        </button>
-        <CodeStep
-          email={values.email}
-          title="Check your email"
-          intro={
-            <>
-              This device is new to us, so we sent a 6-digit code to{' '}
-              <strong className="font-semibold text-base-content">
-                {values.email}
-              </strong>
-              .
-            </>
-          }
-          submitLabel="Verify and log in"
-          verify={async (code) => {
-            const { error } = await signIn.mfa.verifyEmailCode({ code });
-            if (error) return error;
-            return signIn.status === 'complete'
-              ? null
-              : new Error(`Sign-in is ${signIn.status}`);
-          }}
-          resend={async () => (await signIn.mfa.sendEmailCode()).error}
-          onVerified={finish}
-        />
-      </AuthShell>
-    );
   }
 
   return (
@@ -222,36 +117,9 @@ export function LoginForm() {
       <div className="mt-7 grid gap-5">
         {banner && (
           <FormBanner title={banner.message}>
-            {banner.kind === 'wrong-credentials' && (
-              <>
-                Check them and try again, or{' '}
-                <Link
-                  href={`/forgot-password?email=${encodeURIComponent(values.email.trim())}`}
-                  className="font-semibold text-error underline"
-                >
-                  reset your password
-                </Link>
-                .
-              </>
-            )}
-            {banner.kind === 'google-only' && (
-              <button
-                type="button"
-                className="font-semibold text-error underline"
-                onClick={() => void continueWithGoogle()}
-              >
-                Continue with Google
-              </button>
-            )}
+            {banner.kind === 'wrong-credentials' && 'Check them and try again.'}
           </FormBanner>
         )}
-
-        <GoogleButton
-          onClick={() => void continueWithGoogle()}
-          loading={googleLoading}
-          disabled={busy || !isLoaded}
-        />
-        <OrDivider label="or log in with email" />
 
         <form noValidate onSubmit={submit} className="grid gap-4">
           <AuthField
@@ -265,7 +133,7 @@ export function LoginForm() {
             value={values.email}
             error={errors.email}
             invalid={banner?.kind === 'wrong-credentials'}
-            readOnly={busy}
+            readOnly={submitting}
             onChange={(event) => update('email', event.target.value)}
             onBlur={() => blur('email')}
           />
@@ -273,30 +141,19 @@ export function LoginForm() {
             ref={passwordRef}
             id={fieldId('password')}
             label="Password"
-            labelAside={
-              <Link
-                href={`/forgot-password${values.email.trim() ? `?email=${encodeURIComponent(values.email.trim())}` : ''}`}
-                className="text-sm font-semibold text-primary hover:underline"
-              >
-                Forgot password?
-              </Link>
-            }
             autoComplete="current-password"
             icon={Lock}
             value={values.password}
             error={errors.password}
             invalid={banner?.kind === 'wrong-credentials'}
-            readOnly={busy}
+            readOnly={submitting}
             onChange={(event) => update('password', event.target.value)}
           />
 
-          <div id="clerk-captcha" />
-
           <SubmitButton
             arrow={false}
-            // Until Clerk has loaded the button waits instead of failing.
-            loading={submitting || !isLoaded}
-            loadingLabel={isLoaded ? 'Logging in…' : 'Loading…'}
+            loading={submitting}
+            loadingLabel="Logging in…"
           >
             Log in
           </SubmitButton>

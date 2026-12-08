@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { AuthLogo } from '@/features/auth/components/AuthLogo';
 import { FormBanner } from '@/features/auth/components/FormBanner';
-import { completeOnboarding } from '@/features/auth/actions/account';
+import { completeOnboarding } from '@/features/auth/actions/auth';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useApiClient } from '@/providers/AuthProvider';
 import { setPreferences } from '../../lib/preferences-store';

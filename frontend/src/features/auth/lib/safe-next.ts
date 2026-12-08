@@ -3,13 +3,7 @@
 // ("//evil.com", "/\\evil.com", "https://…", "javascript:…") and paths that
 // would land back on the auth screens.
 
-const AUTH_PATHS = [
-  '/login',
-  '/register',
-  '/forgot-password',
-  '/sso-callback',
-  '/continue',
-];
+const AUTH_PATHS = ['/login', '/register'];
 
 export function safeNext(next: string | null | undefined): string | null {
   if (!next || typeof next !== 'string') return null;

@@ -36,8 +36,6 @@ test('rejects auth screens so login never loops back to itself', () => {
     '/login',
     '/login?next=/saved',
     '/register/buyer',
-    '/continue',
-    '/sso-callback',
     '/LOGIN',
   ]) {
     assert.equal(safeNext(value), null);
@@ -71,15 +69,12 @@ test('destination: other roles go to their own home and never to onboarding', ()
     '/agent/listings',
   );
   assert.equal(
-    destinationAfterAuth(
-      { role: 'COMPANY_ADMIN', onboardingComplete: false },
-      null,
-    ),
+    destinationAfterAuth({ role: 'COMPANY', onboardingComplete: false }, null),
     '/company/listings',
   );
   assert.equal(
     destinationAfterAuth(
-      { role: 'SYSTEM_ADMIN', onboardingComplete: false },
+      { role: 'ADMIN', onboardingComplete: false },
       'https://evil.com',
     ),
     '/admin/listings',

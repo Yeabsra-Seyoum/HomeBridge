@@ -1,30 +1,38 @@
-export const ROLES = [
-  'BUYER',
-  'AGENT',
-  'COMPANY_ADMIN',
-  'SYSTEM_ADMIN',
-] as const;
+// Roles exactly as the NestJS backend names them (backend Role enum).
+export const ROLES = ['BUYER', 'AGENT', 'COMPANY', 'ADMIN'] as const;
 
 export type Role = (typeof ROLES)[number];
 
-// Which registration flow a user started from. Stored in Clerk's
-// unsafeMetadata, so the client can change it. It is only ever used to
-// *skip* giving the BUYER role, never to grant one.
-export type SignupIntent = 'BUYER' | 'AGENT' | 'COMPANY';
+export function isRole(value: unknown): value is Role {
+  return (
+    typeof value === 'string' && (ROLES as readonly string[]).includes(value)
+  );
+}
 
 export type AuthUser = {
   id: string;
   email: string;
+  fullName: string;
   firstName: string;
   lastName: string;
+  phone?: string | null;
   imageUrl?: string;
   role: Role | null;
 };
 
 export type AuthStatus = 'loading' | 'authed' | 'guest';
 
-// What the server-side role bootstrap reports back after a fresh read.
+// Where a signed-in user stands, used to pick their landing page.
 export type AccountState = {
   role: Role | null;
   onboardingComplete: boolean;
 };
+
+// What /api/auth/session returns to the browser.
+export type SessionPayload =
+  | {
+      user: AuthUser;
+      accessToken: string;
+      onboardingComplete: boolean;
+    }
+  | { user: null; accessToken: null; onboardingComplete: false };

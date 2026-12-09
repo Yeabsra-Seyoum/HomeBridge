@@ -65,7 +65,8 @@ export const ModelName = {
   ContractSignature: 'ContractSignature',
   Payment: 'Payment',
   AuditLog: 'AuditLog',
-  RecommendationRating: 'RecommendationRating'
+  RecommendationRating: 'RecommendationRating',
+  MediaAsset: 'MediaAsset'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -306,6 +307,22 @@ export const RecommendationRatingScalarFieldEnum = {
 } as const
 
 export type RecommendationRatingScalarFieldEnum = (typeof RecommendationRatingScalarFieldEnum)[keyof typeof RecommendationRatingScalarFieldEnum]
+
+
+export const MediaAssetScalarFieldEnum = {
+  id: 'id',
+  ownerId: 'ownerId',
+  category: 'category',
+  provider: 'provider',
+  storageKey: 'storageKey',
+  publicUrl: 'publicUrl',
+  originalName: 'originalName',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  createdAt: 'createdAt'
+} as const
+
+export type MediaAssetScalarFieldEnum = (typeof MediaAssetScalarFieldEnum)[keyof typeof MediaAssetScalarFieldEnum]
 
 
 export const SortOrder = {

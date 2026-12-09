@@ -228,6 +228,7 @@ export type UserWhereInput = {
   contractSignatures?: Prisma.ContractSignatureListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   recommendationRatings?: Prisma.RecommendationRatingListRelationFilter
+  mediaAssets?: Prisma.MediaAssetListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -254,6 +255,7 @@ export type UserOrderByWithRelationInput = {
   contractSignatures?: Prisma.ContractSignatureOrderByRelationAggregateInput
   payments?: Prisma.PaymentOrderByRelationAggregateInput
   recommendationRatings?: Prisma.RecommendationRatingOrderByRelationAggregateInput
+  mediaAssets?: Prisma.MediaAssetOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -283,6 +285,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   contractSignatures?: Prisma.ContractSignatureListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   recommendationRatings?: Prisma.RecommendationRatingListRelationFilter
+  mediaAssets?: Prisma.MediaAssetListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -339,6 +342,7 @@ export type UserCreateInput = {
   contractSignatures?: Prisma.ContractSignatureCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -365,6 +369,7 @@ export type UserUncheckedCreateInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUpdateInput = {
@@ -391,6 +396,7 @@ export type UserUpdateInput = {
   contractSignatures?: Prisma.ContractSignatureUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -417,6 +423,7 @@ export type UserUncheckedUpdateInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -723,6 +730,20 @@ export type UserUpdateOneRequiredWithoutRecommendationRatingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRecommendationRatingsInput, Prisma.UserUpdateWithoutRecommendationRatingsInput>, Prisma.UserUncheckedUpdateWithoutRecommendationRatingsInput>
 }
 
+export type UserCreateNestedOneWithoutMediaAssetsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMediaAssetsInput, Prisma.UserUncheckedCreateWithoutMediaAssetsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMediaAssetsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutMediaAssetsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMediaAssetsInput, Prisma.UserUncheckedCreateWithoutMediaAssetsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMediaAssetsInput
+  upsert?: Prisma.UserUpsertWithoutMediaAssetsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMediaAssetsInput, Prisma.UserUpdateWithoutMediaAssetsInput>, Prisma.UserUncheckedUpdateWithoutMediaAssetsInput>
+}
+
 export type UserCreateWithoutCompanyInput = {
   id?: string
   email: string
@@ -746,6 +767,7 @@ export type UserCreateWithoutCompanyInput = {
   contractSignatures?: Prisma.ContractSignatureCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutCompanyInput = {
@@ -771,6 +793,7 @@ export type UserUncheckedCreateWithoutCompanyInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutCompanyInput = {
@@ -801,6 +824,7 @@ export type UserCreateWithoutDecidedCompaniesInput = {
   contractSignatures?: Prisma.ContractSignatureCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutDecidedCompaniesInput = {
@@ -826,6 +850,7 @@ export type UserUncheckedCreateWithoutDecidedCompaniesInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutDecidedCompaniesInput = {
@@ -867,6 +892,7 @@ export type UserUpdateWithoutCompanyInput = {
   contractSignatures?: Prisma.ContractSignatureUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCompanyInput = {
@@ -892,6 +918,7 @@ export type UserUncheckedUpdateWithoutCompanyInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUpsertWithoutDecidedCompaniesInput = {
@@ -928,6 +955,7 @@ export type UserUpdateWithoutDecidedCompaniesInput = {
   contractSignatures?: Prisma.ContractSignatureUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDecidedCompaniesInput = {
@@ -953,6 +981,7 @@ export type UserUncheckedUpdateWithoutDecidedCompaniesInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutAgentInput = {
@@ -978,6 +1007,7 @@ export type UserCreateWithoutAgentInput = {
   contractSignatures?: Prisma.ContractSignatureCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutAgentInput = {
@@ -1003,6 +1033,7 @@ export type UserUncheckedCreateWithoutAgentInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutAgentInput = {
@@ -1044,6 +1075,7 @@ export type UserUpdateWithoutAgentInput = {
   contractSignatures?: Prisma.ContractSignatureUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAgentInput = {
@@ -1069,6 +1101,7 @@ export type UserUncheckedUpdateWithoutAgentInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutBuyerPreferenceInput = {
@@ -1094,6 +1127,7 @@ export type UserCreateWithoutBuyerPreferenceInput = {
   contractSignatures?: Prisma.ContractSignatureCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutBuyerPreferenceInput = {
@@ -1119,6 +1153,7 @@ export type UserUncheckedCreateWithoutBuyerPreferenceInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutBuyerPreferenceInput = {
@@ -1160,6 +1195,7 @@ export type UserUpdateWithoutBuyerPreferenceInput = {
   contractSignatures?: Prisma.ContractSignatureUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBuyerPreferenceInput = {
@@ -1185,6 +1221,7 @@ export type UserUncheckedUpdateWithoutBuyerPreferenceInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutReviewedListingsInput = {
@@ -1210,6 +1247,7 @@ export type UserCreateWithoutReviewedListingsInput = {
   contractSignatures?: Prisma.ContractSignatureCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutReviewedListingsInput = {
@@ -1235,6 +1273,7 @@ export type UserUncheckedCreateWithoutReviewedListingsInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutReviewedListingsInput = {
@@ -1276,6 +1315,7 @@ export type UserUpdateWithoutReviewedListingsInput = {
   contractSignatures?: Prisma.ContractSignatureUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedListingsInput = {
@@ -1301,6 +1341,7 @@ export type UserUncheckedUpdateWithoutReviewedListingsInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutSavedListingsInput = {
@@ -1326,6 +1367,7 @@ export type UserCreateWithoutSavedListingsInput = {
   contractSignatures?: Prisma.ContractSignatureCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutSavedListingsInput = {
@@ -1351,6 +1393,7 @@ export type UserUncheckedCreateWithoutSavedListingsInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutSavedListingsInput = {
@@ -1392,6 +1435,7 @@ export type UserUpdateWithoutSavedListingsInput = {
   contractSignatures?: Prisma.ContractSignatureUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSavedListingsInput = {
@@ -1417,6 +1461,7 @@ export type UserUncheckedUpdateWithoutSavedListingsInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutActivityEventsInput = {
@@ -1442,6 +1487,7 @@ export type UserCreateWithoutActivityEventsInput = {
   contractSignatures?: Prisma.ContractSignatureCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutActivityEventsInput = {
@@ -1467,6 +1513,7 @@ export type UserUncheckedCreateWithoutActivityEventsInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutActivityEventsInput = {
@@ -1508,6 +1555,7 @@ export type UserUpdateWithoutActivityEventsInput = {
   contractSignatures?: Prisma.ContractSignatureUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActivityEventsInput = {
@@ -1533,6 +1581,7 @@ export type UserUncheckedUpdateWithoutActivityEventsInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutBuyerConversationsInput = {
@@ -1558,6 +1607,7 @@ export type UserCreateWithoutBuyerConversationsInput = {
   contractSignatures?: Prisma.ContractSignatureCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutBuyerConversationsInput = {
@@ -1583,6 +1633,7 @@ export type UserUncheckedCreateWithoutBuyerConversationsInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutBuyerConversationsInput = {
@@ -1624,6 +1675,7 @@ export type UserUpdateWithoutBuyerConversationsInput = {
   contractSignatures?: Prisma.ContractSignatureUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBuyerConversationsInput = {
@@ -1649,6 +1701,7 @@ export type UserUncheckedUpdateWithoutBuyerConversationsInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutSentMessagesInput = {
@@ -1674,6 +1727,7 @@ export type UserCreateWithoutSentMessagesInput = {
   contractSignatures?: Prisma.ContractSignatureCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutSentMessagesInput = {
@@ -1699,6 +1753,7 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutSentMessagesInput = {
@@ -1740,6 +1795,7 @@ export type UserUpdateWithoutSentMessagesInput = {
   contractSignatures?: Prisma.ContractSignatureUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentMessagesInput = {
@@ -1765,6 +1821,7 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutBuyerContractsInput = {
@@ -1790,6 +1847,7 @@ export type UserCreateWithoutBuyerContractsInput = {
   contractSignatures?: Prisma.ContractSignatureCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutBuyerContractsInput = {
@@ -1815,6 +1873,7 @@ export type UserUncheckedCreateWithoutBuyerContractsInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutBuyerContractsInput = {
@@ -1856,6 +1915,7 @@ export type UserUpdateWithoutBuyerContractsInput = {
   contractSignatures?: Prisma.ContractSignatureUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBuyerContractsInput = {
@@ -1881,6 +1941,7 @@ export type UserUncheckedUpdateWithoutBuyerContractsInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutContractSignaturesInput = {
@@ -1906,6 +1967,7 @@ export type UserCreateWithoutContractSignaturesInput = {
   buyerContracts?: Prisma.ContractCreateNestedManyWithoutBuyerInput
   payments?: Prisma.PaymentCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutContractSignaturesInput = {
@@ -1931,6 +1993,7 @@ export type UserUncheckedCreateWithoutContractSignaturesInput = {
   buyerContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutBuyerInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutContractSignaturesInput = {
@@ -1972,6 +2035,7 @@ export type UserUpdateWithoutContractSignaturesInput = {
   buyerContracts?: Prisma.ContractUpdateManyWithoutBuyerNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutContractSignaturesInput = {
@@ -1997,6 +2061,7 @@ export type UserUncheckedUpdateWithoutContractSignaturesInput = {
   buyerContracts?: Prisma.ContractUncheckedUpdateManyWithoutBuyerNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutPaymentsInput = {
@@ -2022,6 +2087,7 @@ export type UserCreateWithoutPaymentsInput = {
   buyerContracts?: Prisma.ContractCreateNestedManyWithoutBuyerInput
   contractSignatures?: Prisma.ContractSignatureCreateNestedManyWithoutSignerInput
   recommendationRatings?: Prisma.RecommendationRatingCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutPaymentsInput = {
@@ -2047,6 +2113,7 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   buyerContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutBuyerInput
   contractSignatures?: Prisma.ContractSignatureUncheckedCreateNestedManyWithoutSignerInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutPaymentsInput = {
@@ -2088,6 +2155,7 @@ export type UserUpdateWithoutPaymentsInput = {
   buyerContracts?: Prisma.ContractUpdateManyWithoutBuyerNestedInput
   contractSignatures?: Prisma.ContractSignatureUpdateManyWithoutSignerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaymentsInput = {
@@ -2113,6 +2181,7 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   buyerContracts?: Prisma.ContractUncheckedUpdateManyWithoutBuyerNestedInput
   contractSignatures?: Prisma.ContractSignatureUncheckedUpdateManyWithoutSignerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -2138,6 +2207,7 @@ export type UserCreateWithoutAuditLogsInput = {
   contractSignatures?: Prisma.ContractSignatureCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -2163,6 +2233,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutBuyerInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -2204,6 +2275,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   contractSignatures?: Prisma.ContractSignatureUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -2229,6 +2301,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   contractSignatures?: Prisma.ContractSignatureUncheckedUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutBuyerNestedInput
   recommendationRatings?: Prisma.RecommendationRatingUncheckedUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutRecommendationRatingsInput = {
@@ -2254,6 +2327,7 @@ export type UserCreateWithoutRecommendationRatingsInput = {
   buyerContracts?: Prisma.ContractCreateNestedManyWithoutBuyerInput
   contractSignatures?: Prisma.ContractSignatureCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutRecommendationRatingsInput = {
@@ -2279,6 +2353,7 @@ export type UserUncheckedCreateWithoutRecommendationRatingsInput = {
   buyerContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutBuyerInput
   contractSignatures?: Prisma.ContractSignatureUncheckedCreateNestedManyWithoutSignerInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutBuyerInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutRecommendationRatingsInput = {
@@ -2320,6 +2395,7 @@ export type UserUpdateWithoutRecommendationRatingsInput = {
   buyerContracts?: Prisma.ContractUpdateManyWithoutBuyerNestedInput
   contractSignatures?: Prisma.ContractSignatureUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRecommendationRatingsInput = {
@@ -2345,6 +2421,127 @@ export type UserUncheckedUpdateWithoutRecommendationRatingsInput = {
   buyerContracts?: Prisma.ContractUncheckedUpdateManyWithoutBuyerNestedInput
   contractSignatures?: Prisma.ContractSignatureUncheckedUpdateManyWithoutSignerNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutBuyerNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerNestedInput
+}
+
+export type UserCreateWithoutMediaAssetsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  fullName: string
+  phone?: string | null
+  role?: $Enums.Role
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  company?: Prisma.CompanyCreateNestedOneWithoutUserInput
+  agent?: Prisma.AgentCreateNestedOneWithoutUserInput
+  buyerPreference?: Prisma.BuyerPreferenceCreateNestedOneWithoutBuyerInput
+  decidedCompanies?: Prisma.CompanyCreateNestedManyWithoutAdminDeciderInput
+  reviewedListings?: Prisma.ListingCreateNestedManyWithoutReviewerInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  savedListings?: Prisma.SavedListingCreateNestedManyWithoutBuyerInput
+  activityEvents?: Prisma.ActivityEventCreateNestedManyWithoutBuyerInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  buyerContracts?: Prisma.ContractCreateNestedManyWithoutBuyerInput
+  contractSignatures?: Prisma.ContractSignatureCreateNestedManyWithoutSignerInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutBuyerInput
+  recommendationRatings?: Prisma.RecommendationRatingCreateNestedManyWithoutBuyerInput
+}
+
+export type UserUncheckedCreateWithoutMediaAssetsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  fullName: string
+  phone?: string | null
+  role?: $Enums.Role
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
+  agent?: Prisma.AgentUncheckedCreateNestedOneWithoutUserInput
+  buyerPreference?: Prisma.BuyerPreferenceUncheckedCreateNestedOneWithoutBuyerInput
+  decidedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutAdminDeciderInput
+  reviewedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutReviewerInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  savedListings?: Prisma.SavedListingUncheckedCreateNestedManyWithoutBuyerInput
+  activityEvents?: Prisma.ActivityEventUncheckedCreateNestedManyWithoutBuyerInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  buyerContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutBuyerInput
+  contractSignatures?: Prisma.ContractSignatureUncheckedCreateNestedManyWithoutSignerInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutBuyerInput
+  recommendationRatings?: Prisma.RecommendationRatingUncheckedCreateNestedManyWithoutBuyerInput
+}
+
+export type UserCreateOrConnectWithoutMediaAssetsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMediaAssetsInput, Prisma.UserUncheckedCreateWithoutMediaAssetsInput>
+}
+
+export type UserUpsertWithoutMediaAssetsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMediaAssetsInput, Prisma.UserUncheckedUpdateWithoutMediaAssetsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMediaAssetsInput, Prisma.UserUncheckedCreateWithoutMediaAssetsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMediaAssetsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMediaAssetsInput, Prisma.UserUncheckedUpdateWithoutMediaAssetsInput>
+}
+
+export type UserUpdateWithoutMediaAssetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
+  agent?: Prisma.AgentUpdateOneWithoutUserNestedInput
+  buyerPreference?: Prisma.BuyerPreferenceUpdateOneWithoutBuyerNestedInput
+  decidedCompanies?: Prisma.CompanyUpdateManyWithoutAdminDeciderNestedInput
+  reviewedListings?: Prisma.ListingUpdateManyWithoutReviewerNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  savedListings?: Prisma.SavedListingUpdateManyWithoutBuyerNestedInput
+  activityEvents?: Prisma.ActivityEventUpdateManyWithoutBuyerNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  buyerContracts?: Prisma.ContractUpdateManyWithoutBuyerNestedInput
+  contractSignatures?: Prisma.ContractSignatureUpdateManyWithoutSignerNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutBuyerNestedInput
+  recommendationRatings?: Prisma.RecommendationRatingUpdateManyWithoutBuyerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMediaAssetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
+  agent?: Prisma.AgentUncheckedUpdateOneWithoutUserNestedInput
+  buyerPreference?: Prisma.BuyerPreferenceUncheckedUpdateOneWithoutBuyerNestedInput
+  decidedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutAdminDeciderNestedInput
+  reviewedListings?: Prisma.ListingUncheckedUpdateManyWithoutReviewerNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  savedListings?: Prisma.SavedListingUncheckedUpdateManyWithoutBuyerNestedInput
+  activityEvents?: Prisma.ActivityEventUncheckedUpdateManyWithoutBuyerNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  buyerContracts?: Prisma.ContractUncheckedUpdateManyWithoutBuyerNestedInput
+  contractSignatures?: Prisma.ContractSignatureUncheckedUpdateManyWithoutSignerNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutBuyerNestedInput
+  recommendationRatings?: Prisma.RecommendationRatingUncheckedUpdateManyWithoutBuyerNestedInput
 }
 
 
@@ -2364,6 +2561,7 @@ export type UserCountOutputType = {
   contractSignatures: number
   payments: number
   recommendationRatings: number
+  mediaAssets: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2378,6 +2576,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   contractSignatures?: boolean | UserCountOutputTypeCountContractSignaturesArgs
   payments?: boolean | UserCountOutputTypeCountPaymentsArgs
   recommendationRatings?: boolean | UserCountOutputTypeCountRecommendationRatingsArgs
+  mediaAssets?: boolean | UserCountOutputTypeCountMediaAssetsArgs
 }
 
 /**
@@ -2467,6 +2666,13 @@ export type UserCountOutputTypeCountRecommendationRatingsArgs<ExtArgs extends ru
   where?: Prisma.RecommendationRatingWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMediaAssetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MediaAssetWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2492,6 +2698,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   contractSignatures?: boolean | Prisma.User$contractSignaturesArgs<ExtArgs>
   payments?: boolean | Prisma.User$paymentsArgs<ExtArgs>
   recommendationRatings?: boolean | Prisma.User$recommendationRatingsArgs<ExtArgs>
+  mediaAssets?: boolean | Prisma.User$mediaAssetsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2547,6 +2754,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   contractSignatures?: boolean | Prisma.User$contractSignaturesArgs<ExtArgs>
   payments?: boolean | Prisma.User$paymentsArgs<ExtArgs>
   recommendationRatings?: boolean | Prisma.User$recommendationRatingsArgs<ExtArgs>
+  mediaAssets?: boolean | Prisma.User$mediaAssetsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2569,6 +2777,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     contractSignatures: Prisma.$ContractSignaturePayload<ExtArgs>[]
     payments: Prisma.$PaymentPayload<ExtArgs>[]
     recommendationRatings: Prisma.$RecommendationRatingPayload<ExtArgs>[]
+    mediaAssets: Prisma.$MediaAssetPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2988,6 +3197,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   contractSignatures<T extends Prisma.User$contractSignaturesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$contractSignaturesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContractSignaturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payments<T extends Prisma.User$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recommendationRatings<T extends Prisma.User$recommendationRatingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$recommendationRatingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecommendationRatingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mediaAssets<T extends Prisma.User$mediaAssetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$mediaAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MediaAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3737,6 +3947,30 @@ export type User$recommendationRatingsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.RecommendationRatingScalarFieldEnum | Prisma.RecommendationRatingScalarFieldEnum[]
+}
+
+/**
+ * User.mediaAssets
+ */
+export type User$mediaAssetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MediaAsset
+   */
+  select?: Prisma.MediaAssetSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MediaAsset
+   */
+  omit?: Prisma.MediaAssetOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MediaAssetInclude<ExtArgs> | null
+  where?: Prisma.MediaAssetWhereInput
+  orderBy?: Prisma.MediaAssetOrderByWithRelationInput | Prisma.MediaAssetOrderByWithRelationInput[]
+  cursor?: Prisma.MediaAssetWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MediaAssetScalarFieldEnum | Prisma.MediaAssetScalarFieldEnum[]
 }
 
 /**

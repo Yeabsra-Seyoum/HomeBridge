@@ -1,56 +1,42 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { VerificationService } from './verification.service';
-import { SubmitVerificationDto, ReviewVerificationDto } from './dto';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../../common/guards/roles.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { Role } from '../../common/enums/role.enum';
 import { ActiveUserData } from '../../common/interfaces';
+import { SubmitVerificationDto } from './dto';
+import { VerificationService } from './verification.service';
 
+// JwtAuthGuard and RolesGuard are registered globally in AppModule.
+// Admin decisions live under /admin/companies/:id/verify.
 @ApiTags('Verification')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth('JWT-auth')
 @Controller('verification')
 export class VerificationController {
   constructor(private readonly verificationService: VerificationService) {}
 
   @Post('submit')
+  @Roles(Role.COMPANY)
   @ApiOperation({
-    summary: 'Submit identity or company credentials for verification',
+    summary: 'Submit (or resubmit) company legal credentials',
+    description:
+      'Upload the proof document first (POST /media/upload, category PROOF_DOC) and send its fileRef. ' +
+      'Allowed while PENDING or after a rejection; puts the company back in the admin review queue.',
   })
   submit(
-    @Body() submitVerificationDto: SubmitVerificationDto,
+    @Body() dto: SubmitVerificationDto,
     @CurrentUser() user: ActiveUserData,
   ) {
-    return this.verificationService.submit(submitVerificationDto, user);
+    return this.verificationService.submit(dto, user);
   }
 
   @Get('status')
-  @ApiOperation({ summary: 'Get current user verification status' })
+  @ApiOperation({
+    summary: 'Check your verification status',
+    description:
+      'Companies see their admin decision; agents see their company approval. Buyers and admins are not verified.',
+  })
   getStatus(@CurrentUser() user: ActiveUserData) {
     return this.verificationService.getStatus(user);
-  }
-
-  @Patch(':id/review')
-  @Roles(Role.ADMIN)
-  @ApiOperation({
-    summary: 'Approve or reject verification request (Admin only)',
-  })
-  review(
-    @Param('id') id: string,
-    @Body() reviewDto: ReviewVerificationDto,
-    @CurrentUser() reviewer: ActiveUserData,
-  ) {
-    return this.verificationService.review(id, reviewDto, reviewer);
   }
 }

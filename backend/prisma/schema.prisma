@@ -76,13 +76,24 @@ enum ActivityEventType {
   UNSAVE
 }
 
+enum MediaCategory {
+  LISTING_IMAGE
+  PROOF_DOC
+  SIGNATURE
+}
+
+enum StorageProvider {
+  CLOUDINARY
+  MINIO
+}
+
 // ----------------------------------------------------
 // MODELS
 // ----------------------------------------------------
 
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
+  id           String    @id @default(uuid())
+  email        String    @unique
   passwordHash String
   fullName     String
   phone        String?
@@ -98,8 +109,8 @@ model User {
   buyerPreference BuyerPreference?
 
   // Relationships where User is an Admin or Reviewer
-  decidedCompanies Company[] @relation("CompanyDecidedBy")
-  reviewedListings Listing[] @relation("ListingReviewedBy")
+  decidedCompanies Company[]  @relation("CompanyDecidedBy")
+  reviewedListings Listing[]  @relation("ListingReviewedBy")
   auditLogs        AuditLog[]
 
   // Buyer Specific Relationships
@@ -111,6 +122,9 @@ model User {
   contractSignatures    ContractSignature[]
   payments              Payment[]              @relation("PaymentBuyer")
   recommendationRatings RecommendationRating[]
+
+  // Files this user uploaded
+  mediaAssets MediaAsset[]
 
   @@index([deletedAt])
   @@map("users")
@@ -411,4 +425,29 @@ model RecommendationRating {
 
   @@unique([buyerId, listingId])
   @@map("recommendation_ratings")
+}
+
+// Every uploaded file. Listing images live on Cloudinary (public URL);
+// proof documents and signatures live in a private MinIO bucket and are
+// only reachable through short-lived signed URLs.
+model MediaAsset {
+  id           String          @id @default(uuid())
+  ownerId      String
+  category     MediaCategory
+  provider     StorageProvider
+  // Cloudinary public_id or MinIO object key
+  storageKey   String
+  // Permanent public URL (Cloudinary only); null for private files
+  publicUrl    String?
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  createdAt    DateTime        @default(now())
+
+  // Relationships
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+  @@index([category])
+  @@map("media_assets")
 }

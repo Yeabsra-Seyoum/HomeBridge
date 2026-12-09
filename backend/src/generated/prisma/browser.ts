@@ -92,3 +92,8 @@ export type AuditLog = Prisma.AuditLogModel
  * 
  */
 export type RecommendationRating = Prisma.RecommendationRatingModel
+/**
+ * Model MediaAsset
+ * 
+ */
+export type MediaAsset = Prisma.MediaAssetModel

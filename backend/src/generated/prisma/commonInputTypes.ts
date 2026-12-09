@@ -409,6 +409,40 @@ export type EnumPaymentStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumPaymentStatusFilter<$PrismaModel>
 }
 
+export type EnumMediaCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.MediaCategory | Prisma.EnumMediaCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.MediaCategory[] | Prisma.ListEnumMediaCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MediaCategory[] | Prisma.ListEnumMediaCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMediaCategoryFilter<$PrismaModel> | $Enums.MediaCategory
+}
+
+export type EnumStorageProviderFilter<$PrismaModel = never> = {
+  equals?: $Enums.StorageProvider | Prisma.EnumStorageProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.StorageProvider[] | Prisma.ListEnumStorageProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StorageProvider[] | Prisma.ListEnumStorageProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStorageProviderFilter<$PrismaModel> | $Enums.StorageProvider
+}
+
+export type EnumMediaCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MediaCategory | Prisma.EnumMediaCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.MediaCategory[] | Prisma.ListEnumMediaCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MediaCategory[] | Prisma.ListEnumMediaCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMediaCategoryWithAggregatesFilter<$PrismaModel> | $Enums.MediaCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMediaCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMediaCategoryFilter<$PrismaModel>
+}
+
+export type EnumStorageProviderWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StorageProvider | Prisma.EnumStorageProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.StorageProvider[] | Prisma.ListEnumStorageProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StorageProvider[] | Prisma.ListEnumStorageProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStorageProviderWithAggregatesFilter<$PrismaModel> | $Enums.StorageProvider
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStorageProviderFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStorageProviderFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -815,6 +849,40 @@ export type NestedEnumPaymentStatusWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPaymentStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPaymentStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumMediaCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.MediaCategory | Prisma.EnumMediaCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.MediaCategory[] | Prisma.ListEnumMediaCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MediaCategory[] | Prisma.ListEnumMediaCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMediaCategoryFilter<$PrismaModel> | $Enums.MediaCategory
+}
+
+export type NestedEnumStorageProviderFilter<$PrismaModel = never> = {
+  equals?: $Enums.StorageProvider | Prisma.EnumStorageProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.StorageProvider[] | Prisma.ListEnumStorageProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StorageProvider[] | Prisma.ListEnumStorageProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStorageProviderFilter<$PrismaModel> | $Enums.StorageProvider
+}
+
+export type NestedEnumMediaCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MediaCategory | Prisma.EnumMediaCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.MediaCategory[] | Prisma.ListEnumMediaCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MediaCategory[] | Prisma.ListEnumMediaCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMediaCategoryWithAggregatesFilter<$PrismaModel> | $Enums.MediaCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMediaCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMediaCategoryFilter<$PrismaModel>
+}
+
+export type NestedEnumStorageProviderWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StorageProvider | Prisma.EnumStorageProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.StorageProvider[] | Prisma.ListEnumStorageProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StorageProvider[] | Prisma.ListEnumStorageProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStorageProviderWithAggregatesFilter<$PrismaModel> | $Enums.StorageProvider
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStorageProviderFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStorageProviderFilter<$PrismaModel>
 }
 
 

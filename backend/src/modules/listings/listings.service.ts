@@ -102,6 +102,20 @@ export interface ListingResponse {
   };
 }
 
+export interface ModerationQuery {
+  page?: number;
+  limit?: number;
+  state?: ListingState;
+  companyId?: string;
+  search?: string;
+}
+
+export interface ReviewDecision {
+  state: typeof ListingState.APPROVED | typeof ListingState.REJECTED;
+  /** Required when rejecting */
+  rejectionReason?: string;
+}
+
 /** The agent or company acting on a listing. */
 type Author =
   | {
@@ -190,6 +204,114 @@ export class ListingsService {
     }
 
     return this.toResponse(listing);
+  }
+
+  // ---------------------------------------------------------------------
+  // Moderation (ADMIN, via /admin/listings)
+  // ---------------------------------------------------------------------
+
+  /** Review queue: oldest submission first, so nothing waits forever. */
+  async findForModeration(
+    query: ModerationQuery,
+  ): Promise<PaginatedResult<ListingResponse>> {
+    const {
+      page = 1,
+      limit = 10,
+      state = ListingState.PENDING_REVIEW,
+      companyId,
+      search,
+    } = query;
+
+    const where: Prisma.ListingWhereInput = {
+      state,
+      deletedAt: null,
+      ...(companyId && { companyId }),
+      ...(search && {
+        OR: [
+          { title: { contains: search, mode: 'insensitive' } },
+          { company: { legalName: { contains: search, mode: 'insensitive' } } },
+        ],
+      }),
+    };
+
+    return this.paginate(where, page, limit, 'updatedAt', 'ASC');
+  }
+
+  /** PENDING_REVIEW -> APPROVED (goes live) or REJECTED (needs revision). */
+  async review(
+    id: string,
+    decision: ReviewDecision,
+    adminId: string,
+  ): Promise<ListingResponse> {
+    const listing = await this.prisma.listing.findFirst({
+      where: { id, deletedAt: null },
+      select: {
+        state: true,
+        company: { select: { verificationState: true } },
+        agent: { select: { verificationState: true } },
+      },
+    });
+
+    if (!listing) {
+      throw new NotFoundException('Listing not found');
+    }
+    if (listing.state !== ListingState.PENDING_REVIEW) {
+      throw new ConflictException(
+        `Only listings awaiting review can be moderated (this one is ${listing.state})`,
+      );
+    }
+
+    const approved = decision.state === ListingState.APPROVED;
+    const reason = approved ? null : decision.rejectionReason?.trim() || null;
+    if (!approved && !reason) {
+      throw new BadRequestException('A rejectionReason is required to reject');
+    }
+    // Checked at submit time too, but a company can lose verification
+    // while its listing waits in the queue
+    if (
+      approved &&
+      (listing.company.verificationState !== VerificationState.APPROVED ||
+        listing.agent.verificationState !== VerificationState.APPROVED)
+    ) {
+      throw new ConflictException(
+        'The listing’s company and agent must both be verified before it can be approved',
+      );
+    }
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      // Guarded on the state we checked, so two admins can't both decide
+      const { count } = await tx.listing.updateMany({
+        where: { id, state: ListingState.PENDING_REVIEW, deletedAt: null },
+        data: {
+          state: decision.state,
+          rejectionReason: reason,
+          reviewedBy: adminId,
+          reviewedAt: new Date(),
+        },
+      });
+      if (count === 0) {
+        throw new ConflictException('This listing was just moderated');
+      }
+
+      await tx.auditLog.create({
+        data: {
+          entityType: 'Listing',
+          entityId: id,
+          action: approved ? 'LISTING_APPROVED' : 'LISTING_REJECTED',
+          actorId: adminId,
+          previousStatus: ListingState.PENDING_REVIEW,
+          newStatus: decision.state,
+          reason,
+        },
+      });
+
+      return tx.listing.findUniqueOrThrow({
+        where: { id },
+        include: LISTING_INCLUDE,
+      });
+    });
+
+    return this.toResponse(updated);
   }
 
   // ---------------------------------------------------------------------

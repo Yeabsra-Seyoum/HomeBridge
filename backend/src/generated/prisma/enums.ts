@@ -95,3 +95,20 @@ export const ActivityEventType = {
 } as const
 
 export type ActivityEventType = (typeof ActivityEventType)[keyof typeof ActivityEventType]
+
+
+export const MediaCategory = {
+  LISTING_IMAGE: 'LISTING_IMAGE',
+  PROOF_DOC: 'PROOF_DOC',
+  SIGNATURE: 'SIGNATURE'
+} as const
+
+export type MediaCategory = (typeof MediaCategory)[keyof typeof MediaCategory]
+
+
+export const StorageProvider = {
+  CLOUDINARY: 'CLOUDINARY',
+  MINIO: 'MINIO'
+} as const
+
+export type StorageProvider = (typeof StorageProvider)[keyof typeof StorageProvider]

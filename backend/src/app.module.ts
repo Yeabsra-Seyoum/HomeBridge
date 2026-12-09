@@ -1,7 +1,7 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
-import { appConfig, databaseConfig, authConfig } from './config';
+import { appConfig, databaseConfig, authConfig, storageConfig } from './config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
@@ -23,13 +23,14 @@ import { ComparisonModule } from './modules/comparison/comparison.module';
 import { RecommendationsModule } from './modules/recommendations/recommendations.module';
 import { VerificationModule } from './modules/verification/verification.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { MediaModule } from './modules/media/media.module';
 
 @Module({
   imports: [
     // Configuration
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, databaseConfig, authConfig],
+      load: [appConfig, databaseConfig, authConfig, storageConfig],
       envFilePath: ['.env.local', '.env'],
     }),
 
@@ -49,6 +50,7 @@ import { AdminModule } from './modules/admin/admin.module';
     RecommendationsModule,
     VerificationModule,
     AdminModule,
+    MediaModule,
   ],
   controllers: [AppController],
   providers: [

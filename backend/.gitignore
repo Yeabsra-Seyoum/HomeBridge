@@ -33,3 +33,6 @@ Thumbs.db
 
 # NestJS cache
 .tsbuildinfo
+
+# Local generated contract/media storage
+/storage

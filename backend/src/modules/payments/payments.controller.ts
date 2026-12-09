@@ -1,48 +1,90 @@
 import {
+  Body,
   Controller,
   Get,
-  Post,
-  Body,
+  Headers,
+  HttpCode,
+  HttpStatus,
   Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
   Query,
-  UseGuards,
+  Req,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { PaymentsService } from './payments.service';
-import { CreatePaymentDto } from './dto';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import type { Request } from 'express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { Public } from '../../common/decorators/public.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { Role } from '../../common/enums/role.enum';
 import { ActiveUserData } from '../../common/interfaces';
+import {
+  InitializePaymentDto,
+  ListPaymentsQueryDto,
+  PaymentWebhookDto,
+  VerifyPaymentDto,
+} from './dto';
+import { PaymentsService } from './payments.service';
 
 @ApiTags('Payments')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
 @Controller('payments')
 export class PaymentsController {
   constructor(private readonly paymentsService: PaymentsService) {}
 
-  @Post()
-  @ApiOperation({ summary: 'Process an escrow or booking payment' })
-  create(
-    @Body() createPaymentDto: CreatePaymentDto,
+  @Post('initialize')
+  @Roles(Role.BUYER)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Initialize a deposit or escrow payment (ETB)' })
+  @ApiResponse({ status: 201, description: 'Payment initialized' })
+  initialize(
+    @Body() dto: InitializePaymentDto,
     @CurrentUser() user: ActiveUserData,
   ) {
-    return this.paymentsService.processPayment(createPaymentDto, user);
+    return this.paymentsService.initialize(dto, user);
   }
 
   @Get()
-  @ApiOperation({ summary: 'List user transaction history' })
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'List transaction history scoped by user role' })
   findAll(
-    @Query() paginationQuery: PaginationQueryDto,
+    @Query() query: ListPaymentsQueryDto,
     @CurrentUser() user: ActiveUserData,
   ) {
-    return this.paymentsService.findAll(paginationQuery, user);
+    return this.paymentsService.findAll(query, user);
   }
 
-  @Get(':id')
-  @ApiOperation({ summary: 'Get payment transaction receipt by ID' })
-  findOne(@Param('id') id: string, @CurrentUser() user: ActiveUserData) {
-    return this.paymentsService.findOne(id, user);
+  @Public()
+  @Post('webhook')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Payment gateway webhook listener (validates HMAC signature & updates status)',
+  })
+  @ApiResponse({ status: 200, description: 'Webhook processed' })
+  @ApiResponse({ status: 401, description: 'Invalid webhook signature' })
+  webhook(
+    @Body() dto: PaymentWebhookDto,
+    @Headers('x-webhook-signature') signature: string | undefined,
+    @Req() req: Request & { rawBody?: Buffer },
+  ) {
+    return this.paymentsService.handleWebhook(dto, signature, req.rawBody);
+  }
+
+  @Patch(':id/verify')
+  @Roles(Role.ADMIN)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Manually verify a payment (Admin only)' })
+  verifyManually(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: ActiveUserData,
+    @Body() dto: VerifyPaymentDto,
+  ) {
+    return this.paymentsService.verifyManually(id, user.id, dto?.reason);
   }
 }

@@ -1,5 +1,5 @@
-import { auth } from '@clerk/nextjs/server';
 import { NextResponse, type NextRequest } from 'next/server';
+import { decodeToken } from '@/features/auth/lib/jwt';
 import onboardingOptions from '@/mocks/data/onboarding-options.json';
 import {
   filterListings,
@@ -29,6 +29,18 @@ const store = globalThis as typeof globalThis & {
   __hbMockPreferences?: Map<string, StoredPreferences>;
 };
 const preferencesByUser = (store.__hbMockPreferences ??= new Map());
+
+// The signed-in user, from the backend access token the API client sends.
+// The mock trusts the token without checking its signature; it is only a
+// development stand-in.
+function userIdFrom(request: NextRequest): string | null {
+  const header = request.headers.get('authorization') ?? '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  const claims = decodeToken(token);
+  if (!claims || claims.type === 'refresh') return null;
+  if (claims.exp && claims.exp * 1000 < Date.now()) return null;
+  return claims.sub;
+}
 
 function delay() {
   return new Promise((resolve) =>
@@ -157,7 +169,7 @@ export async function GET(request: NextRequest, { params }: Params) {
     }
 
     case 'users/me/preferences': {
-      const { userId } = await auth();
+      const userId = userIdFrom(request);
       if (!userId) return fail(request, 401, 'Unauthorized', 'Unauthorized');
       return ok(preferencesByUser.get(userId) ?? null);
     }
@@ -171,7 +183,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
   await delay();
 
   if (path === 'users/me/preferences') {
-    const { userId } = await auth();
+    const userId = userIdFrom(request);
     if (!userId) return fail(request, 401, 'Unauthorized', 'Unauthorized');
 
     let body: unknown;

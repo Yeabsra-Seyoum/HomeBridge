@@ -1,44 +1,46 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
 import {
+  IsEnum,
   IsNotEmpty,
   IsNumber,
-  IsOptional,
+  IsPositive,
   IsString,
-  Min,
+  IsUUID,
+  MaxLength,
+  MinLength,
 } from 'class-validator';
+import { ContractType } from '../../../generated/prisma/enums';
 
 export class CreateContractDto {
-  @ApiProperty({ example: 'lst_123456789' })
-  @IsString()
+  @ApiProperty({ enum: ContractType, example: ContractType.RESERVATION })
+  @IsEnum(ContractType)
+  @IsNotEmpty()
+  type: ContractType;
+
+  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
+  @IsUUID()
   @IsNotEmpty()
   listingId: string;
 
-  @ApiProperty({ example: 'usr_buyer_123' })
-  @IsString()
+  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440001' })
+  @IsUUID()
   @IsNotEmpty()
   buyerId: string;
 
-  @ApiProperty({ example: 450000 })
-  @IsNumber()
-  @Min(0)
-  salePrice: number;
-
-  @ApiProperty({ example: 45000 })
-  @IsNumber()
-  @Min(0)
-  depositAmount: number;
+  @ApiProperty({ example: 6000000 })
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
+  agreedPrice: number;
 
   @ApiProperty({
-    example: 'Standard purchase agreement subject to inspection.',
+    example: 'Standard reservation agreement subject to title verification.',
   })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()
+  @MinLength(10)
+  @MaxLength(10000)
   terms: string;
-
-  @ApiPropertyOptional({
-    example: 'https://cdn.homebridge.com/contracts/doc1.pdf',
-  })
-  @IsOptional()
-  @IsString()
-  documentUrl?: string;
 }

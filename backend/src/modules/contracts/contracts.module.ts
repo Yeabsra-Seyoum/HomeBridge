@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
-import { ContractsService } from './contracts.service';
+import { ContractPdfService } from './contract-pdf.service';
 import { ContractsController } from './contracts.controller';
+import { ContractsService } from './contracts.service';
 
 @Module({
   controllers: [ContractsController],
-  providers: [ContractsService],
+  providers: [ContractsService, ContractPdfService],
   exports: [ContractsService],
 })
 export class ContractsModule {}

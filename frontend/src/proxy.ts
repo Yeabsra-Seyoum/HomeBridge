@@ -1,102 +1,119 @@
-import {
-  clerkClient,
-  clerkMiddleware,
-  createRouteMatcher,
-} from '@clerk/nextjs/server';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { Role } from '@/types/auth';
-import { isRole } from '@/features/auth/lib/role-policy';
 import { ROLE_AREA, ROLE_HOME } from '@/features/auth/lib/role-home';
+import { decodeToken, isExpiring } from '@/features/auth/lib/jwt';
+import { backendFetch, type BackendUser } from '@/features/auth/server/backend';
+import {
+  SESSION_COOKIES,
+  clearSession,
+  isOnboarded,
+  refreshTokens,
+  writeTokens,
+} from '@/features/auth/server/session';
 
 // Route guard. This is a UX layer, not a security boundary: it keeps people
 // off pages they can't use. The NestJS guards protect the data, because anyone
 // can call the API without going through these pages.
+//
+// It also keeps the session alive: when the access token is about to expire,
+// it trades the refresh token for a new pair before the page renders.
 
-const isGuestOnly = createRouteMatcher([
-  '/login(.*)',
-  '/register(.*)',
-  '/forgot-password(.*)',
-]);
-const needsSession = createRouteMatcher(['/onboarding(.*)', '/continue(.*)']);
+const GUEST_ONLY = ['/login', '/register'];
+const NEEDS_SESSION = ['/onboarding'];
 
 const roleAreas = (Object.entries(ROLE_AREA) as [Role, string[]][]).map(
-  ([role, paths]) => ({
-    role,
-    matches: createRouteMatcher(paths.map((path) => `${path}(.*)`)),
-  }),
+  ([role, paths]) => ({ role, paths }),
 );
 
-function redirectTo(request: NextRequest, path: string) {
-  return NextResponse.redirect(new URL(path, request.url));
-}
-
-function loginRedirect(request: NextRequest) {
-  const url = new URL('/login', request.url);
-  url.searchParams.set(
-    'next',
-    `${request.nextUrl.pathname}${request.nextUrl.search}`,
+function under(pathname: string, paths: string[]) {
+  return paths.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
-  return NextResponse.redirect(url);
 }
 
-export default clerkMiddleware(async (auth, request) => {
-  const owner = roleAreas.find((area) => area.matches(request));
-  const guestOnly = isGuestOnly(request);
-  if (!owner && !guestOnly && !needsSession(request)) return;
-
-  const { userId, sessionClaims } = await auth();
-
-  if (!userId) {
-    return owner || needsSession(request) ? loginRedirect(request) : undefined;
-  }
-
-  // Role and onboarding state come from the session token when the custom
-  // claim is set up. If it isn't (or the token predates a metadata change),
-  // read the user once from the Clerk Backend API, so nothing depends on
-  // claims being fresh.
-  let role: unknown = sessionClaims?.metadata?.role;
-  let onboardingComplete = sessionClaims?.metadata?.onboardingComplete === true;
-  if (!isRole(role)) {
-    try {
-      const user = await (await clerkClient()).users.getUser(userId);
-      role = user.publicMetadata.role;
-      onboardingComplete = user.publicMetadata.onboardingComplete === true;
-    } catch {
-      role = undefined;
-    }
-  }
-
+export default async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  // Signed in without a role yet: /continue sets one up. It is never
-  // redirected from here, so the two can't loop.
-  if (!isRole(role)) {
-    if (pathname.startsWith('/continue')) return;
-    const url = new URL('/continue', request.url);
-    if (owner) url.searchParams.set('next', `${pathname}${search}`);
-    return NextResponse.redirect(url);
+  // 1. Keep the session fresh.
+  let accessToken = request.cookies.get(SESSION_COOKIES.access)?.value;
+  const refreshToken = request.cookies.get(SESSION_COOKIES.refresh)?.value;
+  // undefined: cookies unchanged; null: session ended; tokens: rotated.
+  let rotated: Awaited<ReturnType<typeof refreshTokens>> | undefined;
+
+  if (refreshToken && isExpiring(accessToken)) {
+    rotated = await refreshTokens(refreshToken);
+    accessToken = rotated?.accessToken;
+  } else if (!refreshToken && accessToken && isExpiring(accessToken, 0)) {
+    rotated = null;
+    accessToken = undefined;
   }
 
-  if (guestOnly) return redirectTo(request, ROLE_HOME[role]);
+  // Pages rendered for this request must see the same cookies the browser
+  // will get back.
+  if (rotated) {
+    request.cookies.set(SESSION_COOKIES.access, rotated.accessToken);
+    request.cookies.set(SESSION_COOKIES.refresh, rotated.refreshToken);
+  } else if (rotated === null) {
+    request.cookies.delete(SESSION_COOKIES.access);
+    request.cookies.delete(SESSION_COOKIES.refresh);
+  }
+
+  function withSession(response: NextResponse) {
+    if (rotated) writeTokens(response.cookies, rotated);
+    else if (rotated === null) clearSession(response.cookies);
+    return response;
+  }
+  const pass = () =>
+    withSession(NextResponse.next({ request: { headers: request.headers } }));
+  const redirectTo = (path: string) =>
+    withSession(NextResponse.redirect(new URL(path, request.url)));
+  const loginRedirect = () => {
+    const url = new URL('/login', request.url);
+    url.searchParams.set('next', `${pathname}${search}`);
+    return withSession(NextResponse.redirect(url));
+  };
+
+  // 2. Route guard. API routes are never redirected.
+  if (pathname.startsWith('/api')) return pass();
+
+  const owner = roleAreas.find((area) => under(pathname, area.paths));
+  const guestOnly = under(pathname, GUEST_ONLY);
+  const needsSession = under(pathname, NEEDS_SESSION);
+  if (!owner && !guestOnly && !needsSession) return pass();
+
+  const role = decodeToken(accessToken)?.role ?? null;
+  if (!role) return owner || needsSession ? loginRedirect() : pass();
+
+  if (guestOnly) return redirectTo(ROLE_HOME[role]);
 
   if (pathname.startsWith('/onboarding')) {
-    if (role !== 'BUYER') return redirectTo(request, ROLE_HOME[role]);
+    if (role !== 'BUYER') return redirectTo(ROLE_HOME[role]);
     // Returning buyers skip the quiz, but the done screen stays reachable
     // right after it is finished.
-    if (onboardingComplete && !pathname.startsWith('/onboarding/done')) {
-      return redirectTo(request, ROLE_HOME.BUYER);
+    if (!pathname.startsWith('/onboarding/done')) {
+      const userId = decodeToken(accessToken)?.sub;
+      const cookie = request.cookies.get(SESSION_COOKIES.onboarded)?.value;
+      let done = Boolean(userId) && cookie === userId;
+      if (!done) {
+        const me = await backendFetch<BackendUser>('auth/me', {
+          token: accessToken,
+        });
+        done = me.ok && isOnboarded(me.data, cookie);
+      }
+      if (done) return redirectTo(ROLE_HOME.BUYER);
     }
-    return;
+    return pass();
   }
 
-  if (owner && owner.role !== role) return redirectTo(request, ROLE_HOME[role]);
-});
+  if (owner && owner.role !== role) return redirectTo(ROLE_HOME[role]);
+  return pass();
+}
 
 export const config = {
   matcher: [
     // Every page except Next internals and static files.
     '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    // API routes, so auth() works in the mock backend.
+    // API routes, so the session is refreshed before /api/auth/session.
     '/(api|trpc)(.*)',
   ],
 };

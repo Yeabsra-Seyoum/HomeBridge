@@ -9,6 +9,7 @@ export const PASSWORD_MESSAGE =
 export const passwordSchema = z
   .string()
   .min(8, PASSWORD_MESSAGE)
+  .max(128, 'Use 128 characters or fewer')
   .refine((value) => /[^\p{L}]/u.test(value), PASSWORD_MESSAGE);
 
 export const emailSchema = z

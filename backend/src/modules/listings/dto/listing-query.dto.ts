@@ -116,3 +116,14 @@ export class MyListingsQueryDto extends PaginationQueryDto {
   @IsIn(LISTING_SORT_FIELDS)
   sortBy?: ListingSortField = 'createdAt';
 }
+
+export const SAVED_LISTING_SORT_FIELDS = ['savedAt'] as const;
+export type SavedListingSortField = (typeof SAVED_LISTING_SORT_FIELDS)[number];
+
+/** Query for buyer's saved properties (GET /listings/saved/all). */
+export class SavedListingsQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ enum: SAVED_LISTING_SORT_FIELDS, default: 'savedAt' })
+  @IsOptional()
+  @IsIn(SAVED_LISTING_SORT_FIELDS)
+  sortBy?: SavedListingSortField = 'savedAt';
+}

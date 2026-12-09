@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { ClerkProvider } from '@clerk/nextjs';
 import { ToastProvider } from '@/components/Blocks/ToastNotification';
 import { AuthProvider } from '@/providers/AuthProvider';
 import './globals.css';
@@ -17,17 +16,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="flex min-h-screen flex-col bg-base-100 text-base-content">
-        <ClerkProvider
-          signInUrl="/login"
-          signUpUrl="/register/buyer"
-          signInFallbackRedirectUrl="/continue"
-          signUpFallbackRedirectUrl="/continue"
-          afterSignOutUrl="/"
-        >
-          <ToastProvider>
-            <AuthProvider>{children}</AuthProvider>
-          </ToastProvider>
-        </ClerkProvider>
+        <ToastProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </ToastProvider>
       </body>
     </html>
   );

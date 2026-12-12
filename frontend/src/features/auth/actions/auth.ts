@@ -84,6 +84,23 @@ export async function registerBuyer(values: {
   });
 }
 
+// The agent joins an approved company; the company then confirms them.
+export async function registerAgent(values: {
+  fullName: string;
+  email: string;
+  password: string;
+  phone: string;
+  companyId: string;
+}): Promise<AuthResult> {
+  return startSession('auth/register/agent', {
+    fullName: values.fullName,
+    email: values.email,
+    password: values.password,
+    phone: values.phone,
+    companyId: values.companyId,
+  });
+}
+
 // Revokes the tokens on the backend (best effort) and always clears the
 // cookies, so the user is signed out here even if the backend is down.
 export async function logout(): Promise<void> {

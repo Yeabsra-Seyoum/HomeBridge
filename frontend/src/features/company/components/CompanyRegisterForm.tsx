@@ -7,7 +7,6 @@ import {
   Building2,
   CheckCircle2,
   FileText,
-  Lock,
   Mail,
   MapPin,
   ShieldCheck,
@@ -17,11 +16,10 @@ import {
 import { AppBox } from '@/components/Blocks/Box';
 import { AppButton } from '@/components/Blocks/Button';
 import { useToast } from '@/components/Blocks/ToastNotification';
-import { AuthField, PasswordField } from '@/features/auth/components/AuthField';
+import { AuthField } from '@/features/auth/components/AuthField';
 import { AuthLogo } from '@/features/auth/components/AuthLogo';
 import { FormBanner } from '@/features/auth/components/FormBanner';
 import { PhonePrefix } from '@/features/auth/components/PhonePrefix';
-import { PASSWORD_MESSAGE } from '@/features/auth/schemas/register';
 import { submitCompanyRegistration } from '../lib/company-store';
 import {
   companyRegisterSchema,
@@ -37,8 +35,6 @@ const INITIAL_VALUES: CompanyRegisterValues = {
   address: '',
   contactEmail: '',
   contactPhone: '',
-  loginEmail: '',
-  password: '',
 };
 
 function formatBytes(bytes: number) {
@@ -114,16 +110,17 @@ export function CompanyRegisterForm() {
       address: parsed.data.address,
       contactEmail: parsed.data.contactEmail,
       contactPhone: parsed.data.contactPhone,
-      accountLoginEmail: parsed.data.loginEmail,
       proofDocumentName: proofFile!.name,
       proofDocumentSize: formatBytes(proofFile!.size),
     });
 
     showToast(
-      'Company registration submitted. Verification status is now Pending.',
+      'Company registration submitted. Sign in to view your verification status.',
       'success',
     );
-    router.push('/verification-status?state=PENDING');
+    router.push(
+      `/login?next=${encodeURIComponent('/verification-status?state=PENDING')}&registered=company`,
+    );
   }
 
   return (
@@ -158,9 +155,9 @@ export function CompanyRegisterForm() {
           </h1>
           <p className="mt-1.5 text-sm leading-relaxed text-base-content/65">
             Submit your business details and proof of registration for
-            HomeBridge verification. New accounts start in{' '}
+            HomeBridge verification. New submissions start in{' '}
             <strong className="font-semibold text-base-content">Pending</strong>{' '}
-            status until reviewed by an administrator.
+            status — sign in afterward to track verification.
           </p>
         </div>
 
@@ -376,64 +373,14 @@ export function CompanyRegisterForm() {
               </div>
             </section>
 
-            {/* Section 3: Account Credentials */}
-            <section
-              aria-labelledby="company-credentials-heading"
-              className="grid gap-4"
-            >
-              <div className="border-b border-base-content/10 pb-3">
-                <h2
-                  id="company-credentials-heading"
-                  className="text-base font-bold text-base-content"
-                >
-                  Account credentials
-                </h2>
-                <p className="mt-0.5 text-xs text-base-content/60">
-                  Used to sign in to check verification status and manage
-                  agents.
-                </p>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <AuthField
-                  id="company-login-email"
-                  label={
-                    <span>
-                      Login email <span className="text-error">*</span>
-                    </span>
-                  }
-                  type="email"
-                  icon={Mail}
-                  placeholder="admin@abyssiniaprime.et"
-                  value={values.loginEmail}
-                  error={errors.loginEmail}
-                  onChange={(e) => updateField('loginEmail', e.target.value)}
-                />
-                <PasswordField
-                  id="company-password"
-                  label={
-                    <span>
-                      Password <span className="text-error">*</span>
-                    </span>
-                  }
-                  icon={Lock}
-                  placeholder="Minimum 8 characters"
-                  hint={errors.password ? undefined : PASSWORD_MESSAGE}
-                  value={values.password}
-                  error={errors.password}
-                  onChange={(e) => updateField('password', e.target.value)}
-                />
-              </div>
-            </section>
-
             {/* Footer Submission Row */}
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-base-content/10 pt-5">
               <p className="flex items-center gap-2 text-xs text-base-content/60">
                 <ShieldCheck size={15} className="shrink-0 text-primary" />
                 <span>
-                  Account status will be set to{' '}
-                  <strong className="text-base-content">Pending</strong> until
-                  approved.
+                  Status will be set to{' '}
+                  <strong className="text-base-content">Pending</strong>. Sign
+                  in after submitting to view verification.
                 </span>
               </p>
 

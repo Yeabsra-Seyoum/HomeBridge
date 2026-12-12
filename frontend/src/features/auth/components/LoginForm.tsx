@@ -35,6 +35,7 @@ export function LoginForm() {
   const { reload } = useAuthContext();
   const searchParams = useSearchParams();
   const next = safeNext(searchParams.get('next'));
+  const registeredCompany = searchParams.get('registered') === 'company';
 
   const [values, setValues] = useState<LoginValues>({
     email: searchParams.get('email') ?? '',
@@ -97,7 +98,12 @@ export function LoginForm() {
         return;
       }
       await reload();
-      router.replace(destinationAfterAuth(result.account, next));
+      const targetNext =
+        next?.startsWith('/verification-status') &&
+        result.account.role !== 'COMPANY'
+          ? null
+          : next;
+      router.replace(destinationAfterAuth(result.account, targetNext));
       router.refresh();
     } catch {
       setSubmitting(false);
@@ -115,6 +121,20 @@ export function LoginForm() {
       </p>
 
       <div className="mt-7 grid gap-5">
+        {registeredCompany && !banner && (
+          <div
+            role="status"
+            className="rounded-xl border border-primary/25 bg-primary/8 px-3.5 py-3 text-sm text-base-content"
+          >
+            <p className="font-semibold text-primary">
+              Company registration submitted
+            </p>
+            <p className="mt-0.5 text-xs text-base-content/70">
+              Sign in with your company account to view your verification
+              status.
+            </p>
+          </div>
+        )}
         {banner && (
           <FormBanner title={banner.message}>
             {banner.kind === 'wrong-credentials' && 'Check them and try again.'}

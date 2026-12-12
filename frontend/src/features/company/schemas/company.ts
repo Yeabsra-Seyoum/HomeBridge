@@ -2,7 +2,6 @@ import { z } from 'zod';
 import {
   emailSchema,
   normalisePhone,
-  passwordSchema,
 } from '@/features/auth/schemas/register';
 
 export const ALLOWED_PROOF_MIME_TYPES = [
@@ -55,8 +54,6 @@ export const companyRegisterSchema = z.object({
     .max(200, 'Business address must be 200 characters or fewer'),
   contactEmail: emailSchema,
   contactPhone: requiredPhoneSchema,
-  loginEmail: emailSchema,
-  password: passwordSchema,
 });
 
 export type CompanyRegisterValues = {
@@ -65,8 +62,6 @@ export type CompanyRegisterValues = {
   address: string;
   contactEmail: string;
   contactPhone: string;
-  loginEmail: string;
-  password: string;
 };
 
 export function validateProofFile(file: File | null): string | undefined {

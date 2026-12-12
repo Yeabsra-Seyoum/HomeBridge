@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { INITIAL_COMPANY_SNAPSHOT } from '../data/demo-company';
 import type {
+  CompanyListing,
   CompanyProfile,
   CompanyStoreSnapshot,
   VerificationState,
@@ -148,7 +149,6 @@ export function submitCompanyRegistration(input: {
   address: string;
   contactEmail: string;
   contactPhone: string;
-  accountLoginEmail: string;
   proofDocumentName: string;
   proofDocumentSize: string;
 }) {
@@ -162,7 +162,6 @@ export function submitCompanyRegistration(input: {
       address: input.address.trim(),
       contactEmail: input.contactEmail.trim(),
       contactPhone: input.contactPhone.trim(),
-      accountLoginEmail: input.accountLoginEmail.trim(),
       proofDocumentName: input.proofDocumentName,
       proofDocumentSize: input.proofDocumentSize,
       verificationState: 'PENDING',
@@ -193,4 +192,54 @@ export function setCompanyVerificationState(
       decidedAt: state === 'PENDING' ? undefined : new Date().toISOString(),
     },
   });
+}
+
+/** Update editable fields of a company listing; price/m² stays derived. */
+export function updateCompanyListing(
+  listingId: string,
+  patch: Pick<
+    CompanyListing,
+    | 'title'
+    | 'neighborhood'
+    | 'totalPrice'
+    | 'sizeM2'
+    | 'finishingLevel'
+    | 'paymentTerms'
+  >,
+): boolean {
+  const current = readSnapshot();
+  if (!current.listings.some((item) => item.id === listingId)) return false;
+
+  const updatedAt = new Date().toISOString();
+  writeSnapshot({
+    ...current,
+    listings: current.listings.map((item) =>
+      item.id === listingId
+        ? {
+            ...item,
+            title: patch.title.trim(),
+            neighborhood: patch.neighborhood.trim(),
+            totalPrice: patch.totalPrice,
+            sizeM2: patch.sizeM2,
+            finishingLevel: patch.finishingLevel,
+            paymentTerms: patch.paymentTerms.trim(),
+            updatedAt,
+          }
+        : item,
+    ),
+  });
+  return true;
+}
+
+/** Remove a company listing from the workspace store. */
+export function deleteCompanyListing(listingId: string): boolean {
+  const current = readSnapshot();
+  const nextListings = current.listings.filter((item) => item.id !== listingId);
+  if (nextListings.length === current.listings.length) return false;
+
+  writeSnapshot({
+    ...current,
+    listings: nextListings,
+  });
+  return true;
 }

@@ -1,4 +1,4 @@
-import type { RoleSidebarNavItem } from '@/components/layout/RoleSidebar';
+import type { RoleSidebarNavItem } from '@/components/layout/Sidebar';
 import { Icon } from '@/components/ui/Icon';
 
 export function getCompanySidebarItems(

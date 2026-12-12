@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/ui/Icon';
-import { useThemeSync } from '@/components/layout/RoleSidebar/RoleSidebar';
+import { useThemeSync } from '@/components/layout/Sidebar/AppSidebar';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
 export function VerificationStatusShell({

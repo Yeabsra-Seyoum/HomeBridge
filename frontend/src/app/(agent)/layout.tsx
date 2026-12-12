@@ -1,4 +1,4 @@
-import { AgentDashboardLayout } from '@/components/layout/RoleSidebar';
+import { AgentDashboardLayout } from '@/components/layout/Sidebar';
 
 export default function AgentLayout({
   children,

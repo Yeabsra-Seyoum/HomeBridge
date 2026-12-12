@@ -1,4 +1,4 @@
-import { AdminDashboardLayout } from '@/components/layout/RoleSidebar';
+import { AdminDashboardLayout } from '@/components/layout/Sidebar';
 
 export default function AdminLayout({
   children,

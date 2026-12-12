@@ -1,7 +1,6 @@
 export { DashboardShell } from '../DashBoardLayout/DashboardShell';
-export { RoleSidebar } from './RoleSidebar';
-export { AgentDashboardLayout } from './AgentDashboardLayout';
-export { AdminDashboardLayout } from './AdminDashboardLayout';
+export { RoleSidebar } from './AppSidebar';
+
 export type {
   DashboardShellProps,
   RoleSidebarIdentity,

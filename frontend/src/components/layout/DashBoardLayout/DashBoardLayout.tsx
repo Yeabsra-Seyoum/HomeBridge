@@ -1,6 +1,6 @@
 'use client';
 
-import type { DashboardShellProps } from '../RoleSidebar/types';
+import type { DashboardShellProps } from '../Sidebar/types';
 import { DashboardShell } from './DashboardShell';
 
 export function DashBoardLayout({

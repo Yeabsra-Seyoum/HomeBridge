@@ -5,8 +5,8 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppBadge } from '@/components/Blocks/Badge';
 import NotificationMenu from '@/components/Blocks/notifications/components/NotificationMenu';
 import { Icon } from '@/components/ui/Icon';
-import { RoleSidebar, useThemeSync } from '../RoleSidebar/RoleSidebar';
-import type { DashboardShellProps } from '../RoleSidebar/types';
+import { RoleSidebar, useThemeSync } from '../Sidebar/AppSidebar';
+import type { DashboardShellProps } from '../Sidebar/types';
 
 const SIDEBAR_STORAGE_KEY = 'homebridge:sidebar-collapsed';
 const SIDEBAR_EVENT = 'homebridge:sidebar-collapsed-change';

@@ -1,4 +1,4 @@
-import { AdminDashboardLayout } from '@/components/layout/Sidebar';
+import { AdminDashboardLayout } from '@/features/admin/components/AdminDashboardLayout';
 
 export default function AdminLayout({
   children,

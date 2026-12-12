@@ -1,9 +1,15 @@
-import type { AppTablePagination } from '../types';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { AppSelect } from '@/components/Blocks/Selector';
+import type { AppTablePagination } from '../types';
 
 interface TablePaginationControlProps {
   pagination: AppTablePagination;
 }
+
+const PAGE_SIZE_OPTIONS = [5, 10, 25, 50].map((size) => ({
+  value: String(size),
+  label: String(size),
+}));
 
 export function TablePaginationControl({
   pagination,
@@ -21,51 +27,55 @@ export function TablePaginationControl({
   const end = Math.min((page + 1) * rowsPerPage, total);
 
   return (
-    <div className="flex items-center justify-between gap-2 border-t border-base-300 px-3 py-2.5 text-xs">
-      <div className="hidden items-center gap-2 text-base-content/60 sm:flex">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-base-300 px-4 py-2.5 text-xs">
+      <div className="hidden items-center gap-1.5 text-base-content/60 sm:flex">
         <span>Showing</span>
-        <span>{start}</span>
+        <span className="font-medium text-base-content">{start}</span>
         <span>to</span>
-        <span>{end}</span>
+        <span className="font-medium text-base-content">{end}</span>
         <span>of</span>
-        <span>{total}</span>
+        <span className="font-medium text-base-content">{total}</span>
       </div>
 
-      <div className="ml-auto flex items-center gap-2 text-base-content/60">
-        <select
-          className="select select-ghost select-xs min-h-7 h-7 border-0 px-2"
-          value={rowsPerPage}
-          onChange={(event) =>
-            onRowsPerPageChange?.(Number(event.target.value))
-          }
-          disabled={!onRowsPerPageChange}
-        >
-          {[5, 10, 25, 50].map((size) => (
-            <option key={size} value={size}>
-              {size}
-            </option>
-          ))}
-        </select>
+      <div className="ml-auto flex items-center gap-3 text-base-content/65">
+        <div className="flex items-center gap-2">
+          <span className="whitespace-nowrap">Rows per page:</span>
+          <AppSelect
+            size="sm"
+            variant="bordered"
+            radius="md"
+            aria-label="Rows per page"
+            value={String(rowsPerPage)}
+            options={PAGE_SIZE_OPTIONS}
+            onChange={(event) =>
+              onRowsPerPageChange?.(Number(event.target.value))
+            }
+            disabled={!onRowsPerPageChange}
+            className="h-8 min-h-0 w-16 pl-2.5 pr-7 text-xs font-medium text-base-content"
+          />
+        </div>
 
-        <button
-          type="button"
-          className="btn btn-xs btn-ghost btn-square"
-          aria-label="Previous page"
-          disabled={page <= 0}
-          onClick={() => onPageChange(page - 1)}
-        >
-          <ChevronLeft size={14} />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            className="btn btn-xs btn-ghost btn-square"
+            aria-label="Previous page"
+            disabled={page <= 0}
+            onClick={() => onPageChange(page - 1)}
+          >
+            <ChevronLeft size={14} />
+          </button>
 
-        <button
-          type="button"
-          className="btn btn-xs btn-ghost btn-square"
-          aria-label="Next page"
-          disabled={page >= totalPages - 1}
-          onClick={() => onPageChange(page + 1)}
-        >
-          <ChevronRight size={14} />
-        </button>
+          <button
+            type="button"
+            className="btn btn-xs btn-ghost btn-square"
+            aria-label="Next page"
+            disabled={page >= totalPages - 1}
+            onClick={() => onPageChange(page + 1)}
+          >
+            <ChevronRight size={14} />
+          </button>
+        </div>
       </div>
     </div>
   );

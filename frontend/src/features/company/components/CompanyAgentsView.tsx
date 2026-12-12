@@ -150,21 +150,19 @@ export function CompanyAgentsView() {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => handleTabChange(id)}
-                className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
-                  selected
-                    ? 'bg-primary/10 text-primary'
-                    : 'text-base-content/65 hover:bg-base-200 hover:text-base-content'
-                }`}
+                className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${selected
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-base-content/65 hover:bg-base-200 hover:text-base-content'
+                  }`}
               >
                 <span>{label}</span>
                 <span
-                  className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${
-                    id === 'PENDING' && count > 0
-                      ? 'bg-amber-500/20 text-amber-700 [[data-theme=dark]_&]:text-amber-400'
-                      : selected
-                        ? 'bg-primary/20 text-primary'
-                        : 'bg-base-content/10 text-base-content/60'
-                  }`}
+                  className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${id === 'PENDING' && count > 0
+                    ? 'bg-amber-500/20 text-amber-700 [[data-theme=dark]_&]:text-amber-400'
+                    : selected
+                      ? 'bg-primary/20 text-primary'
+                      : 'bg-base-content/10 text-base-content/60'
+                    }`}
                 >
                   {count}
                 </span>
@@ -363,11 +361,10 @@ export function CompanyAgentsView() {
               }}
               placeholder="e.g. Not currently registered on our company sales roster."
               aria-invalid={Boolean(reasonError) || undefined}
-              className={`textarea textarea-bordered w-full rounded-lg bg-base-100 text-sm focus:outline-none ${
-                reasonError
-                  ? 'border-error focus:border-error'
-                  : 'border-base-content/20 focus:border-primary'
-              }`}
+              className={`textarea textarea-bordered w-full rounded-lg bg-base-100 text-sm focus:outline-none ${reasonError
+                ? 'border-error focus:border-error'
+                : 'border-base-content/20 focus:border-primary'
+                }`}
             />
             {reasonError && (
               <p className="text-xs text-error">{reasonError}</p>

@@ -12,7 +12,7 @@ export const appTableClasses = {
 
   table: 'table w-full',
 
-  header: 'bg-base-100',
+  header: 'bg-base-200 border-b border-base-300',
 
   headerCell: 'font-semibold text-[10px] uppercase tracking-wide text-base-content/60 whitespace-nowrap',
 

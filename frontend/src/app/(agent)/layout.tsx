@@ -1,7 +1,7 @@
-import { SiteChrome } from '@/components/layout/SiteChrome';
+import { AgentDashboardLayout } from '@/components/layout/RoleSidebar';
 
-export default function ProtectedLayout({
+export default function AgentLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return <SiteChrome>{children}</SiteChrome>;
+  return <AgentDashboardLayout>{children}</AgentDashboardLayout>;
 }

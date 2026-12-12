@@ -1,7 +1,7 @@
-import { SiteChrome } from '@/components/layout/SiteChrome';
+import { AdminDashboardLayout } from '@/components/layout/RoleSidebar';
 
-export default function ProtectedLayout({
+export default function AdminLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return <SiteChrome>{children}</SiteChrome>;
+  return <AdminDashboardLayout>{children}</AdminDashboardLayout>;
 }

@@ -1,7 +1,7 @@
-import { SiteChrome } from '@/components/layout/SiteChrome';
+import { CompanyDashboardLayout } from '@/features/company/components/CompanyDashboardLayout';
 
-export default function ProtectedLayout({
+export default function CompanyLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return <SiteChrome>{children}</SiteChrome>;
+  return <CompanyDashboardLayout>{children}</CompanyDashboardLayout>;
 }

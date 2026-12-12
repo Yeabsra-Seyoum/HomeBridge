@@ -1,12 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Icon } from '@/components/ui/Icon';
-import {
-  DashboardShell,
-  type RoleSidebarNavItem,
-} from '@/components/layout/RoleSidebar';
+import { DashBoardLayout } from '@/components/layout/DashBoardLayout';
 import { useCompanyStore } from '../lib/company-store';
+import { getCompanySidebarItems } from './datas/companySidebarItems';
 import { VerificationStatusShell } from './VerificationStatusShell';
 import { VerificationStatusView } from './VerificationStatusView';
 
@@ -30,46 +27,18 @@ export function CompanyDashboardLayout({
     );
   }
 
-  const navItems: RoleSidebarNavItem[] = [
-    {
-      id: 'overview',
-      label: 'Overview',
-      href: '/company',
-      icon: <Icon name="overview" size={18} />,
-      exact: true,
-    },
-    {
-      id: 'profile',
-      label: 'Profile',
-      href: '/company/profile',
-      icon: <Icon name="user" size={18} />,
-    },
-    {
-      id: 'agents',
-      label: 'Agents',
-      href: '/company/agents',
-      icon: <Icon name="users" size={18} />,
-      badge: pendingCount,
-    },
-    {
-      id: 'listings',
-      label: 'Listings',
-      href: '/company/listings',
-      icon: <Icon name="building" size={18} />,
-    },
-  ];
-
   return (
-    <DashboardShell
+    <DashBoardLayout
       brandHref="/"
       identity={{
         title: profile.legalName.replace(/\s+PLC$/i, ''),
         subtitle: profile.registrationNumber,
         badge: { label: 'Approved', tone: 'green' },
       }}
-      navItems={navItems}
+      navItems={getCompanySidebarItems(pendingCount)}
     >
       {children}
-    </DashboardShell>
+    </DashBoardLayout>
   );
 }
+

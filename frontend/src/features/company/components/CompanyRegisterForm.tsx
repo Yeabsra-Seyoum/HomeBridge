@@ -121,7 +121,7 @@ export function CompanyRegisterForm() {
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-content">
-              <Icon name="building" size={17} />
+              <Icon name="homebridge" size={18} strokeWidth={2.1} />
             </span>
             <AuthLogo size="sm" />
           </div>

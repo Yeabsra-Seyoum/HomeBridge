@@ -267,46 +267,61 @@ export function CompanyListingsView() {
       key: 'actions',
       title: 'Actions',
       className: 'text-right',
-      render: (row) => (
-        <div className="flex items-center justify-end gap-1">
-          <button
-            type="button"
-            aria-label={`Inspect ${row.title}`}
-            title="Inspect"
-            onClick={(event) => {
-              event.stopPropagation();
-              setSelectedListing(row);
-            }}
-            className="grid size-8 place-items-center rounded-lg text-base-content/65 transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <Icon name="eye" size={16} />
-          </button>
-          <button
-            type="button"
-            aria-label={`Edit ${row.title}`}
-            title="Edit"
-            onClick={(event) => {
-              event.stopPropagation();
-              openEditModal(row);
-            }}
-            className="grid size-8 place-items-center rounded-lg text-base-content/65 transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <Icon name="pencil" size={15} />
-          </button>
-          <button
-            type="button"
-            aria-label={`Delete ${row.title}`}
-            title="Delete"
-            onClick={(event) => {
-              event.stopPropagation();
-              setDeletingListing(row);
-            }}
-            className="grid size-8 place-items-center rounded-lg text-base-content/65 transition-colors hover:bg-error/10 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <Icon name="trash" size={15} />
-          </button>
-        </div>
-      ),
+      render: (row, index) => {
+        const verticalPos = index === 0 ? 'tooltip-bottom' : 'tooltip-top';
+        return (
+          <div className="flex items-center justify-end gap-1">
+            <span
+              className={`tooltip ${verticalPos} before:text-[11px] before:font-medium`}
+              data-tip="Inspect"
+            >
+              <button
+                type="button"
+                aria-label={`Inspect ${row.title}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setSelectedListing(row);
+                }}
+                className="grid size-8 place-items-center rounded-lg text-base-content/65 transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <Icon name="eye" size={16} />
+              </button>
+            </span>
+            <span
+              className={`tooltip ${verticalPos} before:text-[11px] before:font-medium`}
+              data-tip="Edit"
+            >
+              <button
+                type="button"
+                aria-label={`Edit ${row.title}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  openEditModal(row);
+                }}
+                className="grid size-8 place-items-center rounded-lg text-base-content/65 transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <Icon name="pencil" size={15} />
+              </button>
+            </span>
+            <span
+              className="tooltip tooltip-left before:text-[11px] before:font-medium"
+              data-tip="Delete"
+            >
+              <button
+                type="button"
+                aria-label={`Delete ${row.title}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setDeletingListing(row);
+                }}
+                className="grid size-8 place-items-center rounded-lg text-base-content/65 transition-colors hover:bg-error/10 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <Icon name="trash" size={15} />
+              </button>
+            </span>
+          </div>
+        );
+      },
     },
   ];
 
@@ -350,11 +365,11 @@ export function CompanyListingsView() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-4">
-          <div className="flex items-center gap-2">
+        <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto sm:items-center sm:justify-end sm:gap-4">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <label
               htmlFor="company-listings-status"
-              className="text-xs font-medium whitespace-nowrap text-base-content/70"
+              className="shrink-0 text-[11px] font-medium whitespace-nowrap text-base-content/70 sm:text-xs"
             >
               Status
             </label>
@@ -364,16 +379,17 @@ export function CompanyListingsView() {
               value={statusFilter}
               onChange={(event) => handleStatusChange(event.target.value)}
               options={STATUS_OPTIONS}
-              className="w-36"
+              className="min-w-0 flex-1 sm:w-36 sm:flex-none"
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <label
               htmlFor="company-listings-agent"
-              className="text-xs font-medium whitespace-nowrap text-base-content/70"
+              className="shrink-0 text-[11px] font-medium whitespace-nowrap text-base-content/70 sm:text-xs"
             >
-              Responsible agent
+              <span className="sm:hidden">Agent</span>
+              <span className="hidden sm:inline">Responsible agent</span>
             </label>
             <AppSelect
               id="company-listings-agent"
@@ -384,7 +400,7 @@ export function CompanyListingsView() {
                 setPage(0);
               }}
               options={agentOptions}
-              className="w-44"
+              className="min-w-0 flex-1 sm:w-44 sm:flex-none"
             />
           </div>
         </div>

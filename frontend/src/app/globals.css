@@ -167,6 +167,15 @@ html[data-theme='dark'] {
   --color-primary: var(--color-brand-500);
 }
 
+.tooltip {
+  --tt-bg: #4b5563;
+}
+
+.tooltip[data-tip]::before,
+.tooltip > .tooltip-content {
+  color: #ffffff;
+}
+
 @media (max-width: 767px) {
   body.mobile-chat-open {
     padding-bottom: 0 !important;

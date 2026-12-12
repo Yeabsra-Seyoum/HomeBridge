@@ -26,6 +26,8 @@ export interface RoleSidebarProps {
   navItems: RoleSidebarNavItem[];
   onSignOut?: () => void | Promise<void>;
   signOutLabel?: string;
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
   /** Optional mobile drawer close callback when embedded inside DashboardShell. */
   onNavigate?: () => void;
   className?: string;

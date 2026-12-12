@@ -56,25 +56,35 @@ export function TablePaginationControl({
         </div>
 
         <div className="flex items-center gap-1">
-          <button
-            type="button"
-            className="btn btn-xs btn-ghost btn-square"
-            aria-label="Previous page"
-            disabled={page <= 0}
-            onClick={() => onPageChange(page - 1)}
+          <span
+            className="tooltip tooltip-top before:z-50 after:z-50 before:text-[11px] before:font-medium"
+            data-tip="Previous page"
           >
-            <ChevronLeft size={14} />
-          </button>
+            <button
+              type="button"
+              className="btn btn-xs btn-ghost btn-square"
+              aria-label="Previous page"
+              disabled={page <= 0}
+              onClick={() => onPageChange(page - 1)}
+            >
+              <ChevronLeft size={14} />
+            </button>
+          </span>
 
-          <button
-            type="button"
-            className="btn btn-xs btn-ghost btn-square"
-            aria-label="Next page"
-            disabled={page >= totalPages - 1}
-            onClick={() => onPageChange(page + 1)}
+          <span
+            className="tooltip tooltip-top tooltip-end before:z-50 after:z-50 before:text-[11px] before:font-medium"
+            data-tip="Next page"
           >
-            <ChevronRight size={14} />
-          </button>
+            <button
+              type="button"
+              className="btn btn-xs btn-ghost btn-square"
+              aria-label="Next page"
+              disabled={page >= totalPages - 1}
+              onClick={() => onPageChange(page + 1)}
+            >
+              <ChevronRight size={14} />
+            </button>
+          </span>
         </div>
       </div>
     </div>

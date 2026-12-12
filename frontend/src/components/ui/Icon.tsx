@@ -41,7 +41,12 @@ export type IconName =
   | 'map-pin'
   | 'badge-check'
   | 'upload'
-  | 'alert-triangle';
+  | 'alert-triangle'
+  | 'chevrons-left'
+  | 'clipboard-list'
+  | 'scroll-text'
+  | 'plus-circle'
+  | 'homebridge';
 
 export function Icon({
   name,
@@ -291,6 +296,38 @@ export function Icon({
         <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
         <path d="M12 9v4" />
         <path d="M12 17h.01" />
+      </>
+    ),
+    'chevrons-left': (
+      <>
+        <path d="m11 17-5-5 5-5" />
+        <path d="m18 17-5-5 5-5" />
+      </>
+    ),
+    'clipboard-list': (
+      <>
+        <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+        <path d="M12 11h4M12 16h4M8 11h.01M8 16h.01" />
+      </>
+    ),
+    'scroll-text': (
+      <>
+        <path d="M15 12h-5M15 8h-5M19 17V5a2 2 0 0 0-2-2H4" />
+        <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />
+      </>
+    ),
+    'plus-circle': (
+      <>
+        <circle cx="12" cy="12" r="10" />
+        <path d="M8 12h8M12 8v8" />
+      </>
+    ),
+    homebridge: (
+      <>
+        <path d="M3 11.5 12 4l9 7.5" />
+        <path d="M5 10.5V19h3.5v-3.5a3.5 3.5 0 0 1 7 0V19H19v-8.5" />
+        <path d="M3 19h18" />
       </>
     ),
   };

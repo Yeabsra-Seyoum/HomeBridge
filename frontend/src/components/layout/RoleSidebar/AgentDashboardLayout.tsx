@@ -8,11 +8,9 @@ import {
   PlusCircle,
   ShieldCheck,
 } from 'lucide-react';
-import {
-  DashboardShell,
-  type RoleSidebarNavItem,
-} from '@/components/layout/RoleSidebar';
+import { DashBoardLayout } from '@/components/layout/DashBoardLayout';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import type { RoleSidebarNavItem } from './types';
 
 const AGENT_NAV_ITEMS: RoleSidebarNavItem[] = [
   {
@@ -55,7 +53,7 @@ export function AgentDashboardLayout({ children }: { children: ReactNode }) {
     : 'Verified Agent';
 
   return (
-    <DashboardShell
+    <DashBoardLayout
       brandHref="/"
       identity={{
         title: displayName,
@@ -65,6 +63,6 @@ export function AgentDashboardLayout({ children }: { children: ReactNode }) {
       navItems={AGENT_NAV_ITEMS}
     >
       {children}
-    </DashboardShell>
+    </DashBoardLayout>
   );
 }

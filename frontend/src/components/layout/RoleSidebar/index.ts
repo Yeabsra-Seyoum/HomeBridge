@@ -1,4 +1,4 @@
-export { DashboardShell } from './DashboardShell';
+export { DashboardShell } from '../DashBoardLayout/DashboardShell';
 export { RoleSidebar } from './RoleSidebar';
 export { AgentDashboardLayout } from './AgentDashboardLayout';
 export { AdminDashboardLayout } from './AdminDashboardLayout';

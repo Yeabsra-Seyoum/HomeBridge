@@ -24,7 +24,7 @@ export function VerificationStatusShell({
             className="inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-base-content no-underline"
           >
             <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-content">
-              <Icon name="building" size={17} />
+              <Icon name="homebridge" size={18} strokeWidth={2.1} />
             </span>
             <span>
               Home<span className="text-primary">Bridge</span>

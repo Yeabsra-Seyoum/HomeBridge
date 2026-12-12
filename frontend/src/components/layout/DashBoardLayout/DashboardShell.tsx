@@ -1,12 +1,45 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppBadge } from '@/components/Blocks/Badge';
 import NotificationMenu from '@/components/Blocks/notifications/components/NotificationMenu';
 import { Icon } from '@/components/ui/Icon';
-import { RoleSidebar, useThemeSync } from './RoleSidebar';
-import type { DashboardShellProps } from './types';
+import { RoleSidebar, useThemeSync } from '../RoleSidebar/RoleSidebar';
+import type { DashboardShellProps } from '../RoleSidebar/types';
+
+const SIDEBAR_STORAGE_KEY = 'homebridge:sidebar-collapsed';
+const SIDEBAR_EVENT = 'homebridge:sidebar-collapsed-change';
+
+function readCollapsed() {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function subscribeCollapsed(onStoreChange: () => void) {
+  if (typeof window === 'undefined') return () => { };
+  window.addEventListener('storage', onStoreChange);
+  window.addEventListener(SIDEBAR_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener('storage', onStoreChange);
+    window.removeEventListener(SIDEBAR_EVENT, onStoreChange);
+  };
+}
+
+function toggleCollapsedPreference() {
+  if (typeof window === 'undefined') return;
+  const next = !readCollapsed();
+  try {
+    window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+  } catch {
+    // Ignore storage errors.
+  }
+  window.dispatchEvent(new Event(SIDEBAR_EVENT));
+}
 
 export function DashboardShell({
   brandHref = '/',
@@ -17,6 +50,11 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const collapsed = useSyncExternalStore(
+    subscribeCollapsed,
+    readCollapsed,
+    () => false,
+  );
   const { theme, toggleTheme } = useThemeSync();
 
   useEffect(() => {
@@ -31,10 +69,12 @@ export function DashboardShell({
   return (
     <div className="flex min-h-screen w-full bg-base-200/45 text-base-content">
       {/* Desktop persistent sidebar */}
-      <div className="hidden lg:sticky lg:top-0 lg:block lg:h-screen">
+      <div className="hidden lg:sticky lg:top-0 lg:z-40 lg:block lg:h-screen">
         <RoleSidebar
           brandHref={brandHref}
           navItems={navItems}
+          collapsed={collapsed}
+          onToggleCollapse={toggleCollapsedPreference}
           onSignOut={onSignOut}
           signOutLabel={signOutLabel}
         />
@@ -59,7 +99,7 @@ export function DashboardShell({
               className="inline-flex items-center gap-2 text-lg font-extrabold tracking-tight text-base-content no-underline lg:hidden"
             >
               <span className="grid size-7 place-items-center rounded-md bg-primary text-primary-content">
-                <Icon name="building" size={15} />
+                <Icon name="homebridge" size={16} strokeWidth={2.1} />
               </span>
               <span>
                 Home<span className="text-primary">Bridge</span>

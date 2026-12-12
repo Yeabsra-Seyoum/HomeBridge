@@ -2,11 +2,9 @@
 
 import type { ReactNode } from 'react';
 import { Building2, ClipboardList, ScrollText } from 'lucide-react';
-import {
-  DashboardShell,
-  type RoleSidebarNavItem,
-} from '@/components/layout/RoleSidebar';
+import { DashBoardLayout } from '@/components/layout/DashBoardLayout';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import type { RoleSidebarNavItem } from './types';
 
 const ADMIN_NAV_ITEMS: RoleSidebarNavItem[] = [
   {
@@ -36,7 +34,7 @@ export function AdminDashboardLayout({ children }: { children: ReactNode }) {
     : 'System Administrator';
 
   return (
-    <DashboardShell
+    <DashBoardLayout
       brandHref="/"
       identity={{
         title: displayName,
@@ -46,6 +44,6 @@ export function AdminDashboardLayout({ children }: { children: ReactNode }) {
       navItems={ADMIN_NAV_ITEMS}
     >
       {children}
-    </DashboardShell>
+    </DashBoardLayout>
   );
 }

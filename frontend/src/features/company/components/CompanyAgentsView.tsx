@@ -174,10 +174,12 @@ export function CompanyAgentsView() {
         <div className="relative w-full sm:w-64">
           <Search
             size={15}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base-content/45"
+            className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/45"
           />
           <AppInput
+            type="search"
             size="sm"
+            radius="full"
             block
             value={search}
             onChange={(event) => setSearch(event.target.value)}

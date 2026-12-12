@@ -13,7 +13,6 @@ import {
   Trash2,
   UserCheck,
 } from 'lucide-react';
-import { AppBox } from '@/components/Blocks/Box';
 import { AppButton } from '@/components/Blocks/Button';
 import { AppInput } from '@/components/Blocks/Input';
 import { AppModal } from '@/components/Blocks/Modals';
@@ -335,67 +334,71 @@ export function CompanyListingsView() {
       </div>
 
       {/* Filters bar */}
-      <AppBox
-        bordered
-        radius="xl"
-        padding={4}
-        className="border-base-content/10 shadow-xs"
-      >
-        <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[1fr_1fr_1.2fr_auto]">
-          <AppSelect
-            label="Status"
-            size="sm"
-            block
-            value={statusFilter}
-            onChange={(event) => handleStatusChange(event.target.value)}
-            options={STATUS_OPTIONS}
-          />
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="w-full sm:w-72">
+          <div className="relative">
+            <Search
+              size={14}
+              className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/45"
+            />
+            <AppInput
+              id="company-listings-search"
+              type="search"
+              size="sm"
+              radius="full"
+              block
+              aria-label="Search property or area"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(0);
+              }}
+              placeholder="Search property or area..."
+              className="!pl-9"
+            />
+          </div>
+        </div>
 
-          <AppSelect
-            label="Responsible agent"
-            size="sm"
-            block
-            value={agentFilter}
-            onChange={(event) => {
-              setAgentFilter(event.target.value);
-              setPage(0);
-            }}
-            options={agentOptions}
-          />
-
-          <div className="grid gap-1.5">
+        <div className="flex flex-wrap items-center justify-end gap-4">
+          <div className="flex items-center gap-2">
             <label
-              htmlFor="company-listings-search"
-              className="text-sm font-medium text-base-content"
+              htmlFor="company-listings-status"
+              className="text-xs font-medium whitespace-nowrap text-base-content/70"
             >
-              Search
+              Status
             </label>
-            <div className="relative">
-              <Search
-                size={14}
-                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base-content/45"
-              />
-              <AppInput
-                id="company-listings-search"
-                size="sm"
-                block
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setPage(0);
-                }}
-                placeholder="Search property or area..."
-                className="!pl-9"
-              />
-            </div>
+            <AppSelect
+              id="company-listings-status"
+              size="sm"
+              value={statusFilter}
+              onChange={(event) => handleStatusChange(event.target.value)}
+              options={STATUS_OPTIONS}
+              className="w-36"
+            />
           </div>
 
-          <p className="pb-1.5 text-xs font-medium whitespace-nowrap text-base-content/60 md:text-right">
-            Showing <strong className="text-base-content">{filtered.length}</strong>{' '}
-            {filtered.length === 1 ? 'listing' : 'listings'}
-          </p>
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="company-listings-agent"
+              className="text-xs font-medium whitespace-nowrap text-base-content/70"
+            >
+              Responsible agent
+            </label>
+            <AppSelect
+              id="company-listings-agent"
+              size="sm"
+              value={agentFilter}
+              onChange={(event) => {
+                setAgentFilter(event.target.value);
+                setPage(0);
+              }}
+              options={agentOptions}
+              className="w-44"
+            />
+          </div>
         </div>
-      </AppBox>
+      </div>
+
 
       {/* Listings Table */}
       <AppTable

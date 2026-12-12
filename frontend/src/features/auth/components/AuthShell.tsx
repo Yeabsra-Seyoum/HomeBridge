@@ -6,10 +6,12 @@ import { AuthLogo } from './AuthLogo';
 // dark mode follow the rest of the site.
 export function AuthShell({
   headerAside,
+  cardClassName = 'max-w-md',
   children,
   footnote,
 }: {
   headerAside?: ReactNode;
+  cardClassName?: string;
   children: ReactNode;
   footnote?: ReactNode;
 }) {
@@ -30,7 +32,9 @@ export function AuthShell({
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center px-4 pb-10">
-        <section className="relative w-full max-w-md overflow-hidden rounded-box border border-base-300 bg-base-100/85 p-6 shadow-xl shadow-primary/5 backdrop-blur-xl sm:p-8">
+        <section
+          className={`relative w-full ${cardClassName} overflow-hidden rounded-box border border-base-300 bg-base-100/85 p-6 shadow-xl shadow-primary/5 backdrop-blur-xl sm:p-8`}
+        >
           <span
             aria-hidden
             className="absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-primary to-transparent"

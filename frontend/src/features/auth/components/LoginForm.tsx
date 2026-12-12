@@ -36,6 +36,10 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const next = safeNext(searchParams.get('next'));
   const registeredCompany = searchParams.get('registered') === 'company';
+  const fromCompany =
+    registeredCompany ||
+    searchParams.get('from') === 'company' ||
+    Boolean(next?.startsWith('/company'));
 
   const [values, setValues] = useState<LoginValues>({
     email: searchParams.get('email') ?? '',
@@ -182,10 +186,10 @@ export function LoginForm() {
         <p className="text-center text-sm text-base-content/65">
           New to HomeBridge?{' '}
           <Link
-            href="/register/buyer"
+            href={fromCompany ? '/register/company' : '/register/buyer'}
             className="font-semibold text-primary hover:underline"
           >
-            Create a buyer account
+            {fromCompany ? 'Register company' : 'Create a buyer account'}
           </Link>
         </p>
       </div>

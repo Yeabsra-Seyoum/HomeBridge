@@ -81,6 +81,8 @@ export function CompanyListingsView() {
   const [statusFilter, setStatusFilter] = useState<string>(initialStatus);
   const [agentFilter, setAgentFilter] = useState<string>('ALL');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
   const [selectedListing, setSelectedListing] = useState<CompanyListing | null>(
     null,
   );
@@ -135,6 +137,7 @@ export function CompanyListingsView() {
 
   function handleStatusChange(value: string) {
     setStatusFilter(value);
+    setPage(0);
     const params = new URLSearchParams(searchParams.toString());
     if (value === 'ALL') params.delete('status');
     else params.set('status', value);
@@ -143,6 +146,11 @@ export function CompanyListingsView() {
       scroll: false,
     });
   }
+
+  const pageRows = useMemo(
+    () => filtered.slice(page * rowsPerPage, (page + 1) * rowsPerPage),
+    [filtered, page, rowsPerPage],
+  );
 
   function openEditModal(listing: CompanyListing) {
     setEditingListing(listing);
@@ -348,7 +356,10 @@ export function CompanyListingsView() {
             size="sm"
             block
             value={agentFilter}
-            onChange={(event) => setAgentFilter(event.target.value)}
+            onChange={(event) => {
+              setAgentFilter(event.target.value);
+              setPage(0);
+            }}
             options={agentOptions}
           />
 
@@ -369,7 +380,10 @@ export function CompanyListingsView() {
                 size="sm"
                 block
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(0);
+                }}
                 placeholder="Search property or area..."
                 className="!pl-9"
               />
@@ -386,13 +400,24 @@ export function CompanyListingsView() {
       {/* Listings Table */}
       <AppTable
         columns={columns}
-        data={filtered}
+        data={pageRows}
         rowKey="id"
         ariaLabel="Company listings overview"
         onRowClick={(row) => setSelectedListing(row)}
         emptyIcon={<Building2 size={24} />}
         emptyMessage="No listings match these filters"
         emptyDescription="Try clearing the status or agent filter to view all company listings."
+        pagination={{
+          page,
+          rowsPerPage,
+          total: filtered.length,
+          onPageChange: setPage,
+          onRowsPerPageChange: (next) => {
+            setRowsPerPage(next);
+            setPage(0);
+          },
+        }}
+        showPagination={filtered.length > 0}
       />
 
       {/* Listing inspection modal */}

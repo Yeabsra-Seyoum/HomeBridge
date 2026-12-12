@@ -76,6 +76,13 @@ export default async function proxy(request: NextRequest) {
   // 2. Route guard. API routes are never redirected.
   if (pathname.startsWith('/api')) return pass();
 
+  if (
+    process.env.NODE_ENV === 'development' &&
+    process.env.DISABLE_AUTH_GUARD === 'true'
+  ) {
+    return pass();
+  }
+
   const owner = roleAreas.find((area) => under(pathname, area.paths));
   const guestOnly = under(pathname, GUEST_ONLY);
   const needsSession = under(pathname, NEEDS_SESSION);

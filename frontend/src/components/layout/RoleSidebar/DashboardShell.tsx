@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { Building2, Menu, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { AppBadge } from '@/components/Blocks/Badge';
+import NotificationMenu from '@/components/Blocks/notifications/components/NotificationMenu';
 import { RoleSidebar, useThemeSync } from './RoleSidebar';
 import type { DashboardShellProps } from './types';
 
@@ -32,7 +34,6 @@ export function DashboardShell({
       <div className="hidden lg:sticky lg:top-0 lg:block lg:h-screen">
         <RoleSidebar
           brandHref={brandHref}
-          identity={identity}
           navItems={navItems}
           onSignOut={onSignOut}
           signOutLabel={signOutLabel}
@@ -41,21 +42,21 @@ export function DashboardShell({
 
       {/* Main workspace column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile top bar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-base-content/10 bg-base-100 px-4 lg:hidden">
-          <div className="flex items-center gap-2.5">
+        {/* Top workspace navbar with notifications and theme toggle */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-base-content/10 bg-base-100 px-4 sm:px-5 lg:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={mobileOpen}
-              className="grid size-9 place-items-center rounded-lg border border-base-content/15 text-base-content hover:bg-base-200"
+              className="grid size-9 shrink-0 place-items-center rounded-lg border border-base-content/15 text-base-content hover:bg-base-200 lg:hidden"
             >
               <Menu size={18} />
             </button>
             <Link
               href={brandHref}
-              className="inline-flex items-center gap-2 text-lg font-extrabold tracking-tight text-base-content no-underline"
+              className="inline-flex items-center gap-2 text-lg font-extrabold tracking-tight text-base-content no-underline lg:hidden"
             >
               <span className="grid size-7 place-items-center rounded-md bg-primary text-primary-content">
                 <Building2 size={15} aria-hidden />
@@ -64,20 +65,41 @@ export function DashboardShell({
                 Home<span className="text-primary">Bridge</span>
               </span>
             </Link>
+            {identity && (
+              <div className="hidden min-w-0 items-center gap-2.5 lg:flex">
+                <span className="truncate text-sm font-semibold text-base-content">
+                  {identity.title}
+                </span>
+                {identity.subtitle && (
+                  <span className="truncate text-xs text-base-content/50">
+                    · {identity.subtitle}
+                  </span>
+                )}
+                {identity.badge && (
+                  <AppBadge tone={identity.badge.tone} size="sm">
+                    {identity.badge.label}
+                  </AppBadge>
+                )}
+              </div>
+            )}
           </div>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-            className="grid size-9 place-items-center rounded-full border border-base-content/15 text-base-content hover:border-primary/40 hover:text-primary"
-          >
-            {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              className="btn btn-ghost btn-circle h-10 min-h-0 w-10 shrink-0 border border-base-content/15 bg-transparent p-0 text-base-content shadow-none hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
+            >
+              {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+            </button>
+            <NotificationMenu />
+          </div>
         </header>
 
         {/* Page content */}
-        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-5 lg:px-6 lg:py-6">
           {children}
         </main>
       </div>
@@ -98,7 +120,6 @@ export function DashboardShell({
           <div className="relative z-10 flex h-full max-w-[82vw] shadow-2xl">
             <RoleSidebar
               brandHref={brandHref}
-              identity={identity}
               navItems={navItems}
               onSignOut={onSignOut}
               signOutLabel={signOutLabel}

@@ -264,6 +264,14 @@ export function CompanyAgentsView() {
               {/* State-specific footer */}
               {agent.verificationState === 'PENDING' && (
                 <div className="grid grid-cols-2 gap-3 border-t border-base-content/10 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => openRejectModal(agent)}
+                    className="btn btn-sm h-10 gap-1.5 rounded-lg border border-error/45 bg-transparent text-xs font-semibold text-error shadow-none hover:border-error hover:bg-error/10"
+                  >
+                    <X size={15} strokeWidth={2.3} />
+                    Reject
+                  </button>
                   <AppButton
                     variant="primary"
                     size="sm"
@@ -273,14 +281,6 @@ export function CompanyAgentsView() {
                     <Check size={15} strokeWidth={2.3} />
                     Approve
                   </AppButton>
-                  <button
-                    type="button"
-                    onClick={() => openRejectModal(agent)}
-                    className="btn btn-sm h-10 gap-1.5 rounded-lg border border-error/45 bg-transparent text-xs font-semibold text-error shadow-none hover:border-error hover:bg-error/10"
-                  >
-                    <X size={15} strokeWidth={2.3} />
-                    Reject
-                  </button>
                 </div>
               )}
 

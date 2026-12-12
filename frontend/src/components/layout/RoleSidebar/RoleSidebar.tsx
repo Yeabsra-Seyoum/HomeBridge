@@ -2,9 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Building2, LogOut, Moon, Sun } from 'lucide-react';
+import { Building2, LogOut } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { AppBadge } from '@/components/Blocks/Badge';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { RoleSidebarProps } from './types';
 
@@ -80,7 +79,6 @@ export function useThemeSync() {
 
 export function RoleSidebar({
   brandHref = '/',
-  identity,
   navItems,
   onSignOut,
   signOutLabel = 'Sign out',
@@ -89,7 +87,6 @@ export function RoleSidebar({
 }: RoleSidebarProps) {
   const pathname = usePathname();
   const { logout } = useAuth();
-  const { theme, toggleTheme } = useThemeSync();
 
   const handleSignOut = async () => {
     onNavigate?.();
@@ -106,7 +103,7 @@ export function RoleSidebar({
       className={`flex h-full w-64 shrink-0 flex-col border-r border-base-content/10 bg-base-100 text-base-content ${className}`}
     >
       {/* Brand header */}
-      <div className="px-5 pt-6 pb-4">
+      <div className="px-5 pt-5 pb-4">
         <Link
           href={brandHref}
           onClick={onNavigate}
@@ -120,29 +117,6 @@ export function RoleSidebar({
             Home<span className="text-primary">Bridge</span>
           </span>
         </Link>
-
-        {/* Role / Organization identity summary card */}
-        {identity && (
-          <div className="mt-5 rounded-xl border border-base-content/10 bg-base-200/70 p-3">
-            <p className="truncate text-[13px] font-bold text-base-content">
-              {identity.title}
-            </p>
-            {(identity.subtitle || identity.badge) && (
-              <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-                {identity.subtitle && (
-                  <span className="truncate text-[11px] font-medium text-base-content/60">
-                    {identity.subtitle}
-                  </span>
-                )}
-                {identity.badge && (
-                  <AppBadge tone={identity.badge.tone} size="sm">
-                    {identity.badge.label}
-                  </AppBadge>
-                )}
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Navigation items */}
@@ -195,31 +169,18 @@ export function RoleSidebar({
         </ul>
       </nav>
 
-      {/* Footer actions: Theme toggle + Sign out */}
+      {/* Footer actions: Sign out */}
       <div className="mt-auto border-t border-base-content/10 p-3">
-        <div className="grid gap-1">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-base-content/75 transition-colors hover:bg-base-200 hover:text-base-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <span className="grid size-5 shrink-0 place-items-center text-base-content/55">
-              {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
-            </span>
-            <span>{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void handleSignOut()}
-            className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-base-content/75 transition-colors hover:bg-error/10 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <span className="grid size-5 shrink-0 place-items-center text-base-content/55">
-              <LogOut size={17} />
-            </span>
-            <span>{signOutLabel}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => void handleSignOut()}
+          className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-base-content/75 transition-colors hover:bg-error/10 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <span className="grid size-5 shrink-0 place-items-center text-base-content/55">
+            <LogOut size={17} />
+          </span>
+          <span>{signOutLabel}</span>
+        </button>
       </div>
     </aside>
   );

@@ -3,22 +3,13 @@
 import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  BadgeCheck,
-  Building2,
-  Eye,
-  MapPin,
-  Pencil,
-  Search,
-  Trash2,
-  UserCheck,
-} from 'lucide-react';
 import { AppButton } from '@/components/Blocks/Button';
 import { AppInput } from '@/components/Blocks/Input';
 import { AppModal } from '@/components/Blocks/Modals';
 import { AppSelect } from '@/components/Blocks/Selector';
 import { AppTable, type AppTableColumn } from '@/components/Blocks/AppTable';
 import { useToast } from '@/components/Blocks/ToastNotification';
+import { Icon } from '@/components/ui/Icon';
 import { formatMoney } from '@/lib/format';
 import {
   deleteCompanyListing,
@@ -237,7 +228,7 @@ export function CompanyListingsView() {
               {row.title}
             </p>
             <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-base-content/55">
-              <MapPin size={11} className="shrink-0" />
+              <Icon name="map-pin" size={11} className="shrink-0" />
               {row.neighborhood}, {row.city} · {row.sizeM2} m²
             </p>
           </div>
@@ -248,8 +239,7 @@ export function CompanyListingsView() {
       key: 'agentName',
       title: 'Responsible agent',
       render: (row) => (
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm text-base-content/85">
-          <UserCheck size={14} className="text-primary" />
+        <span className="whitespace-nowrap text-sm text-base-content/85">
           {row.agentName}
         </span>
       ),
@@ -289,7 +279,7 @@ export function CompanyListingsView() {
             }}
             className="grid size-8 place-items-center rounded-lg text-base-content/65 transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <Eye size={16} />
+            <Icon name="eye" size={16} />
           </button>
           <button
             type="button"
@@ -301,7 +291,7 @@ export function CompanyListingsView() {
             }}
             className="grid size-8 place-items-center rounded-lg text-base-content/65 transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <Pencil size={15} />
+            <Icon name="pencil" size={15} />
           </button>
           <button
             type="button"
@@ -313,7 +303,7 @@ export function CompanyListingsView() {
             }}
             className="grid size-8 place-items-center rounded-lg text-base-content/65 transition-colors hover:bg-error/10 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <Trash2 size={15} />
+            <Icon name="trash" size={15} />
           </button>
         </div>
       ),
@@ -337,7 +327,8 @@ export function CompanyListingsView() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="w-full sm:w-72">
           <div className="relative">
-            <Search
+            <Icon
+              name="search"
               size={14}
               className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/45"
             />
@@ -407,7 +398,7 @@ export function CompanyListingsView() {
         rowKey="id"
         ariaLabel="Company listings overview"
         onRowClick={(row) => setSelectedListing(row)}
-        emptyIcon={<Building2 size={24} />}
+        emptyIcon={<Icon name="building" size={24} />}
         emptyMessage="No listings match these filters"
         emptyDescription="Try clearing the status or agent filter to view all company listings."
         pagination={{
@@ -494,7 +485,7 @@ export function CompanyListingsView() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-base-content/60">Responsible agent</span>
                 <span className="inline-flex items-center gap-1.5 font-semibold text-base-content">
-                  <BadgeCheck size={15} className="text-primary" />
+                  <Icon name="badge-check" size={15} className="text-primary" />
                   {selectedListing.agentName}
                 </span>
               </div>

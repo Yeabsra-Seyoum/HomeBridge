@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Building2, LogOut } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Icon } from '@/components/ui/Icon';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { RoleSidebarProps } from './types';
 
@@ -111,7 +111,7 @@ export function RoleSidebar({
           className="inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-base-content no-underline"
         >
           <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-content shadow-sm shadow-primary/25">
-            <Building2 size={17} strokeWidth={2.2} aria-hidden />
+            <Icon name="building" size={17} strokeWidth={2.2} />
           </span>
           <span>
             Home<span className="text-primary">Bridge</span>
@@ -177,7 +177,7 @@ export function RoleSidebar({
           className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-base-content/75 transition-colors hover:bg-error/10 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <span className="grid size-5 shrink-0 place-items-center text-base-content/55">
-            <LogOut size={17} />
+            <Icon name="logout" size={17} />
           </span>
           <span>{signOutLabel}</span>
         </button>

@@ -2,22 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  Building2,
-  Check,
-  Mail,
-  Phone,
-  Search,
-  UserCheck,
-  Users,
-  X,
-} from 'lucide-react';
 import { AppBox } from '@/components/Blocks/Box';
 import { AppButton } from '@/components/Blocks/Button';
 import { AppEmptyState } from '@/components/Blocks/EmptyState';
 import { AppInput } from '@/components/Blocks/Input';
 import { AppModal } from '@/components/Blocks/Modals';
 import { useToast } from '@/components/Blocks/ToastNotification';
+import { Icon } from '@/components/ui/Icon';
 import {
   approveCompanyAgent,
   rejectCompanyAgent,
@@ -172,7 +163,8 @@ export function CompanyAgentsView() {
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search
+          <Icon
+            name="search"
             size={15}
             className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/45"
           />
@@ -201,9 +193,9 @@ export function CompanyAgentsView() {
           <AppEmptyState
             icon={
               activeTab === 'APPROVED' ? (
-                <UserCheck size={22} />
+                <Icon name="user-check" size={22} />
               ) : (
-                <Users size={22} />
+                <Icon name="users" size={22} />
               )
             }
             title={
@@ -239,7 +231,7 @@ export function CompanyAgentsView() {
                       {agent.fullName}
                     </h2>
                     <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-base-content/60">
-                      <Mail size={12} className="shrink-0" />
+                      <Icon name="mail" size={12} className="shrink-0" />
                       {agent.email}
                     </p>
                   </div>
@@ -248,12 +240,12 @@ export function CompanyAgentsView() {
 
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-base-content/75">
                   <span className="flex items-center gap-1.5 font-medium">
-                    <Phone size={13} className="text-base-content/50" />
+                    <Icon name="phone" size={13} className="text-base-content/50" />
                     {agent.phone}
                   </span>
                   {agent.verificationState === 'APPROVED' && (
                     <span className="flex items-center gap-1.5 text-base-content/60">
-                      <Building2 size={13} className="text-base-content/45" />
+                      <Icon name="building" size={13} className="text-base-content/45" />
                       {agent.listingsCount}{' '}
                       {agent.listingsCount === 1 ? 'listing' : 'listings'}
                     </span>
@@ -269,7 +261,7 @@ export function CompanyAgentsView() {
                     onClick={() => openRejectModal(agent)}
                     className="btn btn-sm h-10 gap-1.5 rounded-lg border border-error/45 bg-transparent text-xs font-semibold text-error shadow-none hover:border-error hover:bg-error/10"
                   >
-                    <X size={15} strokeWidth={2.3} />
+                    <Icon name="close" size={15} strokeWidth={2.3} />
                     Reject
                   </button>
                   <AppButton
@@ -278,7 +270,7 @@ export function CompanyAgentsView() {
                     className="h-10 gap-1.5 rounded-lg text-xs font-semibold shadow-none"
                     onClick={() => handleApprove(agent)}
                   >
-                    <Check size={15} strokeWidth={2.3} />
+                    <Icon name="check" size={15} strokeWidth={2.3} />
                     Approve
                   </AppButton>
                 </div>

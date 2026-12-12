@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Building2, LogOut, Moon, Sun } from 'lucide-react';
+import { Icon } from '@/components/ui/Icon';
 import { useThemeSync } from '@/components/layout/RoleSidebar/RoleSidebar';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
@@ -24,7 +24,7 @@ export function VerificationStatusShell({
             className="inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-base-content no-underline"
           >
             <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-content">
-              <Building2 size={17} aria-hidden />
+              <Icon name="building" size={17} />
             </span>
             <span>
               Home<span className="text-primary">Bridge</span>
@@ -38,7 +38,11 @@ export function VerificationStatusShell({
               aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
               className="grid size-9 place-items-center rounded-lg border border-base-content/15 text-base-content hover:border-primary/40 hover:text-primary"
             >
-              {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+              {theme === 'light' ? (
+                <Icon name="moon" size={16} />
+              ) : (
+                <Icon name="sun" size={16} />
+              )}
             </button>
 
             <button
@@ -46,7 +50,7 @@ export function VerificationStatusShell({
               onClick={() => void logout()}
               className="btn btn-ghost btn-sm h-9 min-h-0 gap-2 rounded-lg border border-base-content/15 bg-base-100 px-3 text-xs font-semibold text-base-content shadow-none hover:border-error/40 hover:bg-error/10 hover:text-error"
             >
-              <LogOut size={14} />
+              <Icon name="logout" size={14} />
               Sign out
             </button>
           </div>

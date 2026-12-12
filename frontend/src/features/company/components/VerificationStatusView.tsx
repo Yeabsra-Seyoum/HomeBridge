@@ -3,14 +3,8 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import {
-  AlertTriangle,
-  ArrowRight,
-  Clock,
-  FileText,
-  Lock,
-} from 'lucide-react';
 import { AppBox } from '@/components/Blocks/Box';
+import { Icon } from '@/components/ui/Icon';
 import {
   setCompanyVerificationState,
   useCompanyStore,
@@ -116,7 +110,7 @@ export function VerificationStatusView({
             className="mt-4 rounded-xl border border-error/40 bg-error/8 p-4 text-sm"
           >
             <p className="flex items-center gap-2 font-bold text-error">
-              <AlertTriangle size={16} className="shrink-0" />
+              <Icon name="alert-triangle" size={16} className="shrink-0" />
               Reason from HomeBridge Admin
             </p>
             <p className="mt-1.5 text-xs leading-relaxed text-error/90">
@@ -129,7 +123,7 @@ export function VerificationStatusView({
             className="mt-4 rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-sm"
           >
             <p className="flex items-center gap-2 font-bold text-amber-800 [[data-theme=dark]_&]:text-amber-300">
-              <Clock size={16} className="shrink-0" />
+              <Icon name="clock" size={16} className="shrink-0" />
               Verification review in progress
             </p>
             <p className="mt-1.5 text-xs leading-relaxed text-base-content/75">
@@ -142,10 +136,10 @@ export function VerificationStatusView({
 
         {/* FR-004 Restricted Access Notice */}
         <div className="mt-3.5 flex items-start gap-3 rounded-xl border border-base-content/10 bg-base-200/70 p-4">
-          <Lock
+          <Icon
+            name="lock"
             size={16}
             className="mt-0.5 shrink-0 text-base-content/55"
-            aria-hidden
           />
           <div>
             <p className="text-xs font-bold text-base-content">
@@ -183,7 +177,7 @@ export function VerificationStatusView({
           <div className="col-span-2 sm:col-span-1">
             <dt className="text-base-content/55">Proof document</dt>
             <dd className="mt-1 flex items-center gap-1 font-semibold text-base-content">
-              <FileText size={12} className="shrink-0 text-primary" />
+              <Icon name="file-text" size={12} className="shrink-0 text-primary" />
               <span className="truncate">{profile.proofDocumentName}</span>
             </dd>
           </div>
@@ -198,7 +192,7 @@ export function VerificationStatusView({
             className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
           >
             Approve &amp; open dashboard
-            <ArrowRight size={13} />
+            <Icon name="arrow-right" size={13} />
           </Link>
         </div>
       </AppBox>

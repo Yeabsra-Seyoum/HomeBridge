@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { Building2, Menu, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AppBadge } from '@/components/Blocks/Badge';
 import NotificationMenu from '@/components/Blocks/notifications/components/NotificationMenu';
+import { Icon } from '@/components/ui/Icon';
 import { RoleSidebar, useThemeSync } from './RoleSidebar';
 import type { DashboardShellProps } from './types';
 
@@ -52,14 +52,14 @@ export function DashboardShell({
               aria-expanded={mobileOpen}
               className="grid size-9 shrink-0 place-items-center rounded-lg border border-base-content/15 text-base-content hover:bg-base-200 lg:hidden"
             >
-              <Menu size={18} />
+              <Icon name="menu" size={18} />
             </button>
             <Link
               href={brandHref}
               className="inline-flex items-center gap-2 text-lg font-extrabold tracking-tight text-base-content no-underline lg:hidden"
             >
               <span className="grid size-7 place-items-center rounded-md bg-primary text-primary-content">
-                <Building2 size={15} aria-hidden />
+                <Icon name="building" size={15} />
               </span>
               <span>
                 Home<span className="text-primary">Bridge</span>
@@ -92,7 +92,11 @@ export function DashboardShell({
               title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
               className="btn btn-ghost btn-circle h-10 min-h-0 w-10 shrink-0 border border-base-content/15 bg-transparent p-0 text-base-content shadow-none hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
             >
-              {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+              {theme === 'light' ? (
+                <Icon name="moon" size={18} />
+              ) : (
+                <Icon name="sun" size={18} />
+              )}
             </button>
             <NotificationMenu />
           </div>
@@ -131,7 +135,7 @@ export function DashboardShell({
               aria-label="Close navigation menu"
               className="absolute right-3 top-3 grid size-8 place-items-center rounded-lg text-base-content/60 hover:bg-base-200 hover:text-base-content"
             >
-              <X size={18} />
+              <Icon name="close" size={18} />
             </button>
           </div>
         </div>

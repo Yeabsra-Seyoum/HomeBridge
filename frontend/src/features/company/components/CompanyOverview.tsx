@@ -1,18 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import {
-  ArrowRight,
-  Building2,
-  CheckCircle2,
-  Clock,
-  FileEdit,
-  UserCheck,
-  UserPlus,
-  Users,
-  XCircle,
-} from 'lucide-react';
 import { AppBox } from '@/components/Blocks/Box';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { useCompanyStore } from '../lib/company-store';
 import { VerificationStateBadge } from './StatusBadges';
 
@@ -33,34 +23,40 @@ export function CompanyOverview() {
   const approvedCount = listings.filter((l) => l.state === 'APPROVED').length;
   const rejectedCount = listings.filter((l) => l.state === 'REJECTED').length;
 
-  const listingStatusCards = [
+  const listingStatusCards: {
+    label: string;
+    count: number;
+    href: string;
+    tone: string;
+    icon: IconName;
+  }[] = [
     {
       label: 'Draft',
       count: draftCount,
       href: '/company/listings?status=DRAFT',
       tone: 'bg-base-content/8 text-base-content/75',
-      icon: FileEdit,
+      icon: 'file-edit',
     },
     {
       label: 'Pending Review',
       count: pendingReviewCount,
       href: '/company/listings?status=PENDING_REVIEW',
       tone: 'bg-amber-500/15 text-amber-700 [[data-theme=dark]_&]:text-amber-400',
-      icon: Clock,
+      icon: 'clock',
     },
     {
       label: 'Approved',
       count: approvedCount,
       href: '/company/listings?status=APPROVED',
       tone: 'bg-green-600/12 text-green-700 [[data-theme=dark]_&]:text-green-400',
-      icon: CheckCircle2,
+      icon: 'check-circle',
     },
     {
       label: 'Rejected',
       count: rejectedCount,
       href: '/company/listings?status=REJECTED',
       tone: 'bg-red-600/12 text-red-700 [[data-theme=dark]_&]:text-red-400',
-      icon: XCircle,
+      icon: 'x-circle',
     },
   ];
 
@@ -102,7 +98,7 @@ export function CompanyOverview() {
               Pending Agents
             </span>
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-amber-500/15 text-amber-700 [[data-theme=dark]_&]:text-amber-400">
-              <UserPlus size={18} />
+              <Icon name="user-plus" size={18} />
             </span>
           </div>
           <p className="mt-4 text-3xl font-extrabold tracking-tight tabular-nums text-base-content">
@@ -116,7 +112,7 @@ export function CompanyOverview() {
             className="mt-4 inline-flex w-fit items-center gap-1.5 text-xs font-semibold text-primary no-underline hover:underline"
           >
             Review requests
-            <ArrowRight size={13} />
+            <Icon name="arrow-right" size={13} />
           </Link>
         </AppBox>
 
@@ -131,7 +127,7 @@ export function CompanyOverview() {
               Approved Agents
             </span>
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-green-600/12 text-green-700 [[data-theme=dark]_&]:text-green-400">
-              <UserCheck size={18} />
+              <Icon name="user-check" size={18} />
             </span>
           </div>
           <p className="mt-4 text-3xl font-extrabold tracking-tight tabular-nums text-base-content">
@@ -145,7 +141,7 @@ export function CompanyOverview() {
             className="mt-4 inline-flex w-fit items-center gap-1.5 text-xs font-semibold text-primary no-underline hover:underline"
           >
             View approved roster
-            <ArrowRight size={13} />
+            <Icon name="arrow-right" size={13} />
           </Link>
         </AppBox>
 
@@ -160,7 +156,7 @@ export function CompanyOverview() {
               Total Company Listings
             </span>
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-              <Building2 size={18} />
+              <Icon name="building" size={18} />
             </span>
           </div>
           <p className="mt-4 text-3xl font-extrabold tracking-tight tabular-nums text-base-content">
@@ -174,7 +170,7 @@ export function CompanyOverview() {
             className="mt-4 inline-flex w-fit items-center gap-1.5 text-xs font-semibold text-primary no-underline hover:underline"
           >
             View all listings
-            <ArrowRight size={13} />
+            <Icon name="arrow-right" size={13} />
           </Link>
         </AppBox>
       </div>
@@ -199,7 +195,7 @@ export function CompanyOverview() {
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {listingStatusCards.map(({ label, count, href, tone, icon: Icon }) => (
+          {listingStatusCards.map(({ label, count, href, tone, icon }) => (
             <Link
               key={label}
               href={href}
@@ -208,7 +204,7 @@ export function CompanyOverview() {
               <span
                 className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold ${tone}`}
               >
-                <Icon size={12} />
+                <Icon name={icon} size={12} />
                 {label}
               </span>
               <p className="mt-3 text-2xl font-extrabold tabular-nums text-base-content group-hover:text-primary">
@@ -230,7 +226,7 @@ export function CompanyOverview() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-700 [[data-theme=dark]_&]:text-amber-400">
-                <Users size={19} />
+                <Icon name="users" size={19} />
               </span>
               <div>
                 <h2 className="text-sm font-bold text-base-content">
@@ -251,7 +247,7 @@ export function CompanyOverview() {
               className="btn btn-primary btn-sm gap-1.5 rounded-lg text-xs font-semibold no-underline shadow-none"
             >
               Review pending agents
-              <ArrowRight size={14} />
+              <Icon name="arrow-right" size={14} />
             </Link>
           </div>
         </AppBox>

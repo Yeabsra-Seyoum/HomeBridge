@@ -3,19 +3,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type DragEvent, type FormEvent } from 'react';
-import {
-  Building2,
-  CheckCircle2,
-  FileText,
-  Mail,
-  MapPin,
-  ShieldCheck,
-  UploadCloud,
-  X,
-} from 'lucide-react';
 import { AppBox } from '@/components/Blocks/Box';
 import { AppButton } from '@/components/Blocks/Button';
 import { useToast } from '@/components/Blocks/ToastNotification';
+import { Icon } from '@/components/ui/Icon';
 import { AuthField } from '@/features/auth/components/AuthField';
 import { AuthLogo } from '@/features/auth/components/AuthLogo';
 import { FormBanner } from '@/features/auth/components/FormBanner';
@@ -130,7 +121,7 @@ export function CompanyRegisterForm() {
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-content">
-              <Building2 size={17} aria-hidden />
+              <Icon name="building" size={17} />
             </span>
             <AuthLogo size="sm" />
           </div>
@@ -226,7 +217,13 @@ export function CompanyRegisterForm() {
                     Business address <span className="text-error">*</span>
                   </span>
                 }
-                icon={MapPin}
+                leading={
+                  <Icon
+                    name="map-pin"
+                    size={17}
+                    className="shrink-0 text-base-content/45"
+                  />
+                }
                 placeholder="e.g. Bole Medhanialem, House No. 204, Addis Ababa"
                 value={values.address}
                 error={errors.address}
@@ -242,7 +239,13 @@ export function CompanyRegisterForm() {
                     </span>
                   }
                   type="email"
-                  icon={Mail}
+                  leading={
+                    <Icon
+                      name="mail"
+                      size={17}
+                      className="shrink-0 text-base-content/45"
+                    />
+                  }
                   placeholder="info@abyssiniaprime.et"
                   value={values.contactEmail}
                   error={errors.contactEmail}
@@ -302,14 +305,14 @@ export function CompanyRegisterForm() {
                   <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/35 bg-primary/5 px-4 py-3.5">
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary">
-                        <FileText size={19} />
+                        <Icon name="file-text" size={19} />
                       </span>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-base-content">
                           {proofFile.name}
                         </p>
                         <p className="flex items-center gap-1.5 text-xs text-success">
-                          <CheckCircle2 size={12} />
+                          <Icon name="check-circle" size={12} />
                           Ready to upload · {formatBytes(proofFile.size)}
                         </p>
                       </div>
@@ -324,7 +327,7 @@ export function CompanyRegisterForm() {
                       aria-label="Remove proof document"
                       className="grid size-8 shrink-0 place-items-center rounded-lg text-base-content/60 hover:bg-base-200 hover:text-error"
                     >
-                      <X size={16} />
+                      <Icon name="close" size={16} />
                     </button>
                   </div>
                 ) : (
@@ -353,7 +356,7 @@ export function CompanyRegisterForm() {
                     }`}
                   >
                     <span className="grid size-11 place-items-center rounded-full bg-primary/10 text-primary">
-                      <UploadCloud size={21} />
+                      <Icon name="upload" size={21} />
                     </span>
                     <p className="mt-3 text-sm text-base-content/80">
                       <span className="font-semibold text-primary">
@@ -376,7 +379,7 @@ export function CompanyRegisterForm() {
             {/* Footer Submission Row */}
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-base-content/10 pt-5">
               <p className="flex items-center gap-2 text-xs text-base-content/60">
-                <ShieldCheck size={15} className="shrink-0 text-primary" />
+                <Icon name="shield" size={15} className="shrink-0 text-primary" />
                 <span>
                   Status will be set to{' '}
                   <strong className="text-base-content">Pending</strong>. Sign

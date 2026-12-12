@@ -1,19 +1,13 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import {
-  CheckCircle2,
-  Eye,
-  FileText,
-  Lock,
-  ShieldCheck,
-} from 'lucide-react';
 import { AppBadge } from '@/components/Blocks/Badge';
 import { AppBox } from '@/components/Blocks/Box';
 import { AppButton } from '@/components/Blocks/Button';
 import { AppInput } from '@/components/Blocks/Input';
 import { AppModal } from '@/components/Blocks/Modals';
 import { useToast } from '@/components/Blocks/ToastNotification';
+import { Icon } from '@/components/ui/Icon';
 import { PhonePrefix } from '@/features/auth/components/PhonePrefix';
 import {
   updateCompanyContactDetails,
@@ -160,7 +154,7 @@ export function CompanyProfileView() {
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-base-content/10 bg-base-200/50 p-3.5">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-              <FileText size={19} />
+              <Icon name="file-text" size={19} />
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-base-content">
@@ -177,7 +171,7 @@ export function CompanyProfileView() {
               <AppBadge
                 tone="green"
                 size="sm"
-                icon={<CheckCircle2 size={12} />}
+                icon={<Icon name="check-circle" size={12} />}
               >
                 Verified
               </AppBadge>
@@ -188,7 +182,7 @@ export function CompanyProfileView() {
               className="gap-1.5 rounded-lg"
               onClick={() => setDocPreviewOpen(true)}
             >
-              <Eye size={14} />
+              <Icon name="eye" size={14} />
               View
             </AppButton>
           </div>
@@ -294,7 +288,7 @@ export function CompanyProfileView() {
               className="flex items-center gap-1.5 text-sm font-medium text-base-content"
             >
               Account login email
-              <Lock size={12} className="text-base-content/45" aria-hidden />
+              <Icon name="lock" size={12} className="text-base-content/45" />
             </label>
             <input
               id="company-login-email"
@@ -339,7 +333,7 @@ export function CompanyProfileView() {
         <div className="grid gap-4">
           <div className="flex items-center justify-between rounded-xl border border-base-content/10 bg-base-200/60 p-4">
             <div className="flex items-center gap-3">
-              <FileText size={20} className="text-primary" />
+              <Icon name="file-text" size={20} className="text-primary" />
               <div>
                 <p className="text-sm font-semibold text-base-content">
                   {profile.proofDocumentName}
@@ -350,7 +344,11 @@ export function CompanyProfileView() {
                 </p>
               </div>
             </div>
-            <AppBadge tone="green" size="sm" icon={<ShieldCheck size={12} />}>
+            <AppBadge
+              tone="green"
+              size="sm"
+              icon={<Icon name="shield" size={12} />}
+            >
               Verified
             </AppBadge>
           </div>

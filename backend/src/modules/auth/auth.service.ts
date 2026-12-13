@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -11,6 +12,7 @@ import { randomUUID } from 'crypto';
 import { Role } from '../../common/enums/role.enum';
 import { ActiveUserData } from '../../common/interfaces';
 import { PrismaService } from '../../database/prisma.service';
+import { VerificationState } from '../../generated/prisma/client';
 import {
   LoginDto,
   LogoutDto,
@@ -86,6 +88,12 @@ export class AuthService {
 
     if (!company) {
       throw new NotFoundException('Company not found');
+    }
+
+    if (company.verificationState !== VerificationState.APPROVED) {
+      throw new BadRequestException(
+        'Agents can only register under an approved company',
+      );
     }
 
     const passwordHash = await bcrypt.hash(dto.password, BCRYPT_SALT_ROUNDS);

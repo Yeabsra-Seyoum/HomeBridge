@@ -1,0 +1,19 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.vscode/
+.idea/
+node_modules
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# TypeScript incremental build cache — generated file, never commit
+*.tsbuildinfo
+
+# Local documents, not tracked
+/documents/

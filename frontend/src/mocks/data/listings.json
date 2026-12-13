@@ -1,0 +1,991 @@
+[
+  {
+    "id": "lst_bole_01",
+    "title": "2-bedroom apartment",
+    "price": 7800000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "squareMeters": 99,
+    "address": "Bole",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["elevator", "furnished", "security-guard"],
+    "companyName": "Gift Real Estate",
+    "paymentTerms": "Full payment",
+    "verified": true
+  },
+  {
+    "id": "lst_bole_02",
+    "title": "3-bedroom townhouse",
+    "price": 17850000,
+    "currency": "ETB",
+    "propertyType": "Townhouse",
+    "bedrooms": 3,
+    "bathrooms": 3,
+    "squareMeters": 173,
+    "address": "Bole",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["elevator", "security-guard"],
+    "companyName": "Sheger Developers",
+    "paymentTerms": "Full payment",
+    "verified": true
+  },
+  {
+    "id": "lst_bole_03",
+    "title": "3-bedroom apartment",
+    "price": 11750000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareMeters": 133,
+    "address": "Bole",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["elevator", "pet-friendly"],
+    "companyName": "Gift Real Estate",
+    "paymentTerms": "50% down, 18 months",
+    "verified": true
+  },
+  {
+    "id": "lst_bole_04",
+    "title": "2-bedroom apartment",
+    "price": 7400000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "squareMeters": 104,
+    "address": "Bole",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["elevator", "furnished", "water-tank"],
+    "companyName": "Gift Real Estate",
+    "paymentTerms": "30% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_bole_05",
+    "title": "1-bedroom apartment",
+    "price": 6600000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "squareMeters": 78,
+    "address": "Bole",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["parking", "pet-friendly", "water-tank"],
+    "companyName": "Gift Real Estate",
+    "paymentTerms": "Full payment",
+    "verified": true
+  },
+  {
+    "id": "lst_bole_06",
+    "title": "3-bedroom apartment",
+    "price": 13750000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareMeters": 161,
+    "address": "Bole",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "backup-generator",
+      "elevator",
+      "pet-friendly",
+      "security-guard",
+      "water-tank"
+    ],
+    "companyName": "Ayat Share Company",
+    "paymentTerms": "30% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_bole_07",
+    "title": "1-bedroom apartment",
+    "price": 5650000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "squareMeters": 69,
+    "address": "Bole",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "backup-generator",
+      "elevator",
+      "garden",
+      "parking",
+      "pet-friendly"
+    ],
+    "companyName": "Gift Real Estate",
+    "paymentTerms": "40% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_cmc_01",
+    "title": "1-bedroom apartment",
+    "price": 3800000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "squareMeters": 70,
+    "address": "CMC",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "backup-generator",
+      "garden",
+      "parking",
+      "pet-friendly",
+      "security-guard"
+    ],
+    "companyName": "Ayat Share Company",
+    "paymentTerms": "25% down, 36 months",
+    "verified": true
+  },
+  {
+    "id": "lst_cmc_02",
+    "title": "3-bedroom apartment",
+    "price": 10850000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareMeters": 167,
+    "address": "CMC",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "backup-generator",
+      "elevator",
+      "furnished",
+      "parking",
+      "security-guard"
+    ],
+    "companyName": "Addis Homes",
+    "paymentTerms": "25% down, 36 months",
+    "verified": true
+  },
+  {
+    "id": "lst_cmc_03",
+    "title": "3-bedroom apartment",
+    "price": 11350000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareMeters": 173,
+    "address": "CMC",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "backup-generator",
+      "elevator",
+      "parking",
+      "pet-friendly",
+      "water-tank"
+    ],
+    "companyName": "Sheger Developers",
+    "paymentTerms": "50% down, 18 months",
+    "verified": true
+  },
+  {
+    "id": "lst_cmc_04",
+    "title": "1-bedroom apartment",
+    "price": 3400000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "squareMeters": 61,
+    "address": "CMC",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["backup-generator", "elevator", "furnished", "pet-friendly"],
+    "companyName": "Noah Real Estate",
+    "paymentTerms": "Full payment",
+    "verified": true
+  },
+  {
+    "id": "lst_cmc_05",
+    "title": "1-bedroom apartment",
+    "price": 4400000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "squareMeters": 72,
+    "address": "CMC",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "backup-generator",
+      "elevator",
+      "security-guard",
+      "water-tank"
+    ],
+    "companyName": "Ayat Share Company",
+    "paymentTerms": "40% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_cmc_06",
+    "title": "3-bedroom townhouse",
+    "price": 19600000,
+    "currency": "ETB",
+    "propertyType": "Townhouse",
+    "bedrooms": 3,
+    "bathrooms": 3,
+    "squareMeters": 203,
+    "address": "CMC",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "elevator",
+      "furnished",
+      "parking",
+      "security-guard",
+      "water-tank"
+    ],
+    "companyName": "Ayat Share Company",
+    "paymentTerms": "30% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_sarbet_01",
+    "title": "Studio apartment",
+    "price": 3100000,
+    "currency": "ETB",
+    "propertyType": "Studio",
+    "bedrooms": 0,
+    "bathrooms": 1,
+    "squareMeters": 50,
+    "address": "Sarbet",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["elevator", "furnished", "parking", "water-tank"],
+    "companyName": "Gift Real Estate",
+    "paymentTerms": "50% down, 18 months",
+    "verified": true
+  },
+  {
+    "id": "lst_sarbet_02",
+    "title": "2-bedroom apartment",
+    "price": 6850000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "squareMeters": 98,
+    "address": "Sarbet",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1574362848149-11496d93a7c7?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["garden", "security-guard"],
+    "companyName": "Noah Real Estate",
+    "paymentTerms": "40% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_sarbet_03",
+    "title": "2-bedroom apartment",
+    "price": 6300000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "squareMeters": 96,
+    "address": "Sarbet",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "elevator",
+      "furnished",
+      "garden",
+      "parking",
+      "security-guard"
+    ],
+    "companyName": "Gift Real Estate",
+    "paymentTerms": "Full payment",
+    "verified": true
+  },
+  {
+    "id": "lst_sarbet_04",
+    "title": "1-bedroom apartment",
+    "price": 4650000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "squareMeters": 78,
+    "address": "Sarbet",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["pet-friendly", "water-tank"],
+    "companyName": "Addis Homes",
+    "paymentTerms": "30% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_kazanchis_01",
+    "title": "3-bedroom apartment",
+    "price": 10400000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareMeters": 139,
+    "address": "Kazanchis",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["backup-generator", "elevator", "pet-friendly", "water-tank"],
+    "companyName": "Noah Real Estate",
+    "paymentTerms": "40% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_kazanchis_02",
+    "title": "2-bedroom apartment",
+    "price": 6200000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "squareMeters": 95,
+    "address": "Kazanchis",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["elevator", "garden", "pet-friendly"],
+    "companyName": "Gift Real Estate",
+    "paymentTerms": "Full payment",
+    "verified": true
+  },
+  {
+    "id": "lst_kazanchis_03",
+    "title": "1-bedroom apartment",
+    "price": 5300000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "squareMeters": 76,
+    "address": "Kazanchis",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["parking", "security-guard", "water-tank"],
+    "companyName": "Ayat Share Company",
+    "paymentTerms": "Full payment",
+    "verified": true
+  },
+  {
+    "id": "lst_kazanchis_04",
+    "title": "3-bedroom apartment",
+    "price": 10600000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareMeters": 146,
+    "address": "Kazanchis",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1574362848149-11496d93a7c7?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "backup-generator",
+      "elevator",
+      "furnished",
+      "garden",
+      "water-tank"
+    ],
+    "companyName": "Entoto Real Estate",
+    "paymentTerms": "30% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_ayat_01",
+    "title": "3-bedroom apartment",
+    "price": 7850000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareMeters": 142,
+    "address": "Ayat",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["elevator", "furnished", "pet-friendly", "security-guard"],
+    "companyName": "Entoto Real Estate",
+    "paymentTerms": "Full payment",
+    "verified": true
+  },
+  {
+    "id": "lst_ayat_02",
+    "title": "3-bedroom townhouse",
+    "price": 14650000,
+    "currency": "ETB",
+    "propertyType": "Townhouse",
+    "bedrooms": 3,
+    "bathrooms": 3,
+    "squareMeters": 210,
+    "address": "Ayat",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "backup-generator",
+      "furnished",
+      "garden",
+      "pet-friendly",
+      "water-tank"
+    ],
+    "companyName": "Ayat Share Company",
+    "paymentTerms": "25% down, 36 months",
+    "verified": true
+  },
+  {
+    "id": "lst_ayat_03",
+    "title": "3-bedroom townhouse",
+    "price": 12050000,
+    "currency": "ETB",
+    "propertyType": "Townhouse",
+    "bedrooms": 3,
+    "bathrooms": 3,
+    "squareMeters": 183,
+    "address": "Ayat",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["elevator", "furnished", "garden"],
+    "companyName": "Entoto Real Estate",
+    "paymentTerms": "30% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_ayat_04",
+    "title": "2-bedroom apartment",
+    "price": 4600000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "squareMeters": 90,
+    "address": "Ayat",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["furnished", "parking", "pet-friendly", "security-guard"],
+    "companyName": "Noah Real Estate",
+    "paymentTerms": "30% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_ayat_05",
+    "title": "2-bedroom apartment",
+    "price": 5050000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "squareMeters": 111,
+    "address": "Ayat",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["elevator", "furnished", "garden", "parking", "pet-friendly"],
+    "companyName": "Addis Homes",
+    "paymentTerms": "30% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_old-airport_01",
+    "title": "3-bedroom apartment",
+    "price": 13500000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareMeters": 159,
+    "address": "Old Airport",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1574362848149-11496d93a7c7?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["backup-generator", "elevator", "garden", "pet-friendly"],
+    "companyName": "Sheger Developers",
+    "paymentTerms": "Full payment",
+    "verified": true
+  },
+  {
+    "id": "lst_old-airport_02",
+    "title": "Studio apartment",
+    "price": 3800000,
+    "currency": "ETB",
+    "propertyType": "Studio",
+    "bedrooms": 0,
+    "bathrooms": 1,
+    "squareMeters": 48,
+    "address": "Old Airport",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["furnished", "garden", "security-guard"],
+    "companyName": "Addis Homes",
+    "paymentTerms": "25% down, 36 months",
+    "verified": true
+  },
+  {
+    "id": "lst_old-airport_03",
+    "title": "1-bedroom apartment",
+    "price": 5550000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "squareMeters": 76,
+    "address": "Old Airport",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["elevator", "furnished", "garden", "water-tank"],
+    "companyName": "Ayat Share Company",
+    "paymentTerms": "25% down, 36 months",
+    "verified": true
+  },
+  {
+    "id": "lst_old-airport_04",
+    "title": "3-bedroom townhouse",
+    "price": 23400000,
+    "currency": "ETB",
+    "propertyType": "Townhouse",
+    "bedrooms": 3,
+    "bathrooms": 3,
+    "squareMeters": 202,
+    "address": "Old Airport",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "backup-generator",
+      "furnished",
+      "parking",
+      "security-guard",
+      "water-tank"
+    ],
+    "companyName": "Sheger Developers",
+    "paymentTerms": "50% down, 18 months",
+    "verified": true
+  },
+  {
+    "id": "lst_old-airport_05",
+    "title": "Studio apartment",
+    "price": 3500000,
+    "currency": "ETB",
+    "propertyType": "Studio",
+    "bedrooms": 0,
+    "bathrooms": 1,
+    "squareMeters": 49,
+    "address": "Old Airport",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["garden", "pet-friendly", "water-tank"],
+    "companyName": "Gift Real Estate",
+    "paymentTerms": "Full payment",
+    "verified": true
+  },
+  {
+    "id": "lst_summit_01",
+    "title": "2-bedroom apartment",
+    "price": 5950000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "squareMeters": 123,
+    "address": "Summit",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "elevator",
+      "furnished",
+      "garden",
+      "parking",
+      "security-guard",
+      "water-tank"
+    ],
+    "companyName": "Gift Real Estate",
+    "paymentTerms": "40% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_summit_02",
+    "title": "3-bedroom apartment",
+    "price": 6350000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareMeters": 134,
+    "address": "Summit",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["backup-generator", "elevator", "garden", "pet-friendly"],
+    "companyName": "Gift Real Estate",
+    "paymentTerms": "30% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_summit_03",
+    "title": "3-bedroom apartment",
+    "price": 7850000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareMeters": 146,
+    "address": "Summit",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["elevator", "furnished", "garden"],
+    "companyName": "Entoto Real Estate",
+    "paymentTerms": "Full payment",
+    "verified": true
+  },
+  {
+    "id": "lst_gerji_01",
+    "title": "3-bedroom apartment",
+    "price": 7500000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareMeters": 157,
+    "address": "Gerji",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["parking", "security-guard", "water-tank"],
+    "companyName": "Ayat Share Company",
+    "paymentTerms": "25% down, 36 months",
+    "verified": true
+  },
+  {
+    "id": "lst_gerji_02",
+    "title": "1-bedroom apartment",
+    "price": 3900000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "squareMeters": 64,
+    "address": "Gerji",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["elevator", "garden", "parking", "pet-friendly", "water-tank"],
+    "companyName": "Ayat Share Company",
+    "paymentTerms": "30% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_gerji_03",
+    "title": "1-bedroom apartment",
+    "price": 3950000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "squareMeters": 73,
+    "address": "Gerji",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "backup-generator",
+      "elevator",
+      "furnished",
+      "pet-friendly",
+      "water-tank"
+    ],
+    "companyName": "Ayat Share Company",
+    "paymentTerms": "25% down, 36 months",
+    "verified": true
+  },
+  {
+    "id": "lst_lebu_01",
+    "title": "Studio apartment",
+    "price": 2750000,
+    "currency": "ETB",
+    "propertyType": "Studio",
+    "bedrooms": 0,
+    "bathrooms": 1,
+    "squareMeters": 62,
+    "address": "Lebu",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1574362848149-11496d93a7c7?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "backup-generator",
+      "elevator",
+      "parking",
+      "pet-friendly",
+      "water-tank"
+    ],
+    "companyName": "Addis Homes",
+    "paymentTerms": "Full payment",
+    "verified": true
+  },
+  {
+    "id": "lst_lebu_02",
+    "title": "3-bedroom townhouse",
+    "price": 12750000,
+    "currency": "ETB",
+    "propertyType": "Townhouse",
+    "bedrooms": 3,
+    "bathrooms": 3,
+    "squareMeters": 210,
+    "address": "Lebu",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["backup-generator", "furnished"],
+    "companyName": "Addis Homes",
+    "paymentTerms": "30% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_lebu_03",
+    "title": "2-bedroom apartment",
+    "price": 4800000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "squareMeters": 98,
+    "address": "Lebu",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "elevator",
+      "furnished",
+      "garden",
+      "security-guard",
+      "water-tank"
+    ],
+    "companyName": "Entoto Real Estate",
+    "paymentTerms": "Full payment",
+    "verified": true
+  },
+  {
+    "id": "lst_piassa_01",
+    "title": "4-bedroom villa",
+    "price": 25850000,
+    "currency": "ETB",
+    "propertyType": "Villa",
+    "bedrooms": 4,
+    "bathrooms": 3,
+    "squareMeters": 243,
+    "address": "Piassa",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["garden", "parking", "water-tank"],
+    "companyName": "Entoto Real Estate",
+    "paymentTerms": "Full payment",
+    "verified": true
+  },
+  {
+    "id": "lst_piassa_02",
+    "title": "3-bedroom apartment",
+    "price": 7250000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareMeters": 144,
+    "address": "Piassa",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["backup-generator", "elevator", "furnished", "parking"],
+    "companyName": "Entoto Real Estate",
+    "paymentTerms": "50% down, 18 months",
+    "verified": true
+  },
+  {
+    "id": "lst_megenagna_01",
+    "title": "1-bedroom apartment",
+    "price": 4850000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "squareMeters": 76,
+    "address": "Megenagna",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["backup-generator", "furnished", "garden"],
+    "companyName": "Sheger Developers",
+    "paymentTerms": "30% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_megenagna_02",
+    "title": "3-bedroom townhouse",
+    "price": 16550000,
+    "currency": "ETB",
+    "propertyType": "Townhouse",
+    "bedrooms": 3,
+    "bathrooms": 3,
+    "squareMeters": 200,
+    "address": "Megenagna",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["elevator", "garden", "water-tank"],
+    "companyName": "Entoto Real Estate",
+    "paymentTerms": "25% down, 36 months",
+    "verified": true
+  },
+  {
+    "id": "lst_megenagna_03",
+    "title": "4-bedroom villa",
+    "price": 25200000,
+    "currency": "ETB",
+    "propertyType": "Villa",
+    "bedrooms": 4,
+    "bathrooms": 3,
+    "squareMeters": 252,
+    "address": "Megenagna",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1574362848149-11496d93a7c7?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["garden", "parking", "pet-friendly"],
+    "companyName": "Gift Real Estate",
+    "paymentTerms": "30% down, 24 months",
+    "verified": true
+  },
+  {
+    "id": "lst_lafto_01",
+    "title": "3-bedroom apartment",
+    "price": 6850000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareMeters": 145,
+    "address": "Lafto",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": [
+      "elevator",
+      "furnished",
+      "pet-friendly",
+      "security-guard",
+      "water-tank"
+    ],
+    "companyName": "Gift Real Estate",
+    "paymentTerms": "25% down, 36 months",
+    "verified": true
+  },
+  {
+    "id": "lst_lafto_02",
+    "title": "3-bedroom apartment",
+    "price": 5800000,
+    "currency": "ETB",
+    "propertyType": "Apartment",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareMeters": 144,
+    "address": "Lafto",
+    "city": "Addis Ababa",
+    "images": [
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=70&auto=format&fit=crop"
+    ],
+    "features": ["backup-generator", "elevator", "garden"],
+    "companyName": "Addis Homes",
+    "paymentTerms": "Full payment",
+    "verified": true
+  }
+]

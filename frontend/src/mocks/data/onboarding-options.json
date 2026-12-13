@@ -1,0 +1,56 @@
+{
+  "maxAreas": 5,
+  "budgets": [
+    { "id": "under-6m", "label": "Under ETB 6M", "maxBudget": 6000000 },
+    {
+      "id": "6m-10m",
+      "label": "ETB 6M – 10M",
+      "minBudget": 6000000,
+      "maxBudget": 10000000
+    },
+    {
+      "id": "10m-15m",
+      "label": "ETB 10M – 15M",
+      "minBudget": 10000000,
+      "maxBudget": 15000000
+    },
+    {
+      "id": "15m-25m",
+      "label": "ETB 15M – 25M",
+      "minBudget": 15000000,
+      "maxBudget": 25000000
+    },
+    { "id": "above-25m", "label": "Above ETB 25M", "minBudget": 25000000 }
+  ],
+  "areas": [
+    "Bole",
+    "CMC",
+    "Sarbet",
+    "Kazanchis",
+    "Ayat",
+    "Old Airport",
+    "Summit",
+    "Gerji",
+    "Lebu",
+    "Piassa",
+    "Megenagna",
+    "Lafto"
+  ],
+  "bedrooms": [
+    { "value": 0, "label": "Studio" },
+    { "value": 1, "label": "1" },
+    { "value": 2, "label": "2" },
+    { "value": 3, "label": "3" },
+    { "value": 4, "label": "4+" }
+  ],
+  "mustHaves": [
+    { "id": "parking", "label": "Parking", "icon": "car" },
+    { "id": "furnished", "label": "Furnished", "icon": "sofa" },
+    { "id": "backup-generator", "label": "Backup generator", "icon": "zap" },
+    { "id": "elevator", "label": "Elevator", "icon": "arrow-up-down" },
+    { "id": "water-tank", "label": "Water tank", "icon": "droplets" },
+    { "id": "pet-friendly", "label": "Pet friendly", "icon": "paw-print" },
+    { "id": "security-guard", "label": "Security guard", "icon": "shield" },
+    { "id": "garden", "label": "Garden", "icon": "trees" }
+  ]
+}

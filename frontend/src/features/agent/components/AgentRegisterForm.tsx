@@ -189,10 +189,11 @@ export function AgentRegisterForm() {
       if (!result.ok) {
         setSubmitting(false);
         const { status, details, message } = result.error;
+        const first = details?.[0] ?? message;
         const companyProblem =
           status === 404 ||
           (status === 400 &&
-            (details?.[0] ?? message).startsWith('companyId'));
+            (first.startsWith('companyId') || /approved company/i.test(first)));
         if (companyProblem) {
           // The company disappeared or is no longer approved: refresh the list.
           update('companyId', '');

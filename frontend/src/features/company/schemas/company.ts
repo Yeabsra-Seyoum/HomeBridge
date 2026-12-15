@@ -2,6 +2,8 @@ import { z } from 'zod';
 import {
   emailSchema,
   normalisePhone,
+  passwordSchema,
+  phoneSchema,
 } from '@/features/auth/schemas/register';
 
 export const ALLOWED_PROOF_MIME_TYPES = [
@@ -63,6 +65,43 @@ export type CompanyRegisterValues = {
   contactEmail: string;
   contactPhone: string;
 };
+
+// The person who manages the company account signs in with these.
+export const companyAccountSchema = z.object({
+  firstName: z
+    .string()
+    .trim()
+    .min(1, 'Enter your first name')
+    .max(50, 'Use 50 characters or fewer'),
+  lastName: z
+    .string()
+    .trim()
+    .min(1, 'Enter your last name')
+    .max(50, 'Use 50 characters or fewer'),
+  email: emailSchema,
+  phone: phoneSchema.refine(
+    (digits) => digits !== '',
+    'Enter your mobile number, like 91 234 5678',
+  ),
+  password: passwordSchema,
+  terms: z.literal(true, { error: 'Accept the Terms to continue' }),
+});
+
+export type CompanyAccountValues = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  password: string;
+  terms: boolean;
+};
+
+export const companySignUpSchema = companyAccountSchema.extend(
+  companyRegisterSchema.shape,
+);
+
+export type CompanySignUpValues = CompanyAccountValues & CompanyRegisterValues;
+export type CompanySignUpField = keyof CompanySignUpValues;
 
 export function validateProofFile(file: File | null): string | undefined {
   if (!file) {

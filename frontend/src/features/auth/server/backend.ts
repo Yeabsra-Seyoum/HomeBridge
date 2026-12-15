@@ -41,16 +41,24 @@ export async function backendFetch<T>(
   path: string,
   init: { method?: 'GET' | 'POST'; body?: unknown; token?: string } = {},
 ): Promise<BackendResult<T>> {
+  // FormData (file uploads) is sent as multipart; fetch sets its own
+  // Content-Type with the boundary.
+  const isForm = init.body instanceof FormData;
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (init.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (init.body !== undefined && !isForm)
+    headers['Content-Type'] = 'application/json';
   if (init.token) headers.Authorization = `Bearer ${init.token}`;
+
+  let body: BodyInit | undefined;
+  if (isForm) body = init.body as FormData;
+  else if (init.body !== undefined) body = JSON.stringify(init.body);
 
   let response: Response;
   try {
     response = await fetch(`${AUTH_API_URL}/${path.replace(/^\//, '')}`, {
       method: init.method ?? 'GET',
       headers,
-      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      body,
       cache: 'no-store',
     });
   } catch {

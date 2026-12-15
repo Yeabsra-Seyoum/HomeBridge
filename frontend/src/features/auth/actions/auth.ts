@@ -16,6 +16,7 @@ import {
   writeTokens,
 } from '../server/session';
 import { decodeToken } from '../lib/jwt';
+import { PROOF_PENDING } from '@/features/company/lib/proof';
 
 // Login, sign-up and logout run here, on the server, so the tokens the
 // backend returns go straight into httpOnly cookies and never pass through
@@ -98,6 +99,27 @@ export async function registerAgent(values: {
     password: values.password,
     phone: values.phone,
     companyId: values.companyId,
+  });
+}
+
+// The backend needs a proof document reference to create the company, but
+// files can only be uploaded once the account exists. The company is created
+// with this placeholder, then the real document is uploaded and submitted
+// with submitVerification().
+export async function registerCompany(values: {
+  fullName: string;
+  email: string;
+  password: string;
+  phone: string;
+  legalName: string;
+  registrationNumber: string;
+  address: string;
+  contactEmail: string;
+  contactPhone: string;
+}): Promise<AuthResult> {
+  return startSession('auth/register/company', {
+    ...values,
+    proofDocumentRef: PROOF_PENDING,
   });
 }
 

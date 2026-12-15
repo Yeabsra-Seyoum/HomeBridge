@@ -4,35 +4,28 @@ import type { ReactNode } from 'react';
 import { DashBoardLayout } from '@/components/layout/DashBoardLayout';
 import { useCompanyStore } from '../lib/company-store';
 import { getCompanySidebarItems } from './datas/companySidebarItems';
-import { VerificationStatusShell } from './VerificationStatusShell';
-import { VerificationStatusView } from './VerificationStatusView';
 
+// Pending and Rejected companies never get here: app/(company)/layout.tsx
+// sends them to /verification-status (FR-004).
 export function CompanyDashboardLayout({
+  company,
   children,
 }: {
+  company?: { legalName: string; registrationNumber: string };
   children: ReactNode;
 }) {
   const { profile, agents } = useCompanyStore();
   const pendingCount = agents.filter(
     (agent) => agent.verificationState === 'PENDING',
   ).length;
-
-  // FR-004 Verification-state gating: Pending or Rejected companies can only
-  // view their verification status; all listing & agent actions are blocked.
-  if (profile.verificationState !== 'APPROVED') {
-    return (
-      <VerificationStatusShell>
-        <VerificationStatusView forcedState={profile.verificationState} />
-      </VerificationStatusShell>
-    );
-  }
+  const identity = company ?? profile;
 
   return (
     <DashBoardLayout
       brandHref="/"
       identity={{
-        title: profile.legalName.replace(/\s+PLC$/i, ''),
-        subtitle: profile.registrationNumber,
+        title: identity.legalName.replace(/\s+PLC$/i, ''),
+        subtitle: identity.registrationNumber,
         badge: { label: 'Approved', tone: 'green' },
       }}
       navItems={getCompanySidebarItems(pendingCount)}
@@ -41,4 +34,3 @@ export function CompanyDashboardLayout({
     </DashBoardLayout>
   );
 }
-

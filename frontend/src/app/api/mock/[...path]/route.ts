@@ -2,6 +2,13 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { decodeToken } from '@/features/auth/lib/jwt';
 import onboardingOptions from '@/mocks/data/onboarding-options.json';
 import {
+  appendMockAuditLog,
+  buildMockMetrics,
+  getAdminMockStore,
+  paginate,
+  resolveMockActorId,
+} from '@/mocks/server/admin-mock';
+import {
   filterListings,
   inBudget,
   matchScore,
@@ -134,14 +141,15 @@ export async function GET(request: NextRequest, { params }: Params) {
   const path = (await params).path.join('/');
   await delay();
 
+  const searchParams = request.nextUrl.searchParams;
+  const adminStore = getAdminMockStore();
+
   switch (path) {
     case 'onboarding/options':
       return ok(onboardingOptions);
 
     case 'listings/count': {
-      const filters = parseFilters(request.nextUrl.searchParams);
-      // Per-area counts use the budget only, so each chip shows how many homes
-      // in budget that area has.
+      const filters = parseFilters(searchParams);
       const byArea = Object.fromEntries(
         onboardingOptions.areas.map((area) => [
           area,
@@ -154,11 +162,8 @@ export async function GET(request: NextRequest, { params }: Params) {
     }
 
     case 'listings/matches': {
-      const filters = parseFilters(request.nextUrl.searchParams);
-      const limit = Math.min(
-        Number(request.nextUrl.searchParams.get('limit')) || 3,
-        12,
-      );
+      const filters = parseFilters(searchParams);
+      const limit = Math.min(Number(searchParams.get('limit')) || 3, 12);
       const matches = filterListings(filters)
         .map((listing) => ({
           ...listing,
@@ -173,6 +178,153 @@ export async function GET(request: NextRequest, { params }: Params) {
       if (!userId) return fail(request, 401, 'Unauthorized', 'Unauthorized');
       return ok(preferencesByUser.get(userId) ?? null);
     }
+
+    case 'admin/metrics':
+      return ok(buildMockMetrics(adminStore));
+
+    case 'admin/companies': {
+      const page = Number(searchParams.get('page')) || 1;
+      const limit = Number(searchParams.get('limit')) || 10;
+      const verificationState =
+        searchParams.get('verificationState') ?? 'PENDING';
+      const search = (searchParams.get('search') ?? '').trim().toLowerCase();
+
+      const filtered = adminStore.companies
+        .filter((company) => {
+          if (
+            verificationState !== 'ALL' &&
+            company.verificationState !== verificationState
+          ) {
+            return false;
+          }
+          if (search) {
+            const haystack = `${company.legalName} ${company.registrationNumber} ${company.contactEmail}`.toLowerCase();
+            if (!haystack.includes(search)) return false;
+          }
+          return true;
+        })
+        .sort(
+          (a, b) =>
+            new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime(),
+        );
+
+      return ok(paginate(filtered, page, limit));
+    }
+
+    case 'admin/listings': {
+      const page = Number(searchParams.get('page')) || 1;
+      const limit = Number(searchParams.get('limit')) || 10;
+      const state = searchParams.get('state') ?? 'PENDING_REVIEW';
+      const companyId = searchParams.get('companyId');
+      const search = (searchParams.get('search') ?? '').trim().toLowerCase();
+
+      const filtered = adminStore.listings
+        .filter((listing) => {
+          if (listing.state !== state) return false;
+          if (companyId && listing.company.id !== companyId) return false;
+          if (search) {
+            const haystack = `${listing.title} ${listing.company.legalName}`.toLowerCase();
+            if (!haystack.includes(search)) return false;
+          }
+          return true;
+        })
+        .sort(
+          (a, b) =>
+            new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime(),
+        );
+
+      return ok(paginate(filtered, page, limit));
+    }
+
+    case 'users': {
+      const page = Number(searchParams.get('page')) || 1;
+      const limit = Number(searchParams.get('limit')) || 10;
+      const role = searchParams.get('role');
+      const search = (searchParams.get('search') ?? '').trim().toLowerCase();
+      const sortBy = searchParams.get('sortBy') ?? 'createdAt';
+      const sortOrder = searchParams.get('sortOrder') === 'ASC' ? 1 : -1;
+
+      const filtered = adminStore.users
+        .filter((user) => {
+          if (user.deletedAt) return false;
+          if (role && user.role !== role) return false;
+          if (search) {
+            const haystack = `${user.fullName} ${user.email} ${user.phone ?? ''}`.toLowerCase();
+            if (!haystack.includes(search)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (sortBy === 'fullName' || sortBy === 'email') {
+            return a[sortBy].localeCompare(b[sortBy]) * sortOrder;
+          }
+          const field = sortBy === 'updatedAt' ? 'updatedAt' : 'createdAt';
+          return (
+            (new Date(a[field]).getTime() - new Date(b[field]).getTime()) *
+            sortOrder
+          );
+        });
+
+      return ok(paginate(filtered, page, limit));
+    }
+
+    case 'admin/audit-logs': {
+      const page = Number(searchParams.get('page')) || 1;
+      const limit = Number(searchParams.get('limit')) || 10;
+      const entityType = (searchParams.get('entityType') ?? '')
+        .trim()
+        .toLowerCase();
+      const entityId = (searchParams.get('entityId') ?? '').trim();
+      const actorId = (searchParams.get('actorId') ?? '').trim();
+      const action = (searchParams.get('action') ?? '').trim().toLowerCase();
+      const fromDate = searchParams.get('fromDate');
+      const toDate = searchParams.get('toDate');
+
+      if (fromDate && toDate && fromDate > toDate) {
+        return fail(
+          request,
+          400,
+          'Bad Request',
+          'fromDate must be before toDate',
+        );
+      }
+
+      const fromMs = fromDate ? new Date(fromDate).getTime() : null;
+      const toMs = toDate
+        ? new Date(
+            /^\d{4}-\d{2}-\d{2}$/.test(toDate)
+              ? `${toDate}T23:59:59.999Z`
+              : toDate,
+          ).getTime()
+        : null;
+
+      const filtered = adminStore.auditLogs
+        .filter((entry) => {
+          if (entityType && entry.entityType.toLowerCase() !== entityType) {
+            return false;
+          }
+          if (entityId && entry.entityId !== entityId) return false;
+          if (actorId && entry.actorId !== actorId) return false;
+          if (action && entry.action.toLowerCase() !== action) return false;
+          const time = new Date(entry.occurredAt).getTime();
+          if (fromMs !== null && time < fromMs) return false;
+          if (toMs !== null && time > toMs) return false;
+          return true;
+        })
+        .sort(
+          (a, b) =>
+            new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime(),
+        );
+
+      return ok(paginate(filtered, page, limit));
+    }
+  }
+
+  const mediaMatch = /^media\/([^/]+)$/.exec(path);
+  if (mediaMatch) {
+    const asset = adminStore.media[mediaMatch[1]];
+    if (!asset) return fail(request, 404, 'Not Found', 'File not found');
+    return ok(asset);
   }
 
   return fail(request, 404, 'Not Found', `Cannot GET /${path}`);
@@ -200,4 +352,215 @@ export async function PUT(request: NextRequest, { params }: Params) {
   }
 
   return fail(request, 404, 'Not Found', `Cannot PUT /${path}`);
+}
+
+export async function PATCH(request: NextRequest, { params }: Params) {
+  const path = (await params).path.join('/');
+  await delay();
+
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return fail(request, 400, 'Bad Request', 'Body must be JSON');
+  }
+
+  const adminStore = getAdminMockStore();
+  const actorId = resolveMockActorId(userIdFrom(request));
+
+  const companyMatch = /^admin\/companies\/([^/]+)\/verify$/.exec(path);
+  if (companyMatch) {
+    const company = adminStore.companies.find((c) => c.id === companyMatch[1]);
+    if (!company) return fail(request, 404, 'Not Found', 'Company not found');
+
+    const nextState = body.state;
+    if (nextState !== 'APPROVED' && nextState !== 'REJECTED') {
+      return fail(
+        request,
+        400,
+        'Bad Request',
+        'state must be APPROVED or REJECTED',
+      );
+    }
+    if (company.verificationState === nextState) {
+      return fail(
+        request,
+        409,
+        'Conflict',
+        `Company is already ${nextState}`,
+      );
+    }
+
+    const reason =
+      typeof body.reason === 'string' && body.reason.trim()
+        ? body.reason.trim()
+        : null;
+    if (nextState === 'REJECTED' && !reason) {
+      return fail(
+        request,
+        400,
+        'Bad Request',
+        'reason is required when rejecting',
+      );
+    }
+
+    const previous = company.verificationState;
+    const now = new Date().toISOString();
+    company.verificationState = nextState;
+    company.decisionReason = reason;
+    company.decidedAt = now;
+    company.updatedAt = now;
+    company.adminDecider = { id: actorId, fullName: 'Abebe Kebede' };
+
+    // Keep embedded company verificationState on mock listings in sync
+    for (const listing of adminStore.listings) {
+      if (listing.company.id === company.id) {
+        listing.company.verificationState = nextState;
+      }
+    }
+
+    const action =
+      nextState === 'APPROVED'
+        ? 'COMPANY_APPROVED'
+        : previous === 'APPROVED'
+          ? 'COMPANY_VERIFICATION_REVOKED'
+          : 'COMPANY_REJECTED';
+
+    appendMockAuditLog(adminStore, {
+      entityType: 'Company',
+      entityId: company.id,
+      action,
+      actorId,
+      previousStatus: previous,
+      newStatus: nextState,
+      reason,
+      metadata: null,
+    });
+
+    return ok(company);
+  }
+
+  const listingMatch = /^admin\/listings\/([^/]+)\/review$/.exec(path);
+  if (listingMatch) {
+    const listing = adminStore.listings.find((l) => l.id === listingMatch[1]);
+    if (!listing) return fail(request, 404, 'Not Found', 'Listing not found');
+
+    if (listing.state !== 'PENDING_REVIEW') {
+      return fail(
+        request,
+        409,
+        'Conflict',
+        `Only listings awaiting review can be moderated (this one is ${listing.state})`,
+      );
+    }
+
+    const nextState = body.state;
+    if (nextState !== 'APPROVED' && nextState !== 'REJECTED') {
+      return fail(
+        request,
+        400,
+        'Bad Request',
+        'state must be APPROVED or REJECTED',
+      );
+    }
+
+    const rejectionReason =
+      typeof body.rejectionReason === 'string' && body.rejectionReason.trim()
+        ? body.rejectionReason.trim()
+        : null;
+
+    if (nextState === 'REJECTED' && !rejectionReason) {
+      return fail(
+        request,
+        400,
+        'Bad Request',
+        'rejectionReason is required when rejecting',
+      );
+    }
+
+    if (
+      nextState === 'APPROVED' &&
+      (listing.company.verificationState !== 'APPROVED' ||
+        listing.agent.verificationState !== 'APPROVED')
+    ) {
+      return fail(
+        request,
+        409,
+        'Conflict',
+        'The listing’s company and agent must both be verified before it can be approved',
+      );
+    }
+
+    const now = new Date().toISOString();
+    listing.state = nextState;
+    listing.rejectionReason = nextState === 'REJECTED' ? rejectionReason : null;
+    listing.reviewedAt = now;
+    listing.updatedAt = now;
+
+    appendMockAuditLog(adminStore, {
+      entityType: 'Listing',
+      entityId: listing.id,
+      action: nextState === 'APPROVED' ? 'LISTING_APPROVED' : 'LISTING_REJECTED',
+      actorId,
+      previousStatus: 'PENDING_REVIEW',
+      newStatus: nextState,
+      reason: listing.rejectionReason,
+      metadata: null,
+    });
+
+    return ok(listing);
+  }
+
+  return fail(request, 404, 'Not Found', `Cannot PATCH /${path}`);
+}
+
+export async function DELETE(request: NextRequest, { params }: Params) {
+  const path = (await params).path.join('/');
+  await delay();
+
+  const userMatch = /^users\/([^/]+)$/.exec(path);
+  if (userMatch) {
+    const adminStore = getAdminMockStore();
+    const actorId = resolveMockActorId(userIdFrom(request));
+    const userId = userMatch[1];
+
+    if (userId === actorId) {
+      return fail(
+        request,
+        403,
+        'Forbidden',
+        'You cannot deactivate your own account',
+      );
+    }
+
+    const user = adminStore.users.find((u) => u.id === userId && !u.deletedAt);
+    if (!user) return fail(request, 404, 'Not Found', 'User not found');
+
+    if (user.role === 'ADMIN') {
+      return fail(
+        request,
+        403,
+        'Forbidden',
+        'Admin accounts cannot be deactivated',
+      );
+    }
+
+    const deletedAt = new Date().toISOString();
+    user.deletedAt = deletedAt;
+
+    appendMockAuditLog(adminStore, {
+      entityType: 'User',
+      entityId: user.id,
+      action: 'USER_DEACTIVATED',
+      actorId,
+      previousStatus: 'ACTIVE',
+      newStatus: 'DEACTIVATED',
+      reason: null,
+      metadata: null,
+    });
+
+    return ok({ id: user.id, deletedAt });
+  }
+
+  return fail(request, 404, 'Not Found', `Cannot DELETE /${path}`);
 }

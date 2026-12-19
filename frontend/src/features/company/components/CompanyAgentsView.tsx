@@ -9,11 +9,7 @@ import { AppInput } from '@/components/Blocks/Input';
 import { AppModal } from '@/components/Blocks/Modals';
 import { useToast } from '@/components/Blocks/ToastNotification';
 import { Icon } from '@/components/ui/Icon';
-import {
-  approveCompanyAgent,
-  rejectCompanyAgent,
-  useCompanyStore,
-} from '../lib/company-store';
+import { decideAgentStatus } from '../api/actions';
 import type { CompanyAgent, VerificationState } from '../types/company';
 import { VerificationStateBadge } from './StatusBadges';
 
@@ -38,12 +34,18 @@ function parseTab(raw: string | null): VerificationState {
   return 'PENDING';
 }
 
-export function CompanyAgentsView() {
+export function CompanyAgentsView({
+  legalName,
+  agents,
+}: {
+  legalName: string;
+  agents: CompanyAgent[];
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialTab = parseTab(searchParams.get('tab'));
 
-  const { profile, agents } = useCompanyStore();
+  const profile = { legalName };
   const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = useState<VerificationState>(initialTab);
@@ -51,6 +53,7 @@ export function CompanyAgentsView() {
   const [rejectTarget, setRejectTarget] = useState<CompanyAgent | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [reasonError, setReasonError] = useState<string>();
+  const [deciding, setDeciding] = useState(false);
 
   const counts = useMemo(
     () => ({
@@ -78,12 +81,22 @@ export function CompanyAgentsView() {
     router.replace(`/company/agents?tab=${nextTab}`, { scroll: false });
   }
 
-  function handleApprove(agent: CompanyAgent) {
-    if (approveCompanyAgent(agent.id)) {
+  async function handleApprove(agent: CompanyAgent) {
+    if (deciding) return;
+    setDeciding(true);
+    const result = await decideAgentStatus({
+      agentId: agent.id,
+      status: 'APPROVED',
+    });
+    setDeciding(false);
+    if (result.ok) {
       showToast(
         `${agent.fullName} is now an Approved agent under ${profile.legalName}.`,
         'success',
       );
+      router.refresh();
+    } else {
+      showToast(result.message, 'error');
     }
   }
 
@@ -93,8 +106,8 @@ export function CompanyAgentsView() {
     setReasonError(undefined);
   }
 
-  function submitRejection() {
-    if (!rejectTarget) return;
+  async function submitRejection() {
+    if (!rejectTarget || deciding) return;
     const trimmed = rejectReason.trim();
     if (trimmed.length < 5) {
       setReasonError(
@@ -103,11 +116,21 @@ export function CompanyAgentsView() {
       return;
     }
 
-    if (rejectCompanyAgent(rejectTarget.id, trimmed)) {
+    setDeciding(true);
+    const result = await decideAgentStatus({
+      agentId: rejectTarget.id,
+      status: 'REJECTED',
+      reason: trimmed,
+    });
+    setDeciding(false);
+    if (result.ok) {
       showToast(`${rejectTarget.fullName} has been rejected.`, 'info');
       setRejectTarget(null);
       setRejectReason('');
       setReasonError(undefined);
+      router.refresh();
+    } else {
+      showToast(result.message, 'error');
     }
   }
 

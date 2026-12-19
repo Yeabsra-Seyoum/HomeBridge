@@ -17,7 +17,9 @@ export default async function PaymentPage({ params }: PaymentPageProps) {
     redirect(`/payments/${id}/success`);
   }
 
-  const contract = await getContract(payment.contractId);
+  const contract = payment.contractId
+    ? await getContract(payment.contractId)
+    : null;
   return (
     <PaymentResult
       payment={payment}

@@ -1,18 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
   X, Share2, Trash2, GitCompareArrows,
   Bed, Bath, Maximize2, MapPin, Building2,
 } from 'lucide-react';
+import { useApiClient } from '@/providers/AuthProvider';
 import {
   getComparedPropertyIds,
   setComparedPropertyIds,
   useComparisonCount,
 } from '@/lib/comparison-store';
 import { demoListings } from '@/features/listings/api/demo-listings';
+import { toCardData } from '@/features/listings/api/mappers';
+import type { BackendListing } from '@/types/backend';
 import { formatETB, formatPricePerSqm } from '@/features/listings/utils/format';
 import { bestValueIndex } from '../utils/best-value';
 import { useToast } from '@/components/Blocks/ToastNotification';
@@ -49,11 +52,48 @@ export function CompareClient() {
   const count = useComparisonCount();
   const [onlyDiffs, setOnlyDiffs] = useState(false);
   const { showToast } = useToast();
+  const api = useApiClient();
 
   const ids      = getComparedPropertyIds();
-  const listings = ids
-    .map((id) => demoListings.find((l) => l.id === id))
-    .filter((l): l is ListingCardData => !!l);
+  const [listings, setListings] = useState<ListingCardData[]>([]);
+
+  // POST /comparison returns the selected listings; with fewer than two
+  // picks or during a backend outage the bundled demo rows keep the table
+  // usable.
+  const idsKey = ids.join(',');
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      if (ids.length < 2) {
+        setListings(
+          ids
+            .map((id) => demoListings.find((l) => l.id === id))
+            .filter((l): l is ListingCardData => !!l),
+        );
+        return;
+      }
+      const response = await api.post<{ listings: BackendListing[] }>(
+        'comparison',
+        { listingIds: ids },
+      );
+      if (cancelled) return;
+      if (response.success && Array.isArray(response.data?.listings)) {
+        setListings(response.data.listings.map(toCardData));
+      } else {
+        setListings(
+          ids
+            .map((id) => demoListings.find((l) => l.id === id))
+            .filter((l): l is ListingCardData => !!l),
+        );
+      }
+    }
+    void load();
+    return () => {
+      cancelled = true;
+    };
+    // ids is rebuilt on every render; the joined key covers its contents.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [api, idsKey]);
 
   function removeColumn(id: string) {
     setComparedPropertyIds(ids.filter((i) => i !== id));

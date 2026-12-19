@@ -3,10 +3,15 @@
 import { useState } from 'react';
 import { X, Calendar, Clock, Check } from 'lucide-react';
 import { useToast } from '@/components/Blocks/ToastNotification';
+import {
+  sendMessage,
+  startConversationWithAgent,
+} from '@/features/messages/api/actions';
 
 interface BookViewingModalProps {
   listingTitle: string;
   listingId: string;
+  agentId?: string;
   onClose: () => void;
 }
 
@@ -29,6 +34,7 @@ const AVAILABLE_DAYS = Array.from({ length: 7 }, (_, i) => ({
 export function BookViewingModal({
   listingTitle,
   listingId,
+  agentId,
   onClose,
 }: BookViewingModalProps) {
   const [day,  setDay]  = useState(AVAILABLE_DAYS[1].value);
@@ -40,10 +46,27 @@ export function BookViewingModal({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    // Stub — replace with POST /viewings when endpoint is ready.
-    await new Promise((r) => setTimeout(r, 600));
+    // Viewing requests are delivered as a chat message to the listing's
+    // agent; there is no dedicated viewing endpoint yet.
+    if (!agentId) {
+      showToast('This listing has no agent to message yet.', 'error');
+      setLoading(false);
+      return;
+    }
+    const conversation = await startConversationWithAgent(agentId, listingId);
+    if (!conversation.ok) {
+      showToast(conversation.message, 'error');
+      setLoading(false);
+      return;
+    }
+    const body = `Viewing request: ${day} at ${time} for "${listingTitle}".${note.trim() ? ` Note: ${note.trim()}` : ''}`;
+    const sent = await sendMessage(conversation.conversationId, body);
     setLoading(false);
-    showToast(`Viewing booked for ${day} at ${time}!`, 'success', 4000);
+    if (!sent.ok) {
+      showToast(sent.message, 'error');
+      return;
+    }
+    showToast(`Viewing request sent for ${day} at ${time}.`, 'success', 4000);
     onClose();
   }
 

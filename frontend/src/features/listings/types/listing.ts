@@ -17,7 +17,6 @@ export type Listing = {
   agentId: string;
   companyId?: string;
 };
-
 export type ListingCardData = Pick<
   Listing,
   | 'id'
@@ -34,4 +33,19 @@ export type ListingCardData = Pick<
 > & {
   companyName: string;
   paymentTerms?: string;
+};
+// Extended detail data for the /listings/[id] page.
+export type ListingDetail = ListingCardData & {
+  description: string;
+  features: string[];
+  floor?: number;
+  type: 'buy' | 'rent';
+  images: string[];
+  lat: number;
+  lng: number;
+  agentId?: string;
+  agentName: string;
+  agentPhone: string;
+  agentAvatarUrl?: string;
+  agentCompanyId?: string;
 };

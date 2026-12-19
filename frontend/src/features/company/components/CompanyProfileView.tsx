@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { AppBadge } from '@/components/Blocks/Badge';
 import { AppBox } from '@/components/Blocks/Box';
 import { AppButton } from '@/components/Blocks/Button';
@@ -9,11 +9,7 @@ import { AppModal } from '@/components/Blocks/Modals';
 import { useToast } from '@/components/Blocks/ToastNotification';
 import { Icon } from '@/components/ui/Icon';
 import { PhonePrefix } from '@/features/auth/components/PhonePrefix';
-import {
-  updateCompanyContactDetails,
-  useCompanyStore,
-} from '../lib/company-store';
-import { companyContactSchema } from '../schemas/company';
+import type { CompanyProfile } from '../types/company';
 import { VerificationStateBadge } from './StatusBadges';
 
 function formatDisplayDate(iso?: string) {
@@ -26,8 +22,7 @@ function formatDisplayDate(iso?: string) {
   }).format(new Date(iso));
 }
 
-export function CompanyProfileView() {
-  const { profile } = useCompanyStore();
+export function CompanyProfileView({ profile }: { profile: CompanyProfile }) {
   const { showToast } = useToast();
 
   const [address, setAddress] = useState(profile.address);
@@ -36,35 +31,16 @@ export function CompanyProfileView() {
   const [errors, setErrors] = useState<
     Partial<Record<'address' | 'contactEmail' | 'contactPhone', string>>
   >({});
-  const [saving, setSaving] = useState(false);
   const [docPreviewOpen, setDocPreviewOpen] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const parsed = companyContactSchema.safeParse({
-      address,
-      contactEmail,
-      contactPhone,
-    });
-    if (!parsed.success) {
-      const nextErrors: typeof errors = {};
-      for (const issue of parsed.error.issues) {
-        const key = issue.path[0] as keyof typeof errors;
-        if (key && !nextErrors[key]) nextErrors[key] = issue.message;
-      }
-      setErrors(nextErrors);
-      return;
-    }
-
-    setErrors({});
-    setSaving(true);
-    updateCompanyContactDetails({
-      address: parsed.data.address,
-      contactEmail: parsed.data.contactEmail,
-      contactPhone: parsed.data.contactPhone,
-    });
-    setSaving(false);
-    showToast('Company contact details updated.', 'success');
+  function handleContactInfo() {
+    // The backend exposes no company contact update endpoint yet; contact
+    // details are captured during verification. Keep the form read-only in
+    // spirit until that endpoint exists.
+    showToast(
+      'Contact details are confirmed during verification. Email support@homebridge.et to change them.',
+      'info',
+    );
   }
 
   return (
@@ -206,7 +182,7 @@ export function CompanyProfileView() {
           </p>
         </div>
 
-        <form noValidate onSubmit={handleSubmit} className="mt-5 grid gap-4">
+        <form noValidate className="mt-5 grid gap-4">
           <AppInput
             label={
               <span>
@@ -302,12 +278,12 @@ export function CompanyProfileView() {
 
           <div className="mt-2 flex justify-end border-t border-base-content/10 pt-4">
             <AppButton
-              type="submit"
+              type="button"
               variant="primary"
-              loading={saving}
               className="rounded-lg font-semibold"
+              onClick={handleContactInfo}
             >
-              Save Contact Details
+              Contact support to change
             </AppButton>
           </div>
         </form>

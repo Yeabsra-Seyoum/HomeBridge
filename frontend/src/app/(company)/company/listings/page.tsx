@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { Skeleton } from '@/components/Blocks/Skeleton';
+import { AppEmptyState } from '@/components/Blocks/EmptyState';
 import { CompanyListingsView } from '@/features/company/components/CompanyListingsView';
-
+import { getCompanyListings } from '@/features/company/api/company';
+export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Company Listings | HomeBridge',
 };
-
-export default function CompanyListingsPage() {
+export default async function CompanyListingsPage() {
   return (
     <Suspense
       fallback={
@@ -18,7 +19,20 @@ export default function CompanyListingsPage() {
         </div>
       }
     >
-      <CompanyListingsView />
+      <CompanyListingsLoader />
     </Suspense>
   );
+}
+async function CompanyListingsLoader() {
+  const listings = await getCompanyListings();
+  if (listings.length === 0) {
+    return (
+      <AppEmptyState
+        title="No listings yet"
+        description="Your company's agents create listings; every state (draft, in review, live) appears here."
+        className="py-20"
+      />
+    );
+  }
+  return <CompanyListingsView listings={listings} />;
 }

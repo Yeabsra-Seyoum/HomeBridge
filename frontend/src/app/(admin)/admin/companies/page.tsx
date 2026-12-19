@@ -1,24 +1,17 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import { Skeleton } from '@/components/Blocks/Skeleton';
 import { AdminCompaniesView } from '@/features/admin/components/AdminCompaniesView';
-
-export const metadata: Metadata = {
-  title: 'Company Verification | HomeBridge Admin',
-};
-
-export default function AdminCompaniesPage() {
+import { getAdminCompanies } from '@/features/admin/api/admin';
+export const dynamic = 'force-dynamic';
+export const metadata: Metadata = { title: 'Company verification | HomeBridge' };
+// Loads every verification state once so the admin can switch tabs without
+// another round trip.
+export default async function AdminCompaniesPage() {
+  const [pending, approved, rejected] = await Promise.all([
+    getAdminCompanies('PENDING'),
+    getAdminCompanies('APPROVED'),
+    getAdminCompanies('REJECTED'),
+  ]);
   return (
-    <Suspense
-      fallback={
-        <div className="grid gap-4">
-          <Skeleton className="h-9 w-64" />
-          <Skeleton className="h-12 w-full rounded-xl" />
-          <Skeleton className="h-80 w-full rounded-xl" />
-        </div>
-      }
-    >
-      <AdminCompaniesView />
-    </Suspense>
+    <AdminCompaniesView companies={[...pending, ...approved, ...rejected]} />
   );
 }

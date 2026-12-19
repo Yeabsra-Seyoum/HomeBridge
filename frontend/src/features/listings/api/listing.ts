@@ -1,46 +1,32 @@
-/**
- * listing.ts — single-listing detail fetch.
- *
- * Replace the demoListings lookup with a real fetch() once the
- * backend GET /listings/:id endpoint is live.
- */
-
-import type { ListingCardData } from '../types/listing';
+// Single-listing detail fetch backed by GET /listings/:id, plus the similar
+// listings row under the listing detail page. Falls back to demo data when
+// the backend cannot be reached so the public site still renders.
+import type { BackendListing, BackendPaginated } from '@/types/backend';
+import { serverGet } from '@/lib/server/api';
 import { demoListings } from './demo-listings';
+import { toCardData, toDetail } from './mappers';
+import type { ListingCardData, ListingDetail } from '../types/listing';
 
-/** Extended detail data for the /listings/[id] page. */
-export interface ListingDetail extends ListingCardData {
-  description: string;
-  features: string[];
-  floor?: number;
-  type: 'buy' | 'rent';
-  /** Additional photos (all Unsplash URLs for demo). */
-  images: string[];
-  /** Approximate lat/lng for the privacy circle map. */
-  lat: number;
-  lng: number;
-  agentName: string;
-  agentPhone: string;
-  agentAvatarUrl?: string;
-}
+const PLACEHOLDER_IMAGE =
+  'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1200&q=80&auto=format&fit=crop';
 
-function unsplashPhoto(id: string) {
-  return `https://images.unsplash.com/photo-${id}?w=1200&q=80&auto=format&fit=crop`;
-}
+const unsplashPhoto = (id: string) =>
+  `https://images.unsplash.com/photo-${id}?w=1200&q=80&auto=format&fit=crop`;
 
-/** Map base card data to a richer detail object (demo only). */
-function toDetail(card: ListingCardData): ListingDetail {
+/** Demo-only enrichment kept for the offline fallback path. */
+function demoDetail(card: ListingCardData): ListingDetail {
   const extraPhotos = [
     unsplashPhoto('1484154218962-a197022b5858'),
     unsplashPhoto('1560448204-e02f11c3d0e2'),
     unsplashPhoto('1522708323590-d24dbb6b0267'),
     unsplashPhoto('1574362848149-11496d93a7c7'),
   ];
-
   return {
     ...card,
     images: [
-      ...(card.images.length > 0 ? card.images : [unsplashPhoto('1545324418-cc1a3fa10c00')]),
+      ...(card.images.length > 0
+        ? card.images
+        : [unsplashPhoto('1545324418-cc1a3fa10c00')]),
       ...extraPhotos,
     ].slice(0, 5),
     description:
@@ -57,13 +43,13 @@ function toDetail(card: ListingCardData): ListingDetail {
       'Rooftop terrace',
       'Gym',
       'Central water supply',
-    ].slice(0, 4 + Math.floor(Math.random() * 3)),
+    ].slice(0, 6),
     floor: card.bedrooms > 2 ? 5 : 2,
     type: 'buy',
-    lat: 9.005401 + (Math.random() - 0.5) * 0.08,
-    lng: 38.763611 + (Math.random() - 0.5) * 0.08,
-    agentName: 'Biruk Alemu',
-    agentPhone: '+251 911 234 567',
+    lat: 9.005401,
+    lng: 38.763611,
+    agentName: 'HomeBridge agent',
+    agentPhone: '',
   };
 }
 
@@ -71,17 +57,34 @@ function toDetail(card: ListingCardData): ListingDetail {
 export async function getListingById(
   id: string,
 ): Promise<ListingDetail | null> {
-  // Replace with: const res = await fetch(`${API_URL}/listings/${id}`)
+  const listing = await serverGet<BackendListing>(`listings/${id}`);
+  if (listing) return toDetail(listing);
   const card = demoListings.find((l) => l.id === id);
-  if (!card) return null;
-  return toDetail(card);
+  return card ? demoDetail(card) : null;
 }
 
-/** Fetch up to `count` similar listings (same neighbourhood or type, excluding self). */
+/** Fetch up to `count` similar listings (same property type, excluding self). */
 export async function getSimilarListings(
   id: string,
   count = 3,
 ): Promise<ListingCardData[]> {
+  const listing = await serverGet<BackendListing>(`listings/${id}`);
+  if (listing) {
+    const page = await serverGet<BackendPaginated<BackendListing>>('listings', {
+      page: 1,
+      limit: 12,
+      propertyType: listing.propertyType,
+      sortBy: 'createdAt',
+      sortOrder: 'DESC',
+    });
+    const cards = (page?.items ?? [])
+      .filter((item) => item.id !== id)
+      .map(toCardData);
+    if (cards.length > 0) return cards.slice(0, count);
+    return (await import('./featured-listings').then((m) => m.getFeaturedListings()))
+      .filter((card) => card.id !== id)
+      .slice(0, count);
+  }
   const card = demoListings.find((l) => l.id === id);
   if (!card) return [];
   return demoListings

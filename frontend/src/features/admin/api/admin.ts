@@ -1,190 +1,121 @@
-import type { ApiClient } from '@/lib/api-client';
-import type { ApiResponse } from '@/types/api';
+// Server-side loaders for the admin dashboard: company verification queue,
+// listing moderation queue and the audit log, mapped into render-ready rows.
 import type {
-  AdminCompaniesQuery,
-  AdminCompany,
-  AdminListing,
-  AdminListingsQuery,
-  AdminMetrics,
-  AdminUser,
-  AdminUsersQuery,
-  AuditLogEntry,
-  AuditLogsQuery,
-  DeactivateUserResult,
-  MediaAssetDetail,
-  PaginatedResult,
-  ReviewListingPayload,
-  VerificationState,
-  VerifyCompanyPayload,
-} from '../types/admin';
+  BackendAdminCompany,
+  BackendAuditLog,
+  BackendListing,
+  BackendPaginated,
+} from '@/types/backend';
+import { getServerToken, serverGetPage } from '@/lib/server/api';
 
-function cleanQuery(value: string | undefined): string | undefined {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : undefined;
+export type AdminCompanyRow = {
+  id: string;
+  legalName: string;
+  registrationNumber: string;
+  address: string;
+  contactEmail: string;
+  contactPhone: string;
+  verificationState: 'PENDING' | 'APPROVED' | 'REJECTED';
+  decisionReason: string | null;
+  decidedAt: string | null;
+  createdAt: string;
+  ownerName: string;
+  ownerEmail: string;
+  agentsCount: number;
+  listingsCount: number;
+};
+
+export type AdminListingRow = {
+  id: string;
+  title: string;
+  city: string;
+  area: string;
+  totalPrice: number;
+  currency: string;
+  companyName: string;
+  agentName: string;
+  state: 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED';
+  rejectionReason: string | null;
+  createdAt: string;
+};
+
+export type AdminAuditRow = {
+  id: string;
+  entityType: string;
+  entityId: string;
+  action: string;
+  actorName: string;
+  actorEmail: string;
+  createdAt: string;
+};
+
+export async function getAdminCompanies(
+  verificationState?: 'PENDING' | 'APPROVED' | 'REJECTED',
+): Promise<AdminCompanyRow[]> {
+  const token = await getServerToken();
+  if (!token) return [];
+  const page = await serverGetPage<BackendAdminCompany>('admin/companies', {
+    page: 1,
+    limit: 100,
+    verificationState,
+  }, token);
+  return page.items.map((company) => ({
+    id: company.id,
+    legalName: company.legalName,
+    registrationNumber: company.registrationNumber,
+    address: company.address,
+    contactEmail: company.contactEmail,
+    contactPhone: company.contactPhone,
+    verificationState: company.verificationState,
+    decisionReason: company.decisionReason,
+    decidedAt: company.decidedAt,
+    createdAt: company.createdAt,
+    ownerName: company.user?.fullName ?? 'Company owner',
+    ownerEmail: company.user?.email ?? '',
+    agentsCount: company._count?.agents ?? 0,
+    listingsCount: company._count?.listings ?? 0,
+  }));
 }
 
-export function getAdminMetrics(
-  api: ApiClient,
-  signal?: AbortSignal,
-): Promise<ApiResponse<AdminMetrics>> {
-  return api.get<AdminMetrics>('/admin/metrics', { signal });
+export async function getAdminListings(
+  state?: 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED',
+): Promise<AdminListingRow[]> {
+  const token = await getServerToken();
+  if (!token) return [];
+  const page = await serverGetPage<BackendListing>('admin/listings', {
+    page: 1,
+    limit: 100,
+    state,
+  }, token);
+  return page.items.map((listing) => ({
+    id: listing.id,
+    title: listing.title,
+    city: listing.city,
+    area: listing.areaOrAddress,
+    totalPrice: Number(listing.totalPrice),
+    currency: listing.currency,
+    companyName: listing.company?.legalName ?? 'HomeBridge partner',
+    agentName: listing.agent?.fullName ?? 'Agent',
+    state: listing.state ?? 'PENDING_REVIEW',
+    rejectionReason: listing.rejectionReason ?? null,
+    createdAt: listing.createdAt,
+  }));
 }
 
-export async function listAdminCompanies(
-  api: ApiClient,
-  params: AdminCompaniesQuery = {},
-  signal?: AbortSignal,
-): Promise<ApiResponse<PaginatedResult<AdminCompany>>> {
-  const page = params.page ?? 1;
-  const limit = params.limit ?? 10;
-  const search = cleanQuery(params.search);
-  const state = params.verificationState ?? 'PENDING';
-
-  // The NestJS AdminCompaniesQueryDto restricts verificationState to the enum
-  // values PENDING | APPROVED | REJECTED, so "ALL" queries all three and merges.
-  if (state === 'ALL') {
-    const states: VerificationState[] = ['PENDING', 'APPROVED', 'REJECTED'];
-    const responses = await Promise.all(
-      states.map((verificationState) =>
-        api.get<PaginatedResult<AdminCompany>>('/admin/companies', {
-          signal,
-          query: {
-            page: 1,
-            limit: 100,
-            verificationState,
-            search,
-          },
-        }),
-      ),
-    );
-
-    const failed = responses.find((res) => !res.success);
-    if (failed && !failed.success) return failed;
-
-    const merged = responses
-      .flatMap((res) => (res.success ? res.data.items : []))
-      .sort(
-        (a, b) =>
-          new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime(),
-      );
-
-    const total = responses.reduce(
-      (sum, res) => sum + (res.success ? res.data.total : 0),
-      0,
-    );
-    const totalPages = Math.max(1, Math.ceil(total / limit));
-    const start = (page - 1) * limit;
-    const items = merged.slice(start, start + limit);
-
-    return {
-      success: true,
-      data: {
-        items,
-        total,
-        page,
-        limit,
-        totalPages,
-        hasNextPage: page < totalPages,
-        hasPreviousPage: page > 1,
-      },
-    };
-  }
-
-  return api.get<PaginatedResult<AdminCompany>>('/admin/companies', {
-    signal,
-    query: {
-      page,
-      limit,
-      verificationState: state,
-      search,
-    },
-  });
-}
-
-export function verifyCompany(
-  api: ApiClient,
-  companyId: string,
-  payload: VerifyCompanyPayload,
-): Promise<ApiResponse<AdminCompany>> {
-  return api.patch<AdminCompany>(`/admin/companies/${companyId}/verify`, payload);
-}
-
-export function listAdminListings(
-  api: ApiClient,
-  params: AdminListingsQuery = {},
-  signal?: AbortSignal,
-): Promise<ApiResponse<PaginatedResult<AdminListing>>> {
-  return api.get<PaginatedResult<AdminListing>>('/admin/listings', {
-    signal,
-    query: {
-      page: params.page ?? 1,
-      limit: params.limit ?? 10,
-      state: params.state ?? 'PENDING_REVIEW',
-      companyId: cleanQuery(params.companyId),
-      search: cleanQuery(params.search),
-    },
-  });
-}
-
-export function reviewListing(
-  api: ApiClient,
-  listingId: string,
-  payload: ReviewListingPayload,
-): Promise<ApiResponse<AdminListing>> {
-  return api.patch<AdminListing>(`/admin/listings/${listingId}/review`, payload);
-}
-
-export function listAdminUsers(
-  api: ApiClient,
-  params: AdminUsersQuery = {},
-  signal?: AbortSignal,
-): Promise<ApiResponse<PaginatedResult<AdminUser>>> {
-  const role = params.role && params.role !== 'ALL' ? params.role : undefined;
-
-  return api.get<PaginatedResult<AdminUser>>('/users', {
-    signal,
-    query: {
-      page: params.page ?? 1,
-      limit: params.limit ?? 10,
-      role,
-      search: cleanQuery(params.search),
-      sortBy: params.sortBy ?? 'createdAt',
-      sortOrder: params.sortOrder ?? 'DESC',
-    },
-  });
-}
-
-export function deactivateUser(
-  api: ApiClient,
-  userId: string,
-): Promise<ApiResponse<DeactivateUserResult>> {
-  return api.del<DeactivateUserResult>(`/users/${userId}`);
-}
-
-export function listAuditLogs(
-  api: ApiClient,
-  params: AuditLogsQuery = {},
-  signal?: AbortSignal,
-): Promise<ApiResponse<PaginatedResult<AuditLogEntry>>> {
-  return api.get<PaginatedResult<AuditLogEntry>>('/admin/audit-logs', {
-    signal,
-    query: {
-      page: params.page ?? 1,
-      limit: params.limit ?? 10,
-      entityType: cleanQuery(params.entityType),
-      entityId: cleanQuery(params.entityId),
-      actorId: cleanQuery(params.actorId),
-      action: cleanQuery(params.action),
-      fromDate: cleanQuery(params.fromDate),
-      toDate: cleanQuery(params.toDate),
-    },
-  });
-}
-
-export function getMediaAsset(
-  api: ApiClient,
-  mediaId: string,
-  signal?: AbortSignal,
-): Promise<ApiResponse<MediaAssetDetail>> {
-  return api.get<MediaAssetDetail>(`/media/${mediaId}`, { signal });
+export async function getAdminAuditLogs(): Promise<AdminAuditRow[]> {
+  const token = await getServerToken();
+  if (!token) return [];
+  const page = await serverGetPage<BackendAuditLog>('admin/audit-logs', {
+    page: 1,
+    limit: 100,
+  }, token);
+  return page.items.map((entry) => ({
+    id: entry.id,
+    entityType: entry.entityType,
+    entityId: entry.entityId,
+    action: entry.action,
+    actorName: entry.actor?.fullName ?? 'System',
+    actorEmail: entry.actor?.email ?? '',
+    createdAt: entry.createdAt,
+  }));
 }

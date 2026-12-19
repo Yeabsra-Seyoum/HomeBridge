@@ -1,33 +1,45 @@
 'use server';
-
+// Signs a contract for the authenticated buyer/agent via
+// POST /contracts/:id/sign. The signature reference records how the
+// signature was captured (typed full name) because the UI collects consent by
+// typing the signer's name rather than uploading an image.
+import { cookies } from 'next/headers';
+import { backendFetch } from '@/features/auth/server/backend';
+import { SESSION_COOKIES } from '@/features/auth/server/session';
+import { getContract } from './contracts';
 import { matchesSignerName } from '../utils/signature';
-import { findDemoContract, getContract } from './contracts';
 
-// Signs the contract for the buyer. Replace the body with a call to
-// PATCH /contracts/:id once the backend stores signatures. In the demo the
-// agent has always signed first, so the contract becomes SIGNED.
+async function token() {
+  const jar = await cookies();
+  return jar.get(SESSION_COOKIES.access)?.value;
+}
+
 export async function signContract(
   contractId: string,
   typedName: string,
 ): Promise<{ signedAt: string }> {
-  const contract = findDemoContract(contractId);
+  const detail = await getContract(contractId);
   if (
-    !contract ||
-    contract.state !== 'AWAITING_SIGNATURES' ||
-    contract.buyerHasSigned
+    !detail ||
+    detail.state !== 'AWAITING_SIGNATURES' ||
+    detail.buyerHasSigned
   ) {
     throw new Error('This contract cannot be signed.');
   }
-  const detail = await getContract(contractId);
-  if (!detail || !matchesSignerName(typedName, detail.buyerName)) {
+  if (!matchesSignerName(typedName, detail.buyerName)) {
     throw new Error('The typed name does not match the name on the contract.');
   }
-
-  await new Promise((resolve) => setTimeout(resolve, 600));
-
-  const signedAt = new Date().toISOString();
-  contract.buyerHasSigned = true;
-  contract.state = 'SIGNED';
-  contract.updatedAt = signedAt;
-  return { signedAt };
+  const result = await backendFetch(`contracts/${contractId}/sign`, {
+    method: 'POST',
+    token: await token(),
+    body: { signatureImageRef: `typed:${typedName.trim()}` },
+  });
+  if (!result.ok) {
+    throw new Error(
+      result.status === 0
+        ? result.message
+        : 'Signing failed. Try again in a moment.',
+    );
+  }
+  return { signedAt: new Date().toISOString() };
 }

@@ -14,7 +14,7 @@ import { useToast } from '@/components/Blocks/ToastNotification';
 import { Icon } from '@/components/ui/Icon';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useApiClient } from '@/providers/AuthProvider';
-import { deactivateUser, listAdminUsers } from '../api/admin';
+import { deactivateUser, listAdminUsers } from '../api/admin-client';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import type {
   AdminUser,

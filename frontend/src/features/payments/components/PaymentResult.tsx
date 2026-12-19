@@ -68,11 +68,11 @@ export default function PaymentResult({
   }, [kind, router]);
 
   const details = [
-    { label: 'Reference', value: payment.reference },
+    { label: 'Reference', value: payment.reference ?? '—' },
     { label: 'Method', value: paymentMethodSummary(payment) },
     {
       label: 'Contract',
-      value: `${contractReference(payment.contractId)} · ${propertyTitle}`,
+      value: `${contractReference(payment.contractId ?? '')} · ${propertyTitle}`,
     },
     { label: 'Date', value: formatDateTime(payment.updatedAt) },
   ];
@@ -95,7 +95,7 @@ export default function PaymentResult({
               <p className="text-3xl font-extrabold tabular-nums">{amount}</p>
               <p className="text-sm text-base-content/65">
                 Deposit paid for contract{' '}
-                {contractReference(payment.contractId)}
+                {contractReference(payment.contractId ?? '')}
               </p>
             </>
           )}
@@ -147,7 +147,7 @@ export default function PaymentResult({
           {kind === 'failed' ? (
             <>
               <AppButton
-                href={`/payments/checkout?contractId=${payment.contractId}&method=${payment.method}`}
+                href={`/payments/checkout?contractId=${payment.contractId}${payment.method ? `&method=${payment.method}` : ''}`}
                 size="sm"
                 className="rounded-lg"
               >

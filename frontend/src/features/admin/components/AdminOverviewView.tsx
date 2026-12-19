@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/Blocks/Skeleton';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { formatMoney } from '@/lib/format';
 import { useApiClient } from '@/providers/AuthProvider';
-import { getAdminMetrics } from '../api/admin';
+import { getAdminMetrics } from '../api/admin-client';
 import type { AdminMetrics } from '../types/admin';
 import { formatAdminDateTime, formatEnumLabel } from '../utils/formatters';
 import { AdminAlertBanner } from './AdminAlertBanner';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { PropertyCard } from '@/components/Blocks/PropertyCard';
+import { PropertyCard } from '@/components/Blocks/PropertyCard/PropertyCard';
 import { Icon } from '@/components/ui/Icon';
 import {
   toggleComparedProperty,
@@ -10,7 +10,11 @@ import {
 } from '@/lib/comparison-store';
 import type { ListingMatch } from '@/features/recommendations/types/preferences';
 import type { ListingCardData } from '../types/listing';
-import { toggleFavorite, useFavorites } from '@/lib/favorites-store';
+import {
+  useSavedPropertyIds,
+  toggleSavedProperty,
+} from '@/lib/saved-store';
+import { useAuthContext, useApiClient } from '@/providers/AuthProvider';
 import { recordListingView } from '@/features/recommendations/lib/discovery-store';
 
 const numberFormat = new Intl.NumberFormat('en-US');
@@ -38,12 +42,24 @@ export default function ListingCard({
 }) {
   const compared = useIsCompared(listing.id);
   const comparisonFull = useIsComparisonFull();
-  const favorites = useFavorites();
-  // Skip photos that fail so the carousel can continue with the remaining images.
-  const [failedImage, setFailedImage] = useState<string>();
-  const images = listing.images.filter((imageUrl) => imageUrl && imageUrl !== failedImage);
-  const image = images[0];
+  const savedIds = useSavedPropertyIds();
+  const { status, user } = useAuthContext();
+  const api = useApiClient();
+  const image = listing.images.find((imageUrl) => imageUrl);
 
+  async function handleFavoriteToggle() {
+    const wasSaved = savedIds.includes(listing.id);
+    // Optimistic local update so the heart reacts instantly.
+    toggleSavedProperty(listing.id, `/listings/${listing.id}`, status === 'authed');
+    if (status !== 'authed' || user?.role !== 'BUYER') return;
+    const response = wasSaved
+      ? await api.del(`listings/${listing.id}/save`)
+      : await api.post(`listings/${listing.id}/save`);
+    if (!response.success) {
+      // Revert on failure so the UI matches the backend.
+      toggleSavedProperty(listing.id);
+    }
+  }
   return (
     <PropertyCard
       listing={{
@@ -59,8 +75,7 @@ export default function ListingCard({
         beds: listing.bedrooms,
         baths: listing.bathrooms,
         sqm: listing.squareMeters,
-        imageUrl: image !== failedImage ? image : undefined,
-        imageUrls: images,
+        imageUrl: image,
         type: 'buy',
         verified: true,
         companyName: listing.companyName,
@@ -71,7 +86,7 @@ export default function ListingCard({
         disabled: comparisonFull && !compared,
         onToggle: onCompareToggle ?? (() => toggleComparedProperty(listing.id)),
       }}
-      favorite={{ saved: favorites.includes(listing.id), onToggle: () => toggleFavorite(listing.id) }}
+      favorite={{ saved: savedIds.includes(listing.id), onToggle: handleFavoriteToggle }}
       onViewDetails={() => recordListingView(listing.id)}
       badge={
         match && match.score >= 60 && (
@@ -80,7 +95,6 @@ export default function ListingCard({
           </span>
         )
       }
-      onImageError={(imageUrl) => setFailedImage(imageUrl)}
       mobileList={mobileList}
       mobileCompact={mobileCompact}
     >

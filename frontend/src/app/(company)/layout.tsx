@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getVerificationStatus } from '@/features/company/actions/verification';
+import { getPendingAgentsCount } from '@/features/company/api/company';
 import { CompanyDashboardLayout } from '@/features/company/components/CompanyDashboardLayout';
 
 // FR-004: a company that is Pending or Rejected only sees its verification
@@ -11,8 +12,8 @@ export default async function CompanyLayout({
   if (result.ok && result.status.verificationState !== 'APPROVED') {
     redirect('/verification-status');
   }
-
   const company = result.ok ? result.status.company : undefined;
+  const pendingAgentsCount = await getPendingAgentsCount();
   return (
     <CompanyDashboardLayout
       company={
@@ -23,6 +24,7 @@ export default async function CompanyLayout({
             }
           : undefined
       }
+      pendingAgentsCount={pendingAgentsCount}
     >
       {children}
     </CompanyDashboardLayout>

@@ -39,7 +39,7 @@ export function toPaymentRows(
       description: contract
         ? `Deposit · ${contract.listing.title}, ${contract.listing.address}`
         : 'Deposit',
-      contractReference: contractReference(payment.contractId),
+      contractReference: contractReference(payment.contractId ?? ''),
       imageUrl: contract?.listing.imageUrl,
       canRetry:
         payment.status === 'FAILED' &&
@@ -116,7 +116,7 @@ export function paymentsToCsv(rows: PaymentRow[]) {
       row.description,
       row.contractReference,
       paymentMethodLabel(row.method),
-      row.reference,
+      row.reference ?? '',
       row.amount,
       row.currency,
       paymentStatusView[row.status].label,

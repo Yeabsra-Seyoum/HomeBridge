@@ -12,10 +12,11 @@ import { useToast } from '@/components/Blocks/ToastNotification';
 import { Icon } from '@/components/ui/Icon';
 import { formatMoney } from '@/lib/format';
 import {
-  deleteCompanyListing,
+  decideAgentStatus,
+  deleteListing,
+  submitListingForReview,
   updateCompanyListing,
-  useCompanyStore,
-} from '../lib/company-store';
+} from '../api/actions';
 import type { CompanyListing, ListingState } from '../types/company';
 import { ListingStateBadge } from './StatusBadges';
 
@@ -61,13 +62,13 @@ type EditDraft = {
   paymentTerms: string;
 };
 
-export function CompanyListingsView() {
+export function CompanyListingsView({ listings }: { listings: CompanyListing[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialStatus = parseStatus(searchParams.get('status'));
   const { showToast } = useToast();
 
-  const { listings } = useCompanyStore();
+  const [mutating, setMutating] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>(initialStatus);
   const [agentFilter, setAgentFilter] = useState<string>('ALL');
   const [search, setSearch] = useState('');
@@ -155,7 +156,7 @@ export function CompanyListingsView() {
     setEditErrors({});
   }
 
-  function handleSaveEdit() {
+  async function handleSaveEdit() {
     if (!editingListing) return;
 
     const nextErrors: Partial<Record<keyof EditDraft, string>> = {};
@@ -183,27 +184,51 @@ export function CompanyListingsView() {
       return;
     }
 
-    if (
-      updateCompanyListing(editingListing.id, {
-        title: editDraft.title,
-        neighborhood: editDraft.neighborhood,
-        totalPrice: price,
-        sizeM2: size,
-        finishingLevel: editDraft.finishingLevel,
-        paymentTerms: editDraft.paymentTerms,
-      })
-    ) {
+    if (!editingListing || mutating) return;
+    setMutating(true);
+    const result = await updateCompanyListing(editingListing.id, {
+      title: editDraft.title,
+      neighborhood: editDraft.neighborhood,
+      totalPrice: price,
+      sizeM2: size,
+      finishingLevel: editDraft.finishingLevel,
+      paymentTerms: editDraft.paymentTerms,
+    });
+    setMutating(false);
+    if (result.ok) {
       showToast('Listing updated.', 'success');
       setEditingListing(null);
+      router.refresh();
+    } else {
+      showToast(result.message, 'error');
     }
   }
 
-  function handleConfirmDelete() {
-    if (!deletingListing) return;
-    if (deleteCompanyListing(deletingListing.id)) {
+  async function handleSubmitForReview(listing: CompanyListing) {
+    if (mutating) return;
+    setMutating(true);
+    const result = await submitListingForReview(listing.id);
+    setMutating(false);
+    if (result.ok) {
+      showToast(`"${listing.title}" sent for review.`, 'success');
+      router.refresh();
+    } else {
+      showToast(result.message, 'error');
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (!deletingListing || mutating) return;
+    setMutating(true);
+    const result = await deleteListing(deletingListing.id);
+    setMutating(false);
+    if (result.ok) {
       showToast(`"${deletingListing.title}" removed.`, 'info');
       if (selectedListing?.id === deletingListing.id) setSelectedListing(null);
       setDeletingListing(null);
+      router.refresh();
+    } else {
+      showToast(result.message, 'error');
     }
   }
 
@@ -287,6 +312,25 @@ export function CompanyListingsView() {
                 <Icon name="eye" size={16} />
               </button>
             </span>
+            {row.state === 'DRAFT' || row.state === 'REJECTED' ? (
+              <span
+                className={`tooltip ${verticalPos} before:text-[11px] before:font-medium`}
+                data-tip="Send for review"
+              >
+                <button
+                  type="button"
+                  aria-label={`Send ${row.title} for review`}
+                  disabled={mutating}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    void handleSubmitForReview(row);
+                  }}
+                  className="grid size-8 place-items-center rounded-lg text-base-content/65 transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <Icon name="arrow-right" size={15} />
+                </button>
+              </span>
+            ) : null}
             <span
               className={`tooltip ${verticalPos} before:text-[11px] before:font-medium`}
               data-tip="Edit"

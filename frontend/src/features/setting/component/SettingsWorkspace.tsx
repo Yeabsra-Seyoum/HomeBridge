@@ -8,6 +8,8 @@ import { AppBox } from '@/components/Blocks/Box';
 import { AppButton } from '@/components/Blocks/Button';
 import { AppInput } from '@/components/Blocks/Input';
 import { useToast } from '@/components/Blocks/ToastNotification';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { updateProfile } from '@/features/users/api/actions';
 import SidebarSetting, { type SettingsSection } from './SidebarSetting';
 import HomePreferencesPanel from './HomePreferencesPanel';
 import NotificationSettingsPanel from './NotificationSettingsPanel';
@@ -23,6 +25,7 @@ function readSettingsOrigin(): SettingsOrigin {
 }
 
 export default function SettingsWorkspace() {
+  const { user } = useAuth();
   const [active, setActive] = useState<SettingsSection>('profile');
   const [mobileListOpen, setMobileListOpen] = useState(true);
   const [origin, setOrigin] = useState<SettingsOrigin>('settings');
@@ -31,6 +34,7 @@ export default function SettingsWorkspace() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [photo, setPhoto] = useState<string>();
+  const [savingProfile, setSavingProfile] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const { showToast } = useToast();
@@ -83,9 +87,33 @@ export default function SettingsWorkspace() {
     router.replace('/settings?from=settings', { scroll: false });
   }
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  // Seed the form from the signed-in user; email stays read-only because it
+  // is the login identifier. The session arrives after mount, so state is
+  // synchronized from it here rather than initialized eagerly.
+  useEffect(() => {
+    if (!user) return;
+    const [first = '', ...rest] = user.fullName.split(/\s+/);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrating local form state from the async session payload
+    setFirstName(first);
+    setLastName(rest.join(' '));
+    setEmail(user.email);
+    setPhone((user.phone ?? '').replace(/^\+251/, ''));
+  }, [user]);
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    showToast('Profile updates are not connected to account services yet.', 'info');
+    if (savingProfile) return;
+    setSavingProfile(true);
+    const result = await updateProfile({
+      fullName: `${firstName} ${lastName}`.trim(),
+      phone,
+    });
+    setSavingProfile(false);
+    if (!result.ok) {
+      showToast(result.message, 'error');
+      return;
+    }
+    showToast('Profile updated.', 'success');
+    router.refresh();
   }
 
   function choosePhoto(file?: File) {
@@ -117,7 +145,9 @@ export default function SettingsWorkspace() {
           <div className="mt-5 grid gap-x-4 gap-y-4 sm:grid-cols-2">
             <AppInput label="First name" size="md" value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" />
             <AppInput label="Last name" size="md" value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" />
-            <div className="sm:col-span-2"><AppInput label="Email" size="md" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder="Email address" /></div>
+            <div className="sm:col-span-2"><AppInput label="Email" size="md" type="email" value={email} onChange={() => {}} autoComplete="email" placeholder="Email address" disabled />
+              <p className="mt-1.5 text-xs text-base-content/55">Your email is your login and can’t be changed here.</p>
+            </div>
             <div className="sm:col-span-2">
               <label htmlFor="settings-phone" className="mb-1.5 block text-sm font-medium text-base-content">Phone</label>
               <div className="flex h-11 items-center gap-2.5 rounded-lg border border-base-content/15 bg-base-100 px-3 focus-within:border-primary">
@@ -127,7 +157,7 @@ export default function SettingsWorkspace() {
               <p className="mt-1.5 text-xs text-base-content/55">Add a phone number to get SMS when a viewing is confirmed.</p>
             </div>
           </div>
-          <div className="mt-5 flex justify-end border-t border-base-content/10 pt-4"><AppButton variant="primary" size="md">Save changes</AppButton></div>
+          <div className="mt-5 flex justify-end border-t border-base-content/10 pt-4"><AppButton variant="primary" size="md" disabled={savingProfile}>{savingProfile ? 'Saving…' : 'Save changes'}</AppButton></div>
         </form>
       </AppBox> : active === 'preferences' ? <HomePreferencesPanel /> : active === 'notifications' ? <NotificationSettingsPanel /> : active === 'security' ? <PasswordSecurityPanel /> : active === 'appearance' ? <AppearanceSettingsPanel /> : null}
       </section>

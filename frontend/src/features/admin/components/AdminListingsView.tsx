@@ -1,0 +1,279 @@
+'use client';
+
+// Listing moderation queue: pending-review listings first, with approve and
+// reject (reason required) actions against PATCH /admin/listings/:id/review.
+import { useMemo, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { AppBox } from '@/components/Blocks/Box';
+import { AppButton } from '@/components/Blocks/Button';
+import { AppEmptyState } from '@/components/Blocks/EmptyState';
+import { AppInput } from '@/components/Blocks/Input';
+import { AppModal } from '@/components/Blocks/Modals';
+import { AppTable, type AppTableColumn } from '@/components/Blocks/AppTable';
+import { useToast } from '@/components/Blocks/ToastNotification';
+import { Icon } from '@/components/ui/Icon';
+import { formatMoney } from '@/lib/format';
+import { reviewListing } from '../api/actions';
+import type { AdminListingRow } from '../api/admin';
+
+type Tab = 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED';
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'PENDING_REVIEW', label: 'Pending review' },
+  { id: 'APPROVED', label: 'Live' },
+  { id: 'REJECTED', label: 'Rejected' },
+];
+
+function parseTab(raw: string | null): Tab {
+  return raw === 'APPROVED' || raw === 'REJECTED' ? raw : 'PENDING_REVIEW';
+}
+
+const STATE_LABEL: Record<AdminListingRow['state'], string> = {
+  DRAFT: 'Draft',
+  PENDING_REVIEW: 'Pending review',
+  APPROVED: 'Live',
+  REJECTED: 'Rejected',
+};
+
+export function AdminListingsView({ listings }: { listings: AdminListingRow[] }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { showToast } = useToast();
+  const [activeTab, setActiveTab] = useState<Tab>(parseTab(searchParams.get('tab')));
+  const [rejectTarget, setRejectTarget] = useState<AdminListingRow | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const [reasonError, setReasonError] = useState<string>();
+  const [deciding, setDeciding] = useState(false);
+
+  const counts = useMemo(
+    () => ({
+      PENDING_REVIEW: listings.filter((l) => l.state === 'PENDING_REVIEW').length,
+      APPROVED: listings.filter((l) => l.state === 'APPROVED').length,
+      REJECTED: listings.filter((l) => l.state === 'REJECTED').length,
+    }),
+    [listings],
+  );
+
+  const visible = useMemo(
+    () => listings.filter((listing) => listing.state === activeTab),
+    [listings, activeTab],
+  );
+
+  function handleTabChange(next: Tab) {
+    setActiveTab(next);
+    router.replace(`/admin/listings?tab=${next}`, { scroll: false });
+  }
+
+  async function approve(listing: AdminListingRow) {
+    if (deciding) return;
+    setDeciding(true);
+    const result = await reviewListing({ listingId: listing.id, state: 'APPROVED' });
+    setDeciding(false);
+    if (result.ok) {
+      showToast(`"${listing.title}" is now live for buyers.`, 'success');
+      router.refresh();
+    } else {
+      showToast(result.message, 'error');
+    }
+  }
+
+  async function submitRejection() {
+    if (!rejectTarget || deciding) return;
+    const trimmed = rejectReason.trim();
+    if (trimmed.length < 5) {
+      setReasonError('Enter a rejection reason of at least 5 characters.');
+      return;
+    }
+    setDeciding(true);
+    const result = await reviewListing({
+      listingId: rejectTarget.id,
+      state: 'REJECTED',
+      rejectionReason: trimmed,
+    });
+    setDeciding(false);
+    if (result.ok) {
+      showToast(`"${rejectTarget.title}" rejected.`, 'info');
+      setRejectTarget(null);
+      setRejectReason('');
+      setReasonError(undefined);
+      router.refresh();
+    } else {
+      showToast(result.message, 'error');
+    }
+  }
+
+  const columns: AppTableColumn<AdminListingRow>[] = [
+    {
+      key: 'title',
+      title: 'Listing',
+      render: (row) => (
+        <div className="min-w-[220px]">
+          <p className="truncate font-semibold text-base-content">{row.title}</p>
+          <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-base-content/55">
+            <Icon name="map-pin" size={11} className="shrink-0" />
+            {row.area}, {row.city}
+          </p>
+          {row.state === 'REJECTED' && row.rejectionReason ? (
+            <p className="mt-1 line-clamp-2 text-xs text-error">{row.rejectionReason}</p>
+          ) : null}
+        </div>
+      ),
+    },
+    {
+      key: 'companyName',
+      title: 'Company · Agent',
+      render: (row) => (
+        <div className="min-w-[160px] text-sm text-base-content/85">
+          <p className="truncate">{row.companyName}</p>
+          <p className="truncate text-xs text-base-content/55">{row.agentName}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'totalPrice',
+      title: 'Price',
+      render: (row) => (
+        <span className="whitespace-nowrap font-semibold tabular-nums text-base-content">
+          {formatMoney(row.totalPrice, row.currency)}
+        </span>
+      ),
+    },
+    {
+      key: 'state',
+      title: 'Status',
+      render: (row) => (
+        <span
+          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+            row.state === 'APPROVED'
+              ? 'bg-success/15 text-success'
+              : row.state === 'REJECTED'
+                ? 'bg-error/15 text-error'
+                : 'bg-warning/15 text-warning'
+          }`}
+        >
+          {STATE_LABEL[row.state]}
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      title: 'Actions',
+      className: 'text-right',
+      render: (row) => (
+        <div className="flex items-center justify-end gap-2">
+          {row.state === 'PENDING_REVIEW' ? (
+            <>
+              <AppButton
+                variant="primary"
+                size="sm"
+                disabled={deciding}
+                onClick={() => void approve(row)}
+              >
+                Approve
+              </AppButton>
+              <AppButton
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setRejectTarget(row);
+                  setRejectReason('');
+                  setReasonError(undefined);
+                }}
+              >
+                Reject
+              </AppButton>
+            </>
+          ) : (
+            <span className="text-xs text-base-content/50">No action</span>
+          )}
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div className="grid gap-6">
+      <div>
+        <h1 className="text-[clamp(24px,3vw,30px)] font-extrabold tracking-tight text-base-content">
+          Listing moderation
+        </h1>
+        <p className="mt-1 text-sm text-base-content/60">
+          Approved listings become visible to buyers immediately.
+        </p>
+      </div>
+
+      <div
+        role="tablist"
+        aria-label="Listing moderation groups"
+        className="inline-flex w-fit rounded-xl border border-base-content/10 bg-base-100 p-1 shadow-xs"
+      >
+        {TABS.map(({ id, label }) => {
+          const selected = activeTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => handleTabChange(id)}
+              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                selected
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-base-content/65 hover:bg-base-200 hover:text-base-content'
+              }`}
+            >
+              {label}
+              <span className="ml-2 rounded-full bg-base-content/10 px-1.5 py-0.5 text-[11px] font-bold">
+                {counts[id]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {visible.length === 0 ? (
+        <AppBox bordered radius="xl" padding={0} className="border-dashed border-base-content/15">
+          <AppEmptyState
+            icon={<Icon name="building" size={22} />}
+            title={`No ${STATE_LABEL[activeTab].toLowerCase()} listings`}
+            description="Agent and company submissions awaiting review appear here."
+          />
+        </AppBox>
+      ) : (
+        <AppTable
+          columns={columns}
+          data={visible}
+          rowKey="id"
+          ariaLabel="Admin listing moderation"
+          emptyIcon={<Icon name="building" size={24} />}
+          emptyMessage="No listings in this state"
+          emptyDescription="Submissions awaiting review appear here."
+        />
+      )}
+
+      <AppModal
+        open={rejectTarget !== null}
+        onClose={() => setRejectTarget(null)}
+        title={`Reject "${rejectTarget?.title ?? ''}"`}
+      >
+        <div className="grid gap-3">
+          <AppInput
+            label="Rejection reason"
+            block
+            value={rejectReason}
+            onChange={(event) => setRejectReason(event.target.value)}
+            error={Boolean(reasonError)}
+            errorMessage={reasonError}
+          />
+          <div className="flex justify-end gap-2">
+            <AppButton variant="secondary" onClick={() => setRejectTarget(null)}>
+              Cancel
+            </AppButton>
+            <AppButton variant="primary" disabled={deciding} onClick={() => void submitRejection()}>
+              Reject listing
+            </AppButton>
+          </div>
+        </div>
+      </AppModal>
+    </div>
+  );
+}

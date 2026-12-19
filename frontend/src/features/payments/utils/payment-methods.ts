@@ -34,8 +34,11 @@ export const paymentMethods: {
   },
 ];
 
-export function paymentMethodLabel(method: PaymentMethod) {
-  return paymentMethods.find((item) => item.value === method)?.label ?? method;
+export function paymentMethodLabel(method: PaymentMethod | undefined) {
+  return (
+    paymentMethods.find((item) => item.value === method)?.label ??
+    (method ?? 'HomeBridge payments')
+  );
 }
 
 // "Telebirr · ***5678"

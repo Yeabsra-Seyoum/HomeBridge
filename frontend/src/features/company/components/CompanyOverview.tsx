@@ -3,11 +3,22 @@
 import Link from 'next/link';
 import { AppBox } from '@/components/Blocks/Box';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { useCompanyStore } from '../lib/company-store';
+import type {
+  CompanyAgent,
+  CompanyListing,
+  CompanyProfile,
+} from '../types/company';
 import { VerificationStateBadge } from './StatusBadges';
 
-export function CompanyOverview() {
-  const { profile, agents, listings } = useCompanyStore();
+export function CompanyOverview({
+  profile,
+  agents,
+  listings,
+}: {
+  profile: CompanyProfile;
+  agents: CompanyAgent[];
+  listings: CompanyListing[];
+}) {
 
   const pendingAgents = agents.filter(
     (agent) => agent.verificationState === 'PENDING',

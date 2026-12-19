@@ -15,7 +15,10 @@ import {
   useIsComparisonFull,
 } from '@/lib/comparison-store';
 import { useToast } from '@/components/Blocks/ToastNotification';
-import type { ListingDetail } from '../api/listing';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { startConversationWithAgent } from '@/features/messages/api/actions';
+import type { ListingDetail } from '../types/listing';
 import type { ListingCardData } from '../types/listing';
 import { formatETB, formatPricePerSqm } from '../utils/format';
 
@@ -33,6 +36,24 @@ export function ListingDetailClient({ listing, similar }: Props) {
   const compared       = useIsCompared(listing.id);
   const comparisonFull = useIsComparisonFull();
   const { showToast }  = useToast();
+  const router = useRouter();
+  const { status, user } = useAuth();
+  async function handleMessageAgent() {
+    if (status !== 'authed') {
+      router.push(`/login?next=/listings/${listing.id}`);
+      return;
+    }
+    if (user?.role !== 'BUYER' || !listing.agentId) {
+      showToast('Sign in as a buyer to message the listing agent.', 'info');
+      return;
+    }
+    const result = await startConversationWithAgent(listing.agentId, listing.id);
+    if (result.ok) {
+      router.push('/messages');
+      return;
+    }
+    showToast(result.message, 'error');
+  }
 
   function handleShare() {
     navigator.clipboard
@@ -48,10 +69,6 @@ export function ListingDetailClient({ listing, similar }: Props) {
     }
     toggleComparedProperty(listing.id);
   }
-
-  const starterMessage = encodeURIComponent(
-    `Hi, I'm interested in "${listing.title}" in ${listing.address}. Could you tell me more?`,
-  );
 
   return (
     <>
@@ -218,13 +235,14 @@ export function ListingDetailClient({ listing, similar }: Props) {
               </p>
               <p className="text-xs text-base-content/50">{formatPricePerSqm(listing.price, listing.squareMeters)}</p>
 
-              <Link
-                href={`/messages?listing=${listing.id}&msg=${starterMessage}`}
+              <button
+                type="button"
+                onClick={handleMessageAgent}
                 className="btn btn-primary btn-block rounded-xl text-sm font-semibold"
               >
                 <MessageCircle size={16} />
                 Message agent
-              </Link>
+              </button>
 
               <button
                 type="button"
@@ -254,13 +272,14 @@ export function ListingDetailClient({ listing, similar }: Props) {
 
       {/* Mobile fixed bottom bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-base-content/10 bg-base-100 px-4 py-3 lg:hidden">
-        <Link
-          href={`/messages?listing=${listing.id}&msg=${starterMessage}`}
+        <button
+          type="button"
+          onClick={handleMessageAgent}
           className="btn btn-primary btn-sm flex-1 rounded-xl text-xs font-semibold"
         >
           <MessageCircle size={14} />
           Message
-        </Link>
+        </button>
         <button
           type="button"
           onClick={() => setBookingOpen(true)}
@@ -276,6 +295,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
         <BookViewingModal
           listingTitle={listing.title}
           listingId={listing.id}
+          agentId={listing.agentId}
           onClose={() => setBookingOpen(false)}
         />
       )}

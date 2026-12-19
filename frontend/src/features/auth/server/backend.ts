@@ -37,9 +37,18 @@ export type BackendUser = {
   buyerPreference?: unknown;
 };
 
+export type BackendQuery = Record<
+  string,
+  string | number | boolean | undefined | (string | number)[]
+>;
 export async function backendFetch<T>(
   path: string,
-  init: { method?: 'GET' | 'POST'; body?: unknown; token?: string } = {},
+  init: {
+    method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+    body?: unknown;
+    token?: string;
+    query?: BackendQuery;
+  } = {},
 ): Promise<BackendResult<T>> {
   // FormData (file uploads) is sent as multipart; fetch sets its own
   // Content-Type with the boundary.
@@ -53,9 +62,20 @@ export async function backendFetch<T>(
   if (isForm) body = init.body as FormData;
   else if (init.body !== undefined) body = JSON.stringify(init.body);
 
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(init.query ?? {})) {
+    if (value === undefined) continue;
+    if (Array.isArray(value)) {
+      for (const item of value) params.append(key, String(item));
+    } else {
+      params.set(key, String(value));
+    }
+  }
+  const paramsString = params.toString();
+  const search = paramsString ? `?${paramsString}` : '';
   let response: Response;
   try {
-    response = await fetch(`${AUTH_API_URL}/${path.replace(/^\//, '')}`, {
+    response = await fetch(`${AUTH_API_URL}/${path.replace(/^\//, '')}${search}`, {
       method: init.method ?? 'GET',
       headers,
       body,

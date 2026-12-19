@@ -2,21 +2,20 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Heart, Undo2 } from 'lucide-react';
 import { Chip } from '@/components/Blocks/Chip';
 import { useToast } from '@/components/Blocks/ToastNotification';
 import {
-  useSavedPropertyIds,
   removeSavedProperty,
   setSavedPropertyIds,
-  getSavedPropertyIds,
 } from '@/lib/saved-store';
 import {
   toggleComparedProperty,
   useIsCompared,
   useIsComparisonFull,
 } from '@/lib/comparison-store';
-import { demoListings } from '../api/demo-listings';
+import { saveListing, unsaveListing } from '../api/actions';
 import type { ListingCardData } from '../types/listing';
 import { formatETB, formatPricePerSqm } from '../utils/format';
 import {
@@ -146,23 +145,26 @@ function SavedCard({
   );
 }
 
-export function SavedClient() {
-  const savedIds = useSavedPropertyIds();
+export function SavedClient({ listings }: { listings: ListingCardData[] }) {
+  const router = useRouter();
   const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
   const [removedId, setRemovedId]   = useState<string | null>(null);
   const [removedList, setRemovedList] = useState<string[]>([]);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Map saved IDs → full listing data
-  const savedListings: ListingCardData[] = savedIds
-    .map((id) => demoListings.find((l) => l.id === id))
-    .filter((l): l is ListingCardData => l !== undefined);
+  // Listing rows come from GET /listings/saved/all; mirror them into the
+  // saved store so the hearts on browse cards match the backend.
+  useEffect(() => {
+    setSavedPropertyIds(listings.map((listing) => listing.id));
+  }, [listings]);
+
+  const savedListings = listings;
 
   // Filter tabs
   const tabs: Array<{ id: FilterTab; label: string; count: number }> = [
     { id: 'all',     label: 'All',          count: savedListings.length },
-    { id: 'rent',    label: 'For rent',     count: 0 },  // demo has no rent type; placeholder
+    { id: 'rent',    label: 'For rent',     count: 0 },  // every HomeBridge listing is for sale
     { id: 'buy',     label: 'For sale',     count: savedListings.length },
     { id: 'dropped', label: 'Price dropped', count: 0 },
   ];
@@ -171,10 +173,13 @@ export function SavedClient() {
     ? savedListings
     : [];
 
-  function handleRemove(id: string) {
+  async function handleRemove(id: string) {
     // Soft-remove: hide with fade, offer 5-s undo
     setRemovedList((prev) => [...prev, id]);
     removeSavedProperty(id);
+    const result = await unsaveListing(id);
+    if (!result.ok) showToast(result.message, 'error');
+    else router.refresh();
 
     if (undoTimer.current) clearTimeout(undoTimer.current);
     setRemovedId(id);
@@ -189,9 +194,10 @@ export function SavedClient() {
     }, 5000);
   }
 
-  function handleUndo() {
+  async function handleUndo() {
     if (!removedId) return;
-    setSavedPropertyIds([...getSavedPropertyIds(), removedId]);
+    const result = await saveListing(removedId);
+    if (result.ok) router.refresh();
     setRemovedList((prev) => prev.filter((id) => id !== removedId));
     setRemovedId(null);
     if (undoTimer.current) clearTimeout(undoTimer.current);

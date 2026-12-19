@@ -76,12 +76,17 @@ export default function CheckoutView({
 
     setStarting(true);
     try {
-      const { paymentId } = await startPayment({
+      const result = await startPayment({
         contractId: contract.id,
+        amount: deposit,
         method,
         phoneNumber,
       });
-      setPending({ id: paymentId, phoneNumber });
+      if (!result.ok) {
+        showToast(result.message, 'error');
+        return;
+      }
+      setPending({ id: result.paymentId, phoneNumber });
     } catch {
       showToast('The payment could not start. Please try again.', 'error');
     } finally {
@@ -93,8 +98,10 @@ export default function CheckoutView({
     if (!pending) return;
     await cancelPayment(pending.id);
     setPending(null);
-    showToast('Payment cancelled. No money was taken.', 'info');
-    // The contract now has a cancelled payment, so a new one can start.
+    showToast(
+      'Payment cancelled on this screen. The request may still settle.',
+      'info',
+    );
     router.refresh();
   }
 

@@ -45,12 +45,17 @@ export default function MessagesWorkspace({
   messagesByConversation = EMPTY_MESSAGES_BY_CONVERSATION,
   initialConversationId = null,
   online = true,
+  loadMessages,
+  onSend,
 }: {
   contract?: ContractSummary | null;
   conversations?: MessageConversation[];
   messagesByConversation?: Record<string, ChatMessage[]>;
   initialConversationId?: string | null;
   online?: boolean;
+  // Server-backed extensions: fetching another thread and persisting a send.
+  loadMessages?: (conversationId: string) => Promise<ChatMessage[]>;
+  onSend?: (conversationId: string, text: string) => Promise<{ ok: boolean; message?: string }>;
 } = {}) {
   const [selectedId, setSelectedId] = useState<string | null>(initialConversationId);
   const [filter, setFilter] = useState<InboxFilter>('All');
@@ -87,15 +92,28 @@ export default function MessagesWorkspace({
   function selectConversation(item: InboxItem) {
     setSelectedId(item.id);
     window.sessionStorage.setItem(SELECTED_CONVERSATION_KEY, item.id);
-    setMessages(messagesByConversation[item.id] ?? (item.id === 'dawit' ? PREVIEW_MESSAGES : []));
+    const cached = messagesByConversation[item.id];
+    if (cached) {
+      setMessages(cached);
+      return;
+    }
+    setMessages([]);
+    if (loadMessages) {
+      void loadMessages(item.id).then((loaded) => setMessages(loaded));
+    }
   }
   function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = draft.trim();
-    if (!value) return;
+    if (!value || !selected) return;
     const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date());
     setMessages((current) => [...current, { id: Date.now(), sender: 'buyer', text: value, time }]);
     setDraft('');
+    if (onSend) {
+      void onSend(selected.id, value).then((result) => {
+        if (!result?.ok) window.dispatchEvent(new CustomEvent('homebridge:chat-send-failed', { detail: result?.message }));
+      });
+    }
   }
 
   return <main className={`mx-auto min-h-[calc(100vh-5rem)] w-full max-w-[1500px] px-3 pb-3 pt-0 sm:px-5 sm:pb-5 sm:pt-1 max-[767px]:px-0 max-[767px]:pb-0 ${selected ? 'max-[767px]:fixed max-[767px]:inset-0 max-[767px]:z-[60] max-[767px]:h-[100dvh] max-[767px]:min-h-0 max-[767px]:w-full max-[767px]:max-w-none max-[767px]:bg-base-100' : 'max-[767px]:h-[calc(100dvh-146px)] max-[767px]:min-h-[440px]'}`}>

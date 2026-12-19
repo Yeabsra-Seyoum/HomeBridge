@@ -1,21 +1,18 @@
-// Mirrors the PaymentStatus enum in the backend Prisma schema
-// (feature/backend-setup). PAID means the buyer paid; VERIFIED means the
-// company confirmed it received the money.
+// Follows the backend Payment model. method, phoneNumber and reference are
+// presentation-only fields: the backend records the amount, currency and
+// status, so they may be absent for backend-sourced rows.
 export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'VERIFIED';
-
 export type PaymentMethod = 'TELEBIRR' | 'CBE_BIRR' | 'CARD' | 'BANK_TRANSFER';
-
-// Follows the backend Payment model. method, phoneNumber, reference and
-// failureReason are not in the backend schema yet.
 export type Payment = {
   id: string;
-  contractId: string;
+  contractId: string | null;
+  listingId?: string | null;
   amount: number;
   currency: string;
   status: PaymentStatus;
-  method: PaymentMethod;
+  method?: PaymentMethod;
   phoneNumber?: string;
-  reference: string;
+  reference?: string;
   failureReason?: string;
   createdAt: string;
   updatedAt: string;

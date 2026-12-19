@@ -25,31 +25,55 @@ const CHANGE_EVENT = 'homebridge:saved-change';
 
 // ─── Read / write ─────────────────────────────────────────────────────────────
 
-export function getSavedPropertyIds(): string[] {
-  if (typeof window === 'undefined') return [];
+// useSyncExternalStore calls getSnapshot repeatedly and re-renders whenever
+// the returned reference changes, so the parsed array is cached against the
+// raw storage string and only rebuilt when storage actually changes.
+let cachedRaw: string | null = null;
+let cachedIds: string[] = [];
+
+function parseIds(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return [
+    ...new Set(
+      raw.filter((id): id is string => typeof id === 'string' && id.length > 0),
+    ),
+  ];
+}
+
+function readRaw(): string | null {
+  if (typeof window === 'undefined') return null;
   try {
-    const raw: unknown = JSON.parse(
-      window.localStorage.getItem(STORAGE_KEY) ?? '[]',
-    );
-    if (!Array.isArray(raw)) return [];
-    return [
-      ...new Set(
-        raw.filter((id): id is string => typeof id === 'string' && id.length > 0),
-      ),
-    ];
+    return window.localStorage.getItem(STORAGE_KEY);
   } catch {
-    return [];
+    return cachedRaw;
   }
+}
+
+/** The saved listing ids. Referentially stable between reads of the same storage state. */
+export function getSavedPropertyIds(): string[] {
+  if (typeof window === 'undefined') return cachedIds;
+  const raw = readRaw();
+  if (raw === cachedRaw) return cachedIds;
+  try {
+    cachedIds = parseIds(JSON.parse(raw ?? '[]'));
+  } catch {
+    cachedIds = [];
+  }
+  cachedRaw = raw;
+  return cachedIds;
 }
 
 export function setSavedPropertyIds(ids: string[]) {
   if (typeof window === 'undefined') return;
   const unique = [...new Set(ids.filter(Boolean))];
+  const raw = JSON.stringify(unique);
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(unique));
+    window.localStorage.setItem(STORAGE_KEY, raw);
   } catch {
     // Storage quota exceeded — still fire the event so the UI stays consistent.
   }
+  cachedRaw = raw;
+  cachedIds = unique;
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 

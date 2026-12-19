@@ -389,7 +389,8 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
           aria-label="Main navigation"
         >
           {renderDesktopDropdown('explore', 'Explore')}
-          {primaryLinks.map(({ href, label }) => (
+          {/* Messages, My Contracts, Payments — only for signed-in users */}
+          {user && primaryLinks.map(({ href, label }) => (
             <Link
               key={href}
               href={href}
@@ -405,20 +406,25 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
         <div className="flex shrink-0 basis-[225px] items-center justify-end gap-[18px] self-stretch max-[1160px]:basis-auto max-[1160px]:gap-2 max-[940px]:gap-[13px] max-[767px]:col-start-2 max-[767px]:justify-self-end max-[767px]:gap-2">
           <ThemeButton theme={theme} onToggle={toggleTheme} />
-          <Link
-            href="/settings"
-            aria-label="Settings"
-            title="Settings"
-            aria-current={isActive(pathname, '/settings') ? 'page' : undefined}
-            onClick={closeMenus}
-            className={classes(
-              'btn btn-ghost btn-circle h-11 min-h-0 w-11 shrink-0 border border-base-content/15 bg-transparent p-0 text-base-content shadow-none hover:border-primary/50 hover:bg-primary/10 hover:text-primary max-[767px]:hidden max-[520px]:h-10 max-[520px]:w-10',
-              isActive(pathname, '/settings') ? 'text-primary' : '',
-            )}
-          >
-            <Settings size={19} strokeWidth={1.8} />
-          </Link>
-          <NotificationMenu />
+          {/* Settings icon and notifications — only for signed-in users */}
+          {user && (
+            <>
+              <Link
+                href="/settings"
+                aria-label="Settings"
+                title="Settings"
+                aria-current={isActive(pathname, '/settings') ? 'page' : undefined}
+                onClick={closeMenus}
+                className={classes(
+                  'btn btn-ghost btn-circle h-11 min-h-0 w-11 shrink-0 border border-base-content/15 bg-transparent p-0 text-base-content shadow-none hover:border-primary/50 hover:bg-primary/10 hover:text-primary max-[767px]:hidden max-[520px]:h-10 max-[520px]:w-10',
+                  isActive(pathname, '/settings') ? 'text-primary' : '',
+                )}
+              >
+                <Settings size={19} strokeWidth={1.8} />
+              </Link>
+              <NotificationMenu />
+            </>
+          )}
           {!user && (
             <Link
               href="/login"
@@ -557,7 +563,8 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
             </div>
           )}
 
-          {primaryLinks.map(({ href, label }) => (
+          {/* Messages, My Contracts, Payments — only for signed-in users */}
+          {user && primaryLinks.map(({ href, label }) => (
             <Link
               key={href}
               href={href}

@@ -3,13 +3,11 @@
 import { useEffect, useState, useTransition } from 'react';
 import {
   SlidersHorizontal,
-  SortDesc,
-  X,
   RefreshCw,
   Search,
-  LayoutGrid,
-  List,
+  X,
 } from 'lucide-react';
+import Link from 'next/link';
 import { useToast } from '@/components/Blocks/ToastNotification';
 import { SkeletonCard } from '@/components/Blocks/Skeleton';
 import ListingCard from './ListingCard';
@@ -24,6 +22,7 @@ import {
 import { useListingQuery } from '../hooks/useListingQuery';
 import { getListingsPage, type ListingsPage } from '../api/listings';
 import { SORT_OPTIONS } from '../types/query';
+import { useAuthContext } from '@/providers/AuthProvider';
 
 const PAGE_SIZE_SKELETONS = 6;
 
@@ -39,14 +38,16 @@ export function ExploreClient({
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const comparisonFull = useIsComparisonFull();
   const { showToast } = useToast();
+  const { status } = useAuthContext();
+  const isGuest = status === 'guest';
 
   // Re-fetch whenever the URL query changes (driven by setQuery).
   useEffect(() => {
-    setError(false);
     startTransition(async () => {
       try {
         const fresh = await getListingsPage(query);
         setData(fresh);
+        setError(false);
       } catch {
         setError(true);
         // Keep stale data visible.
@@ -82,7 +83,11 @@ export function ExploreClient({
             Browse properties
           </h1>
           <p className="mt-1 text-sm text-base-content/55">
-            Addis Ababa · all verified listings
+            {isPending ? (
+              <span className="inline-block h-4 w-48 animate-pulse rounded bg-base-300" aria-hidden />
+            ) : (
+              <>Showing <strong>{data.total}</strong> verified {data.total === 1 ? 'home' : 'homes'} in Addis Ababa</>
+            )}
           </p>
         </div>
 
@@ -131,6 +136,21 @@ export function ExploreClient({
           >
             Retry
           </button>
+        </div>
+      )}
+
+      {/* ── Guest nudge banner ── */}
+      {isGuest && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
+          <span className="text-base-content/75">
+            <strong className="text-base-content">Sign in</strong> to save homes, compare listings, and get personalised recommendations.
+          </span>
+          <Link
+            href="/login?next=/listings"
+            className="btn btn-primary btn-sm shrink-0 rounded-lg text-xs font-semibold"
+          >
+            Sign in free
+          </Link>
         </div>
       )}
 

@@ -89,8 +89,15 @@ export default async function proxy(request: NextRequest) {
   if (pathname.startsWith('/onboarding')) {
     if (role !== 'BUYER') return redirectTo(ROLE_HOME[role]);
     // Returning buyers skip the quiz, but the done screen stays reachable
-    // right after it is finished.
-    if (!pathname.startsWith('/onboarding/done')) {
+    // right after it is finished. Skip this redirect for Server Action POSTs:
+    // completeOnboarding() runs right after savePreferences() saves
+    // buyerPreference on the backend, so auth/me already reports onboarded
+    // and redirecting the action POST fails with "An unexpected response was
+    // received from the server."
+    if (
+      !pathname.startsWith('/onboarding/done') &&
+      !request.headers.has('next-action')
+    ) {
       const userId = decodeToken(accessToken)?.sub;
       const cookie = request.cookies.get(SESSION_COOKIES.onboarded)?.value;
       let done = Boolean(userId) && cookie === userId;

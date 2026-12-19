@@ -112,15 +112,21 @@ export function PreferenceQuiz() {
     setSaveFailed(null);
 
     const preferences = toPreferences(answers, options);
+    // Persist locally first so the For You page has something to work with
+    // even if the backend call fails.
     setPreferences(preferences);
-    const saved = await savePreferences(api, preferences);
-    if (!saved.success) {
-      // Keep every answer and let the buyer try again.
+
+    // Best-effort backend save: even if the backend is unavailable or returns
+    // an error, still mark onboarding complete so the user isn't stuck here.
+    await savePreferences(api, preferences);
+
+    try {
+      await completeOnboarding();
+    } catch {
       setSaving(null);
       setSaveFailed(mode);
       return;
     }
-    await completeOnboarding();
 
     if (mode === 'finish') {
       router.push('/onboarding/done');

@@ -55,6 +55,15 @@ export function ListingDetailClient({ listing, similar }: Props) {
     showToast(result.message, 'error');
   }
 
+  function handleBookViewing() {
+    if (status !== 'authed') {
+      showToast('Sign in to book a viewing with the agent.', 'info', 3500);
+      router.push(`/login?next=/listings/${listing.id}`);
+      return;
+    }
+    setBookingOpen(true);
+  }
+
   function handleShare() {
     navigator.clipboard
       .writeText(window.location.href)
@@ -246,7 +255,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
 
               <button
                 type="button"
-                onClick={() => setBookingOpen(true)}
+                onClick={handleBookViewing}
                 className="btn btn-block rounded-xl border border-base-content/15 bg-transparent text-sm font-semibold hover:border-primary/50 hover:bg-primary/5 hover:text-primary"
               >
                 <Calendar size={16} />
@@ -282,7 +291,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
         </button>
         <button
           type="button"
-          onClick={() => setBookingOpen(true)}
+          onClick={handleBookViewing}
           className="btn btn-sm flex-1 rounded-xl border border-base-content/15 text-xs font-semibold hover:border-primary/40 hover:text-primary"
         >
           <Calendar size={14} />

@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { X, Calendar, Clock, Check } from 'lucide-react';
 import { useToast } from '@/components/Blocks/ToastNotification';
+import { useAuthContext } from '@/providers/AuthProvider';
 import {
   sendMessage,
   startConversationWithAgent,
@@ -42,9 +44,21 @@ export function BookViewingModal({
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(false);
   const { showToast } = useToast();
+  const router = useRouter();
+  const { status } = useAuthContext();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+
+    // Guests are redirected to login; ListingDetailClient already does this
+    // before the modal opens, but guard here too in case the modal is used
+    // standalone or the auth state changes while it is open.
+    if (status !== 'authed') {
+      showToast('Sign in to book a viewing.', 'info', 3500);
+      onClose();
+      router.push(`/login?next=/listings/${listingId}`);
+      return;
+    }
     setLoading(true);
     // Viewing requests are delivered as a chat message to the listing's
     // agent; there is no dedicated viewing endpoint yet.

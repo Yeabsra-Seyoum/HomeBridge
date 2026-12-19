@@ -103,12 +103,12 @@ const exploreItems = [
     title: 'Browse Listings',
     description: 'Search and discover properties',
   },
-  {
-    href: '/listings?filters=open',
-    icon: 'filters' as const,
-    title: 'Filters',
-    description: 'Refine your search',
-  },
+  // {
+  //   href: '/listings?filters=open',
+  //   icon: 'filters' as const,
+  //   title: 'Filters',
+  //   description: 'Refine your search',
+  // },
   {
     href: '/saved',
     icon: 'saved' as const,

@@ -1,14 +1,29 @@
 import Link from 'next/link';
 import { Bell, CheckCircle2, Circle, Home } from 'lucide-react';
+import type { AuthUser } from '@/types/auth';
 import type { Preferences } from '../types/preferences';
+
+function initialsOf(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
+}
 
 export default function RecommendationSidebar({
   preferences,
+  user = null,
   inModal = false,
 }: {
   preferences: Preferences;
+  user?: AuthUser | null;
   inModal?: boolean;
 }) {
+  const displayName = user?.fullName?.trim() || user?.firstName?.trim() || 'Buyer';
+  const email = user?.email ?? '';
+  const avatarInitials = initialsOf(user?.fullName || user?.firstName || '') || 'B';
   const filledPreferences = [
     preferences.preferredArea,
     preferences.propertyType,
@@ -24,15 +39,17 @@ export default function RecommendationSidebar({
               aria-hidden="true"
               className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-content"
             >
-              SL
+              {avatarInitials}
             </div>
             <div className="min-w-0">
               <h2 className="truncate text-xs font-bold text-base-content">
-               Selam
+                {displayName}
               </h2>
-              <p className="truncate text-[10px] text-base-content/60">
-                Selam@gmail.com
-              </p>
+              {email && (
+                <p className="truncate text-[10px] text-base-content/60">
+                  {email}
+                </p>
+              )}
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between text-[10px] font-semibold">
@@ -121,6 +138,6 @@ export default function RecommendationSidebar({
   );
 }
 
-export function RecommendationAccountPanel({ preferences }: { preferences: Preferences }) {
-  return <RecommendationSidebar preferences={preferences} inModal />;
+export function RecommendationAccountPanel({ preferences, user = null }: { preferences: Preferences; user?: AuthUser | null }) {
+  return <RecommendationSidebar preferences={preferences} user={user} inModal />;
 }

@@ -101,7 +101,7 @@ export default function HeroSearch() {
           className={`${controlClasses} appearance-none pr-5`}
         >
           {propertyTypes.map((option) => (
-            <option key={option.value} value={option.value}>
+            <option key={option.value} value={option.value} className="bg-white text-black">
               {option.label}
             </option>
           ))}
@@ -123,7 +123,7 @@ export default function HeroSearch() {
           className={`${controlClasses} appearance-none pr-5`}
         >
           {budgets.map((option) => (
-            <option key={option.value} value={option.value}>
+            <option key={option.value} value={option.value} className="bg-white text-black">
               {option.label}
             </option>
           ))}

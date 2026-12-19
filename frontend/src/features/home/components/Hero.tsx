@@ -6,7 +6,7 @@ import { AppBadge } from '@/components/Blocks/Badge';
 import { listingsHref } from '@/lib/query-params';
 
 import type { ListingStats } from '../api/listing-stats';
-import heroPhoto from '../assets/hero.webp';
+import heroPhoto from '../assets/hero_bg.jpeg';
 import HeroSearch from './HeroSearch';
 
 // Photo from Unsplash (unsplash.com/license), saved in the project so the

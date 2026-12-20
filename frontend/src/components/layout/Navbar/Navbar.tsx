@@ -272,7 +272,10 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
     visible: boolean,
     mobile = false,
   ) => {
-    const items = menu === 'explore' ? exploreItems : whyItems;
+    const items =
+      menu === 'explore'
+        ? exploreItems.filter((item) => user || item.href !== '/saved')
+        : whyItems;
     return (
       <div
         className={classes(
@@ -462,13 +465,13 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
                 <div className="border-b border-base-content/10 px-2.5 pb-3 pt-1 text-[13px] font-semibold">
                   {user.name}
                 </div>
-                <MenuItem
+                {/* <MenuItem
                   href="/profile"
                   icon="user"
                   title="Profile"
                   description="Manage your profile"
                   onNavigate={closeMenus}
-                />
+                /> */}
                 <MenuItem
                   href="/settings"
                   icon="settings"

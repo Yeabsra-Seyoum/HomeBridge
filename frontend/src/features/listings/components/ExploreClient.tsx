@@ -26,6 +26,60 @@ import { useAuthContext } from '@/providers/AuthProvider';
 
 const PAGE_SIZE_SKELETONS = 6;
 
+function ListingSearch({
+  initialValue,
+  onSearch,
+}: {
+  initialValue: string;
+  onSearch: (value: string | undefined) => void;
+}) {
+  const [searchValue, setSearchValue] = useState(initialValue);
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSearch(searchValue.trim() || undefined);
+      }}
+      className="mb-5 flex items-center gap-2"
+    >
+      <div className="relative flex-1">
+        <Search
+          size={18}
+          className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-base-content/45"
+        />
+        <input
+          type="search"
+          value={searchValue}
+          onChange={(event) => setSearchValue(event.target.value)}
+          placeholder="Search properties, neighborhoods, cities..."
+          aria-label="Search properties"
+          className="h-12 w-full rounded-xl border border-base-content/15 bg-base-100 pr-11 pl-10 text-sm text-base-content placeholder:text-base-content/40 focus:border-primary focus:outline-none"
+        />
+        {searchValue && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => {
+              setSearchValue('');
+              onSearch(undefined);
+            }}
+            className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-base-content/50 hover:bg-base-200 hover:text-base-content"
+          >
+            <X size={17} />
+          </button>
+        )}
+      </div>
+      <button
+        type="submit"
+        className="btn btn-primary h-12 min-h-0 rounded-xl px-5 text-sm font-semibold"
+      >
+        Search
+      </button>
+    </form>
+  );
+}
+
 export function ExploreClient({
   initialData,
 }: {
@@ -116,6 +170,13 @@ export function ExploreClient({
           </button>
         </div>
       </div>
+
+      {/* ── URL-synced property search ── */}
+      <ListingSearch
+        key={query.area ?? ''}
+        initialValue={query.area ?? ''}
+        onSearch={(area) => setQuery({ area })}
+      />
 
       {/* ── Error banner ── */}
       {error && (

@@ -19,8 +19,8 @@ export function paramsToQuery(params: ReadonlyURLSearchParams): ListingQueryDto 
   const type = params.get('type');
   if (type === 'buy' || type === 'rent') q.type = type;
 
-  // ?area=Bole  — also accept ?q= from the hero search bar
-  const area = params.get('area') ?? params.get('q') ?? undefined;
+  // ?q=Bole — also accept the legacy ?area= form.
+  const area = params.get('q') ?? params.get('area') ?? undefined;
   if (area?.trim()) q.area = area.trim();
 
   // ?beds=2
@@ -62,7 +62,7 @@ export function paramsToQuery(params: ReadonlyURLSearchParams): ListingQueryDto 
 export function queryToParams(q: ListingQueryDto): URLSearchParams {
   const p = new URLSearchParams();
   if (q.type)  p.set('type',  q.type);
-  if (q.area)  p.set('area',  q.area);
+  if (q.area)  p.set('q',  q.area);
   if (q.beds  !== undefined) p.set('beds', String(q.beds));
   if (q.min   !== undefined) p.set('min',  String(q.min));
   if (q.max   !== undefined) p.set('max',  String(q.max));

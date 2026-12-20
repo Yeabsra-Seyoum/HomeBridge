@@ -157,7 +157,7 @@ const DASHBOARD_DETAILS: Partial<
   Record<Role, { title: string; description: string }>
 > = {
   ADMIN: {
-    title: 'Back to Admin',
+    title: 'Admin Dashboard',
     description: 'Open the admin dashboard',
   },
   COMPANY: {
@@ -165,8 +165,8 @@ const DASHBOARD_DETAILS: Partial<
     description: 'Return to your company workspace',
   },
   AGENT: {
-    title: 'Agent Dashboard',
-    description: 'Return to your agent workspace',
+    title: 'Agent Listings',
+    description: 'Open your agent listings',
   },
 };
 

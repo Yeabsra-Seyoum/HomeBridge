@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppBadge } from '@/components/Blocks/Badge';
 import NotificationMenu from '@/components/Blocks/notifications/components/NotificationMenu';
 import { Icon } from '@/components/ui/Icon';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { RoleSidebar, useThemeSync } from '../Sidebar/AppSidebar';
 import type { DashboardShellProps } from '../Sidebar/types';
 
@@ -50,12 +51,21 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { logout } = useAuth();
   const collapsed = useSyncExternalStore(
     subscribeCollapsed,
     readCollapsed,
     () => false,
   );
   const { theme, toggleTheme } = useThemeSync();
+
+  async function handleSignOut() {
+    if (onSignOut) {
+      await onSignOut();
+    } else {
+      await logout();
+    }
+  }
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -139,6 +149,30 @@ export function DashboardShell({
               )}
             </button>
             <NotificationMenu />
+            <details className="dropdown dropdown-end">
+              <summary
+                aria-label="Open profile menu"
+                className="btn btn-ghost btn-circle h-10 min-h-0 w-10 shrink-0 border border-base-content/15 bg-transparent p-0 text-base-content shadow-none hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
+              >
+                <Icon name="user" size={18} />
+              </summary>
+              <ul className="dropdown-content menu z-50 mt-2 w-52 rounded-box border border-base-content/10 bg-base-100 p-2 shadow-xl">
+                <li>
+                  <Link href="/" className="font-medium">
+                    View Public Site
+                  </Link>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => void handleSignOut()}
+                    className="text-error"
+                  >
+                    Sign Out
+                  </button>
+                </li>
+              </ul>
+            </details>
           </div>
         </header>
 

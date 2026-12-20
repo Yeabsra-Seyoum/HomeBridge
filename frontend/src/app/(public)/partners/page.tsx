@@ -22,9 +22,18 @@ export default function PartnersPage() {
         <p className="mt-5 max-w-2xl text-base leading-relaxed text-base-content/65">
           HomeBridge gives real estate companies a clearer way to present verified properties and connect with informed buyers.
         </p>
-        <Link href="/register" className="btn btn-primary mt-7 rounded-xl">
-          Register your agency
-        </Link>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Link href="/register/company" className="btn btn-primary rounded-xl">
+            Register a Company
+          </Link>
+          <Link href="/register/agent" className="btn btn-outline rounded-xl">
+            Join as an Agent
+          </Link>
+        </div>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-base-content/65">
+          Independent or solo agents should choose &ldquo;Register a
+          Company&rdquo; and register their one-person agency.
+        </p>
       </section>
 
       <section className="mt-10 grid gap-4 md:grid-cols-3">

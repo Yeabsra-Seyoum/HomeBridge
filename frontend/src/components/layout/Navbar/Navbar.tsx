@@ -98,28 +98,22 @@ function ThemeButton({
 
 const exploreItems = [
   {
-    href: '/listings',
-    icon: 'search' as const,
-    title: 'Browse Listings',
-    description: 'Search and discover properties',
-  },
-  // {
-  //   href: '/listings?filters=open',
-  //   icon: 'filters' as const,
-  //   title: 'Filters',
-  //   description: 'Refine your search',
-  // },
-  {
-    href: '/saved',
-    icon: 'saved' as const,
-    title: 'Saved',
-    description: 'View saved properties',
+    href: '/recommendations',
+    icon: 'sparkles' as const,
+    title: 'For You',
+    description: 'Personalised property recommendations',
   },
   {
     href: '/compare',
     icon: 'compare' as const,
     title: 'Compare',
     description: 'Compare selected properties',
+  },
+  {
+    href: '/saved',
+    icon: 'saved' as const,
+    title: 'Saved',
+    description: 'View saved properties',
   },
 ];
 
@@ -151,7 +145,6 @@ const whyItems = [
 ];
 
 const primaryLinks = [
-  { href: '/recommendations', label: 'For You' },
   { href: '/messages', label: 'Messages' },
   { href: '/contracts', label: 'My Contracts' },
   { href: '/payments', label: 'Payments' },
@@ -304,7 +297,9 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
   const renderDesktopDropdown = (menu: 'explore' | 'why', label: string) => {
     const activeRoutes =
-      menu === 'explore' ? ['/listings', '/saved', '/compare'] : ['/about'];
+      menu === 'explore'
+        ? ['/recommendations', '/saved', '/compare']
+        : ['/about'];
     const active = activeRoutes.some((route) => isActive(pathname, route));
     const expanded = openMenu === menu;
 
@@ -391,6 +386,14 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
           aria-label="Main navigation"
         >
           {renderDesktopDropdown('explore', 'Explore')}
+          <Link
+            href="/listings"
+            className={linkClass('/listings')}
+            aria-current={isActive(pathname, '/listings') ? 'page' : undefined}
+            onClick={closeMenus}
+          >
+            Browse Listings
+          </Link>
           {/* Messages, My Contracts, Payments — only for signed-in users */}
           {user && primaryLinks.map(({ href, label }) => (
             <Link
@@ -547,6 +550,14 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
               {renderDropdown('explore', true, true)}
             </div>
           )}
+          <Link
+            href="/listings"
+            className="flex min-h-[45px] items-center rounded-lg px-3 text-sm font-medium text-base-content no-underline hover:bg-primary/10 hover:text-primary"
+            aria-current={isActive(pathname, '/listings') ? 'page' : undefined}
+            onClick={closeMenus}
+          >
+            Browse Listings
+          </Link>
 
           {/* Messages, My Contracts, Payments — only for signed-in users */}
           {user && primaryLinks.map(({ href, label }) => (

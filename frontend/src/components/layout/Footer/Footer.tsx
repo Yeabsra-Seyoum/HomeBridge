@@ -87,7 +87,7 @@ function FooterColumn({
       </h3>
       <ul className="flex flex-col gap-3">
         {links.map(({ label, href }) => (
-          <li key={href}>
+          <li key={`${label}-${href}`}>
             <Link
               href={href}
               className="text-sm text-base-content/80 no-underline transition-colors duration-150 hover:text-primary"

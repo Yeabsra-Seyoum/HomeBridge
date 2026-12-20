@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { Settings } from 'lucide-react';
 import { useComparisonCount } from '@/lib/comparison-store';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { AppButton } from '@/components/Blocks/Button/AppButton';
@@ -99,28 +98,22 @@ function ThemeButton({
 
 const exploreItems = [
   {
-    href: '/listings',
-    icon: 'search' as const,
-    title: 'Browse Listings',
-    description: 'Search and discover properties',
-  },
-  {
-    href: '/listings?filters=open',
-    icon: 'filters' as const,
-    title: 'Filters',
-    description: 'Refine your search',
-  },
-  {
-    href: '/saved',
-    icon: 'saved' as const,
-    title: 'Saved',
-    description: 'View saved properties',
+    href: '/recommendations',
+    icon: 'sparkles' as const,
+    title: 'For You',
+    description: 'Personalised property recommendations',
   },
   {
     href: '/compare',
     icon: 'compare' as const,
     title: 'Compare',
     description: 'Compare selected properties',
+  },
+  {
+    href: '/saved',
+    icon: 'saved' as const,
+    title: 'Saved',
+    description: 'View saved properties',
   },
 ];
 
@@ -152,7 +145,6 @@ const whyItems = [
 ];
 
 const primaryLinks = [
-  { href: '/recommendations', label: 'For You' },
   { href: '/messages', label: 'Messages' },
   { href: '/contracts', label: 'My Contracts' },
   { href: '/payments', label: 'Payments' },
@@ -273,7 +265,10 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
     visible: boolean,
     mobile = false,
   ) => {
-    const items = menu === 'explore' ? exploreItems : whyItems;
+    const items =
+      menu === 'explore'
+        ? exploreItems.filter((item) => user || item.href !== '/saved')
+        : whyItems;
     return (
       <div
         className={classes(
@@ -302,7 +297,9 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
   const renderDesktopDropdown = (menu: 'explore' | 'why', label: string) => {
     const activeRoutes =
-      menu === 'explore' ? ['/listings', '/saved', '/compare'] : ['/about'];
+      menu === 'explore'
+        ? ['/recommendations', '/saved', '/compare']
+        : ['/about'];
     const active = activeRoutes.some((route) => isActive(pathname, route));
     const expanded = openMenu === menu;
 
@@ -389,7 +386,16 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
           aria-label="Main navigation"
         >
           {renderDesktopDropdown('explore', 'Explore')}
-          {primaryLinks.map(({ href, label }) => (
+          <Link
+            href="/listings"
+            className={linkClass('/listings')}
+            aria-current={isActive(pathname, '/listings') ? 'page' : undefined}
+            onClick={closeMenus}
+          >
+            Browse Listings
+          </Link>
+          {/* Messages, My Contracts, Payments — only for signed-in users */}
+          {user && primaryLinks.map(({ href, label }) => (
             <Link
               key={href}
               href={href}
@@ -405,20 +411,8 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
 
         <div className="flex shrink-0 basis-[225px] items-center justify-end gap-[18px] self-stretch max-[1160px]:basis-auto max-[1160px]:gap-2 max-[940px]:gap-[13px] max-[767px]:col-start-2 max-[767px]:justify-self-end max-[767px]:gap-2">
           <ThemeButton theme={theme} onToggle={toggleTheme} />
-          <Link
-            href="/settings"
-            aria-label="Settings"
-            title="Settings"
-            aria-current={isActive(pathname, '/settings') ? 'page' : undefined}
-            onClick={closeMenus}
-            className={classes(
-              'btn btn-ghost btn-circle h-11 min-h-0 w-11 shrink-0 border border-base-content/15 bg-transparent p-0 text-base-content shadow-none hover:border-primary/50 hover:bg-primary/10 hover:text-primary max-[767px]:hidden max-[520px]:h-10 max-[520px]:w-10',
-              isActive(pathname, '/settings') ? 'text-primary' : '',
-            )}
-          >
-            <Settings size={19} strokeWidth={1.8} />
-          </Link>
-          <NotificationMenu />
+          {/* Notifications — only for signed-in users */}
+          {user && <NotificationMenu />}
           {!user && (
             <Link
               href="/login"
@@ -474,13 +468,13 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
                 <div className="border-b border-base-content/10 px-2.5 pb-3 pt-1 text-[13px] font-semibold">
                   {user.name}
                 </div>
-                <MenuItem
+                {/* <MenuItem
                   href="/profile"
                   icon="user"
                   title="Profile"
                   description="Manage your profile"
                   onNavigate={closeMenus}
-                />
+                /> */}
                 <MenuItem
                   href="/settings"
                   icon="settings"
@@ -556,8 +550,17 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
               {renderDropdown('explore', true, true)}
             </div>
           )}
+          <Link
+            href="/listings"
+            className="flex min-h-[45px] items-center rounded-lg px-3 text-sm font-medium text-base-content no-underline hover:bg-primary/10 hover:text-primary"
+            aria-current={isActive(pathname, '/listings') ? 'page' : undefined}
+            onClick={closeMenus}
+          >
+            Browse Listings
+          </Link>
 
-          {primaryLinks.map(({ href, label }) => (
+          {/* Messages, My Contracts, Payments — only for signed-in users */}
+          {user && primaryLinks.map(({ href, label }) => (
             <Link
               key={href}
               href={href}

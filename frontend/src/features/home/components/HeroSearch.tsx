@@ -77,7 +77,7 @@ export default function HeroSearch() {
       onSubmit={handleSubmit}
       className="grid grid-cols-2 gap-1 rounded-2xl bg-base-100 p-2 shadow-[0_24px_60px_-12px_rgb(0_0_0/0.45)] md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto] md:items-center"
     >
-      <Field
+      {/* <Field
         label="Location"
         icon={<MapPin size={14} />}
         className="col-span-2 md:col-span-1"
@@ -89,7 +89,7 @@ export default function HeroSearch() {
           placeholder="Bole, CMC, Sarbet..."
           className={`${controlClasses} placeholder:font-normal placeholder:text-base-content/45`}
         />
-      </Field>
+      </Field> */}
 
       <Field
         label="Property type"

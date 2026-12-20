@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Grid2X2, List } from 'lucide-react';
 import ListingCard from '@/features/listings/components/ListingCard';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { AppEmptyState } from '@/components/Blocks/EmptyState';
 import { AppModal } from '@/components/Blocks/Modals';
 import PreferenceOnboarding from './PreferenceOnboarding';
@@ -20,6 +21,7 @@ const TABS = [['matches', 'Best matches'], ['newest', 'Newest'], ['price-drops',
 function uniqueSorted(values: string[]) { return [...new Set(values)].sort((a, b) => a.localeCompare(b)); }
 
 export default function ForYou({ listings }: { listings: ListingCardData[] }) {
+  const { user } = useAuth();
   const hydrated = useHasHydrated();
   const savedPreferences = usePreferences();
   const [tab, setTab] = useDiscoveryTab();
@@ -68,7 +70,7 @@ export default function ForYou({ listings }: { listings: ListingCardData[] }) {
     <main className="mx-auto w-[calc(100%-32px)] max-w-[1500px] py-8 max-[520px]:w-[calc(100%-20px)] max-[520px]:py-5">
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0">
-      <RecommendationGreeting firstVisit={firstVisit} personalised={personalised} sidebarOpen={mobileSidebarOpen} onOpenSidebar={() => setMobileSidebarOpen(true)} />
+      <RecommendationGreeting firstVisit={firstVisit} personalised={personalised} firstName={user?.firstName || user?.fullName?.split(/\s+/)[0]} sidebarOpen={mobileSidebarOpen} onOpenSidebar={() => setMobileSidebarOpen(true)} />
       {!personalised ? (
         <PreferenceOnboarding />
       ) : (
@@ -111,10 +113,10 @@ export default function ForYou({ listings }: { listings: ListingCardData[] }) {
         <AppEmptyState title={tab === 'recent' ? 'No recently viewed homes' : query ? 'No homes found' : 'No homes match these filters'} description={tab === 'recent' ? 'Open a home’s details and it will appear here for your next visit.' : 'Try a different search or clear your preferences to see more verified homes.'} action={personalised ? <button type="button" className="btn btn-outline btn-sm rounded-lg" onClick={() => { setQuery(''); clearPreferences(); setTab('matches'); }}>Clear filters</button> : undefined} className="mt-8 rounded-xl border border-dashed border-base-content/20 bg-base-200/50" />
       )}
       </div>
-      <RecommendationSidebar preferences={preferences} />
+      <RecommendationSidebar preferences={preferences} user={user} />
       </div>
       <AppModal open={mobileSidebarOpen} onClose={() => setMobileSidebarOpen(false)} title="Your account" size="sm">
-        <RecommendationAccountPanel preferences={preferences} />
+        <RecommendationAccountPanel preferences={preferences} user={user} />
       </AppModal>
     </main>
   );

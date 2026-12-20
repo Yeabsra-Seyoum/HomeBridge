@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { PropertyCard } from '@/components/Blocks/PropertyCard/PropertyCard';
 import { Icon } from '@/components/ui/Icon';
 import {
@@ -16,6 +17,7 @@ import {
 } from '@/lib/saved-store';
 import { useAuthContext, useApiClient } from '@/providers/AuthProvider';
 import { recordListingView } from '@/features/recommendations/lib/discovery-store';
+import { useToast } from '@/components/Blocks/ToastNotification';
 
 const numberFormat = new Intl.NumberFormat('en-US');
 
@@ -32,32 +34,40 @@ export default function ListingCard({
   onCompareToggle,
 }: {
   listing: ListingCardData;
-  // Shown on the Fo You page: match score badge and the reasons it matched.
+  // Shown on the For You page: match score badge and the reasons it matched.
   match?: ListingMatch;
   mobileList?: boolean;
   mobileCompact?: boolean;
-  // When provided, overrides the default compare toggle (e.g. to show a toast
-  // when the tray is full before the toggle happens).
   onCompareToggle?: () => void;
 }) {
+  const router = useRouter();
   const compared = useIsCompared(listing.id);
   const comparisonFull = useIsComparisonFull();
   const savedIds = useSavedPropertyIds();
   const { status, user } = useAuthContext();
   const api = useApiClient();
+  const { showToast } = useToast();
   const image = listing.images.find((imageUrl) => imageUrl);
 
   async function handleFavoriteToggle() {
+    // Guest: show a friendly prompt then redirect to login.
+    if (status !== 'authed') {
+      showToast('Sign in to save properties to your list.', 'info', 3500);
+      await new Promise((r) => setTimeout(r, 600));
+      router.push(`/login?next=${encodeURIComponent(`/listings/${listing.id}`)}`);
+      return;
+    }
+
     const wasSaved = savedIds.includes(listing.id);
     // Optimistic local update so the heart reacts instantly.
-    toggleSavedProperty(listing.id, `/listings/${listing.id}`, status === 'authed');
-    if (status !== 'authed' || user?.role !== 'BUYER') return;
+    toggleSavedProperty(listing.id, `/listings/${listing.id}`, true);
+    if (user?.role !== 'BUYER') return;
     const response = wasSaved
       ? await api.del(`listings/${listing.id}/save`)
       : await api.post(`listings/${listing.id}/save`);
     if (!response.success) {
       // Revert on failure so the UI matches the backend.
-      toggleSavedProperty(listing.id);
+      toggleSavedProperty(listing.id, undefined, true);
     }
   }
   return (

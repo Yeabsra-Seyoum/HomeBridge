@@ -3,13 +3,11 @@
 import { useEffect, useState, useTransition } from 'react';
 import {
   SlidersHorizontal,
-  SortDesc,
-  X,
   RefreshCw,
   Search,
-  LayoutGrid,
-  List,
+  X,
 } from 'lucide-react';
+import Link from 'next/link';
 import { useToast } from '@/components/Blocks/ToastNotification';
 import { SkeletonCard } from '@/components/Blocks/Skeleton';
 import ListingCard from './ListingCard';
@@ -24,8 +22,63 @@ import {
 import { useListingQuery } from '../hooks/useListingQuery';
 import { getListingsPage, type ListingsPage } from '../api/listings';
 import { SORT_OPTIONS } from '../types/query';
+import { useAuthContext } from '@/providers/AuthProvider';
 
 const PAGE_SIZE_SKELETONS = 6;
+
+function ListingSearch({
+  initialValue,
+  onSearch,
+}: {
+  initialValue: string;
+  onSearch: (value: string | undefined) => void;
+}) {
+  const [searchValue, setSearchValue] = useState(initialValue);
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSearch(searchValue.trim() || undefined);
+      }}
+      className="mb-5 flex items-center gap-2"
+    >
+      <div className="relative flex-1">
+        <Search
+          size={18}
+          className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-base-content/45"
+        />
+        <input
+          type="search"
+          value={searchValue}
+          onChange={(event) => setSearchValue(event.target.value)}
+          placeholder="Search properties, neighborhoods, cities..."
+          aria-label="Search properties"
+          className="h-12 w-full rounded-xl border border-base-content/15 bg-base-100 pr-11 pl-10 text-sm text-base-content placeholder:text-base-content/40 focus:border-primary focus:outline-none"
+        />
+        {searchValue && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => {
+              setSearchValue('');
+              onSearch(undefined);
+            }}
+            className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-base-content/50 hover:bg-base-200 hover:text-base-content"
+          >
+            <X size={17} />
+          </button>
+        )}
+      </div>
+      <button
+        type="submit"
+        className="btn btn-primary h-12 min-h-0 rounded-xl px-5 text-sm font-semibold"
+      >
+        Search
+      </button>
+    </form>
+  );
+}
 
 export function ExploreClient({
   initialData,
@@ -39,14 +92,16 @@ export function ExploreClient({
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const comparisonFull = useIsComparisonFull();
   const { showToast } = useToast();
+  const { status } = useAuthContext();
+  const isGuest = status === 'guest';
 
   // Re-fetch whenever the URL query changes (driven by setQuery).
   useEffect(() => {
-    setError(false);
     startTransition(async () => {
       try {
         const fresh = await getListingsPage(query);
         setData(fresh);
+        setError(false);
       } catch {
         setError(true);
         // Keep stale data visible.
@@ -82,7 +137,11 @@ export function ExploreClient({
             Browse properties
           </h1>
           <p className="mt-1 text-sm text-base-content/55">
-            Addis Ababa · all verified listings
+            {isPending ? (
+              <span className="inline-block h-4 w-48 animate-pulse rounded bg-base-300" aria-hidden />
+            ) : (
+              <>Showing <strong>{data.total}</strong> verified {data.total === 1 ? 'home' : 'homes'} in Addis Ababa</>
+            )}
           </p>
         </div>
 
@@ -112,6 +171,13 @@ export function ExploreClient({
         </div>
       </div>
 
+      {/* ── URL-synced property search ── */}
+      <ListingSearch
+        key={query.area ?? ''}
+        initialValue={query.area ?? ''}
+        onSearch={(area) => setQuery({ area })}
+      />
+
       {/* ── Error banner ── */}
       {error && (
         <div className="mb-4 flex items-center gap-3 rounded-xl border border-error/30 bg-error/8 px-4 py-3 text-sm text-error">
@@ -131,6 +197,21 @@ export function ExploreClient({
           >
             Retry
           </button>
+        </div>
+      )}
+
+      {/* ── Guest nudge banner ── */}
+      {isGuest && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
+          <span className="text-base-content/75">
+            <strong className="text-base-content">Sign in</strong> to save homes, compare listings, and get personalised recommendations.
+          </span>
+          <Link
+            href="/login?next=/listings"
+            className="btn btn-primary btn-sm shrink-0 rounded-lg text-xs font-semibold"
+          >
+            Sign in free
+          </Link>
         </div>
       )}
 

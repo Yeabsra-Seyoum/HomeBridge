@@ -1,12 +1,9 @@
 import type { Metadata } from 'next';
 import MessagesWorkspace from '@/features/messages/components/MessagesWorkspace';
+import { getChatWorkspaceData } from '@/features/messages/api/chat';
 import {
-  getChatWorkspaceData,
-  getConversationMessages,
-} from '@/features/messages/api/chat';
-import {
-  markConversationRead,
-  sendMessage,
+  loadConversationMessages,
+  sendAndReadMessage,
 } from '@/features/messages/api/actions';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Messages | HomeBridge' };
@@ -22,15 +19,8 @@ export default async function AgentMessagesPage() {
         initialConversationId ? { [initialConversationId]: messages } : {}
       }
       initialConversationId={initialConversationId}
-      loadMessages={getConversationMessages}
-      onSend={async (conversationId, text) => {
-        const result = await sendMessage(conversationId, text);
-        if (result.ok) {
-          await markConversationRead(conversationId);
-          return { ok: true };
-        }
-        return { ok: false, message: result.message };
-      }}
+      loadMessages={loadConversationMessages}
+      onSend={sendAndReadMessage}
     />
   );
 }

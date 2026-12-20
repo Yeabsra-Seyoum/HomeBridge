@@ -10,5 +10,10 @@ export default function SiteNavbar() {
   if (!user) return <Navbar />;
 
   const name = `${user.firstName} ${user.lastName}`.trim() || user.email;
-  return <Navbar user={{ name, avatarUrl: user.imageUrl }} onLogout={logout} />;
+  return (
+    <Navbar
+      user={{ name, avatarUrl: user.imageUrl, role: user.role }}
+      onLogout={logout}
+    />
+  );
 }

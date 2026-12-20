@@ -7,6 +7,8 @@ import { useComparisonCount } from '@/lib/comparison-store';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { AppButton } from '@/components/Blocks/Button/AppButton';
 import NotificationMenu from '@/components/Blocks/notifications/components/NotificationMenu';
+import { ROLE_HOME } from '@/features/auth/lib/role-home';
+import type { Role } from '@/types/auth';
 
 type MenuKey = 'explore' | 'why' | 'profile';
 type Theme = 'light' | 'dark';
@@ -14,6 +16,7 @@ type Theme = 'light' | 'dark';
 export type NavbarUser = {
   name: string;
   avatarUrl?: string;
+  role: Role | null;
 };
 
 type NavbarProps =
@@ -150,6 +153,23 @@ const primaryLinks = [
   { href: '/payments', label: 'Payments' },
 ];
 
+const DASHBOARD_DETAILS: Partial<
+  Record<Role, { title: string; description: string }>
+> = {
+  ADMIN: {
+    title: 'Admin Dashboard',
+    description: 'Open the admin dashboard',
+  },
+  COMPANY: {
+    title: 'Company Dashboard',
+    description: 'Return to your company workspace',
+  },
+  AGENT: {
+    title: 'Agent Listings',
+    description: 'Open your agent listings',
+  },
+};
+
 export default function Navbar({ user = null, onLogout }: NavbarProps) {
   const pathname = usePathname();
   const isHome = pathname === '/';
@@ -158,6 +178,17 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>('light');
   const compareCount = useComparisonCount();
+  const dashboardRole = user?.role;
+  const dashboardDetails = dashboardRole
+    ? DASHBOARD_DETAILS[dashboardRole]
+    : undefined;
+  const dashboard =
+    dashboardRole && dashboardDetails
+      ? {
+          href: ROLE_HOME[dashboardRole],
+          ...dashboardDetails,
+        }
+      : null;
 
   useEffect(() => {
     const applyTheme = (nextTheme: Theme) => {
@@ -475,6 +506,13 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
                   description="Manage your profile"
                   onNavigate={closeMenus}
                 /> */}
+                {dashboard && (
+                  <MenuItem
+                    {...dashboard}
+                    icon="building"
+                    onNavigate={closeMenus}
+                  />
+                )}
                 <MenuItem
                   href="/settings"
                   icon="settings"
@@ -592,6 +630,15 @@ export default function Navbar({ user = null, onLogout }: NavbarProps) {
               <div className="mt-2 border-t border-base-content/10 px-3 pb-1 pt-3 text-[13px] font-semibold">
                 {user.name}
               </div>
+              {dashboard && (
+                <Link
+                  href={dashboard.href}
+                  className="flex min-h-[45px] items-center rounded-lg px-3 text-sm font-semibold text-base-content no-underline hover:bg-primary/10"
+                  onClick={closeMenus}
+                >
+                  {dashboard.title}
+                </Link>
+              )}
               <Link
                 href="/profile"
                 className="flex min-h-[45px] items-center rounded-lg px-3 text-sm text-base-content no-underline hover:bg-primary/10"

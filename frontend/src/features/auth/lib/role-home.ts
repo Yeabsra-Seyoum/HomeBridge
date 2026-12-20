@@ -2,10 +2,10 @@ import type { AccountState, Role } from '../../../types/auth';
 import { safeNext } from './safe-next.ts';
 
 export const ROLE_HOME: Record<Role, string> = {
-  BUYER: '/recommendations',
+  BUYER: '/listings',
   AGENT: '/agent/listings',
-  COMPANY: '/company/listings',
-  ADMIN: '/admin/listings',
+  COMPANY: '/company',
+  ADMIN: '/admin',
 };
 
 // The path each role's own pages live under. Used by the route guard.

@@ -2,11 +2,10 @@
 
 import { Lock, Mail } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Stepper } from '@/components/Blocks/Stepper';
-import { useAuthContext } from '@/providers/AuthProvider';
 import { registerBuyer } from '../actions/auth';
+import { useFinishAuth } from '../hooks/useFinishAuth';
 import {
   PASSWORD_MESSAGE,
   registerSchema,
@@ -23,7 +22,6 @@ import {
   focusFirstError,
   type FieldErrors,
 } from '../lib/form-errors';
-import { destinationAfterAuth } from '../lib/role-home';
 import { SIGNUP_STEPS, SIGNUP_STEPS_SHORT } from '../lib/steps';
 import { AuthField, PasswordField } from './AuthField';
 import { AuthShell } from './AuthShell';
@@ -59,8 +57,7 @@ function validateField(field: RegisterField, values: RegisterValues) {
 }
 
 export function RegisterForm() {
-  const router = useRouter();
-  const { reload } = useAuthContext();
+  const finishAuth = useFinishAuth();
 
   const [values, setValues] = useState<RegisterValues>(EMPTY);
   const [errors, setErrors] = useState<FieldErrors<RegisterField>>({});
@@ -126,9 +123,7 @@ export function RegisterForm() {
         showError(mapAuthError(result.error, 'sign-up'));
         return;
       }
-      await reload();
-      router.replace(destinationAfterAuth(result.account, null));
-      router.refresh();
+      await finishAuth();
     } catch {
       setSubmitting(false);
       showError({ type: 'banner', kind: 'generic', message: GENERIC_ERROR });

@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
   useRef,
   useState,
@@ -11,7 +10,8 @@ import {
 } from 'react';
 import { AppButton } from '@/components/Blocks/Button';
 import { Icon } from '@/components/ui/Icon';
-import { useAuthContext } from '@/providers/AuthProvider';
+import { useToast } from '@/components/Blocks/ToastNotification';
+import { useFinishAuth } from '@/features/auth/hooks/useFinishAuth';
 import { registerCompany } from '@/features/auth/actions/auth';
 import { AuthField, PasswordField } from '@/features/auth/components/AuthField';
 import { AuthShell } from '@/features/auth/components/AuthShell';
@@ -98,8 +98,8 @@ function formatBytes(bytes: number) {
 }
 
 export function CompanyRegisterForm() {
-  const router = useRouter();
-  const { reload } = useAuthContext();
+  const finishAuth = useFinishAuth();
+  const { showToast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [values, setValues] = useState<CompanySignUpValues>(INITIAL_VALUES);
@@ -223,10 +223,12 @@ export function CompanyRegisterForm() {
         return;
       }
 
-      await reload();
-      // No router.refresh(): /register is guest-only, so a refresh would
-      // redirect before this navigation finishes.
-      router.replace('/verification-status');
+      await finishAuth();
+      showToast(
+        'Registration submitted. Your company is pending until an administrator approves it.',
+        'success',
+        8000,
+      );
     } catch {
       setSubmitting(false);
       setBanner({ type: 'banner', kind: 'generic', message: GENERIC_ERROR });

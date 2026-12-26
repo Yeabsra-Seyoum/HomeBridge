@@ -12,13 +12,14 @@ import {
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Skeleton } from '@/components/Blocks/Skeleton';
-import { useAuthContext } from '@/providers/AuthProvider';
+import { useToast } from '@/components/Blocks/ToastNotification';
 import { registerAgent } from '@/features/auth/actions/auth';
 import { AuthField, PasswordField } from '@/features/auth/components/AuthField';
 import { AuthShell } from '@/features/auth/components/AuthShell';
 import { FormBanner } from '@/features/auth/components/FormBanner';
 import { PhonePrefix } from '@/features/auth/components/PhonePrefix';
 import { SubmitButton } from '@/features/auth/components/SubmitButton';
+import { useFinishAuth } from '@/features/auth/hooks/useFinishAuth';
 import {
   GENERIC_ERROR,
   mapAuthError,
@@ -29,7 +30,6 @@ import {
   focusFirstError,
   type FieldErrors,
 } from '@/features/auth/lib/form-errors';
-import { ROLE_HOME } from '@/features/auth/lib/role-home';
 import { PASSWORD_MESSAGE } from '@/features/auth/schemas/register';
 import {
   listApprovedCompanies,
@@ -78,14 +78,14 @@ function validateField(
 }
 
 export function AgentRegisterForm() {
-  const { reload } = useAuthContext();
+  const finishAuth = useFinishAuth();
+  const { showToast } = useToast();
 
   const [values, setValues] = useState<AgentRegisterValues>(EMPTY);
   const [errors, setErrors] = useState<FieldErrors<AgentRegisterField>>({});
   const [banner, setBanner] =
     useState<Extract<AuthErrorView, { type: 'banner' }>>();
   const [submitting, setSubmitting] = useState(false);
-  const [sent, setSent] = useState<{ company?: ApprovedCompany }>();
 
   const [companies, setCompanies] = useState<CompaniesState>({
     status: 'loading',
@@ -207,18 +207,16 @@ export function AgentRegisterForm() {
         showError(mapAuthError(result.error, 'sign-up'));
         return;
       }
-      await reload();
-      // No router.refresh(): /register is guest-only, so a refresh would
-      // redirect the new agent before they see this confirmation.
-      setSent({ company: selectedCompany });
+      await finishAuth();
+      showToast(
+        `Request sent to ${selectedCompany?.legalName ?? 'your company'}. Your account is pending until they confirm you.`,
+        'success',
+        8000,
+      );
     } catch {
       setSubmitting(false);
       showError({ type: 'banner', kind: 'generic', message: GENERIC_ERROR });
     }
-  }
-
-  if (sent) {
-    return <RequestSent company={sent.company} />;
   }
 
   return (
@@ -591,32 +589,5 @@ function CompanyPicker({
         </p>
       )}
     </div>
-  );
-}
-
-function RequestSent({ company }: { company?: ApprovedCompany }) {
-  const name = company?.legalName ?? 'your company';
-  return (
-    <AuthShell>
-      <div className="text-center">
-        <span className="mx-auto grid size-14 place-items-center rounded-full bg-success/15 text-success">
-          <CircleCheck size={28} aria-hidden />
-        </span>
-        <h1 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl">
-          Request sent to {name}
-        </h1>
-        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-base-content/65 sm:text-base">
-          Your account is <strong className="text-base-content">pending</strong>{' '}
-          until {name} confirms that you work there. You can sign in any time to
-          check your status.
-        </p>
-        <Link
-          href={ROLE_HOME.AGENT}
-          className="btn btn-primary mt-7 h-11 rounded-lg px-6 text-sm font-semibold shadow-none"
-        >
-          See my verification status
-        </Link>
-      </div>
-    </AuthShell>
   );
 }

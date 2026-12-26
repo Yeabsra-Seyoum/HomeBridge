@@ -12,7 +12,7 @@ export default async function VerificationStatusPage() {
   const result = await getVerificationStatus();
 
   if (!result.ok && result.status === 401) {
-    redirect(`/login?next=${encodeURIComponent('/verification-status')}`);
+    redirect('/login');
   }
   // Buyers and admins are never verified.
   if (result.ok && !result.status.verificationRequired) {

@@ -56,7 +56,7 @@ export function BookViewingModal({
     if (status !== 'authed') {
       showToast('Sign in to book a viewing.', 'info', 3500);
       onClose();
-      router.push(`/login?next=/listings/${listingId}`);
+      router.push('/login');
       return;
     }
     setLoading(true);

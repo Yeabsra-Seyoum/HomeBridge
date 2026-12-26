@@ -1,6 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import type { Role } from '@/types/auth';
-import { ROLE_AREA, ROLE_HOME } from '@/features/auth/lib/role-home';
+import {
+  AFTER_AUTH_PATH,
+  ROLE_AREA,
+  ROLE_HOME,
+} from '@/features/auth/lib/role-home';
 import { decodeToken, isExpiring } from '@/features/auth/lib/jwt';
 import { backendFetch, type BackendUser } from '@/features/auth/server/backend';
 import {
@@ -32,7 +36,7 @@ function under(pathname: string, paths: string[]) {
 }
 
 export default async function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname } = request.nextUrl;
 
   // 1. Keep the session fresh.
   let accessToken = request.cookies.get(SESSION_COOKIES.access)?.value;
@@ -67,11 +71,11 @@ export default async function proxy(request: NextRequest) {
     withSession(NextResponse.next({ request: { headers: request.headers } }));
   const redirectTo = (path: string) =>
     withSession(NextResponse.redirect(new URL(path, request.url)));
-  const loginRedirect = () => {
-    const url = new URL('/login', request.url);
-    url.searchParams.set('next', `${pathname}${search}`);
-    return withSession(NextResponse.redirect(url));
-  };
+  // `from` only makes the login page offer company registration.
+  const loginRedirect = () =>
+    redirectTo(
+      under(pathname, ROLE_AREA.COMPANY) ? '/login?from=company' : '/login',
+    );
 
   // 2. Route guard. API routes are never redirected.
   if (pathname.startsWith('/api')) return pass();
@@ -84,7 +88,7 @@ export default async function proxy(request: NextRequest) {
   const role = decodeToken(accessToken)?.role ?? null;
   if (!role) return owner || needsSession ? loginRedirect() : pass();
 
-  if (guestOnly) return redirectTo(ROLE_HOME[role]);
+  if (guestOnly) return redirectTo(AFTER_AUTH_PATH);
 
   if (pathname.startsWith('/onboarding')) {
     if (role !== 'BUYER') return redirectTo(ROLE_HOME[role]);

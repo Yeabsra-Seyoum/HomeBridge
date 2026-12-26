@@ -15,7 +15,7 @@ describe('VerificationService', () => {
     company: {
       findUnique: jest.fn(),
       findFirst: jest.fn(),
-      update: jest.fn(),
+      updateMany: jest.fn(),
     },
     agent: { findUnique: jest.fn() },
     auditLog: { create: jest.fn() },
@@ -39,17 +39,18 @@ describe('VerificationService', () => {
       mockPrisma as unknown as PrismaService,
       mediaService as unknown as MediaService,
     );
-    mockPrisma.$transaction.mockImplementation((ops: Promise<unknown>[]) =>
-      Promise.all(ops),
+    mockPrisma.$transaction.mockImplementation(
+      (run: (tx: typeof mockPrisma) => Promise<unknown>) => run(mockPrisma),
     );
+    mockPrisma.company.updateMany.mockResolvedValue({ count: 1 });
     mockPrisma.company.findFirst.mockResolvedValue(null);
     mediaService.getOwnedAsset.mockResolvedValue({ id: dto.proofDocumentRef });
   });
 
   describe('submit', () => {
-    it('resubmits a rejected company: back to PENDING, decision cleared, audited', async () => {
+    it('replaces the document of a pending company and audits it', async () => {
       mockPrisma.company.findUnique
-        .mockResolvedValueOnce({ id: 'co-1', verificationState: 'REJECTED' })
+        .mockResolvedValueOnce({ id: 'co-1', verificationState: 'PENDING' })
         .mockResolvedValueOnce({
           id: 'co-1',
           legalName: 'Acme',
@@ -67,36 +68,47 @@ describe('VerificationService', () => {
         'company-user',
         'PROOF_DOC',
       );
-      expect(mockPrisma.company.update).toHaveBeenCalledWith({
-        where: { id: 'co-1' },
+      expect(mockPrisma.company.updateMany).toHaveBeenCalledWith({
+        where: { id: 'co-1', verificationState: 'PENDING' },
         data: {
           proofDocumentRef: dto.proofDocumentRef,
           registrationNumber: 'TIN-1',
-          verificationState: 'PENDING',
-          decisionReason: null,
-          decidedBy: null,
-          decidedAt: null,
         },
       });
       expect(mockPrisma.auditLog.create.mock.calls[0][0].data).toMatchObject({
         entityType: 'Company',
         entityId: 'co-1',
         action: 'COMPANY_VERIFICATION_SUBMITTED',
-        previousStatus: 'REJECTED',
+        previousStatus: 'PENDING',
         newStatus: 'PENDING',
       });
       expect(result.verificationState).toBe('PENDING');
     });
 
-    it('refuses once the company is already approved', async () => {
+    it.each(['APPROVED', 'REJECTED'])(
+      'refuses once the company is %s (OQ-04)',
+      async (verificationState) => {
+        mockPrisma.company.findUnique.mockResolvedValue({
+          id: 'co-1',
+          verificationState,
+        });
+        await expect(service.submit(dto, companyUser)).rejects.toBeInstanceOf(
+          ConflictException,
+        );
+        expect(mockPrisma.company.updateMany).not.toHaveBeenCalled();
+      },
+    );
+
+    it('does not undo a decision made in the meantime', async () => {
       mockPrisma.company.findUnique.mockResolvedValue({
         id: 'co-1',
-        verificationState: 'APPROVED',
+        verificationState: 'PENDING',
       });
+      mockPrisma.company.updateMany.mockResolvedValue({ count: 0 });
       await expect(service.submit(dto, companyUser)).rejects.toBeInstanceOf(
         ConflictException,
       );
-      expect(mockPrisma.company.update).not.toHaveBeenCalled();
+      expect(mockPrisma.auditLog.create).not.toHaveBeenCalled();
     });
 
     it('requires a proof document the company uploaded itself', async () => {
@@ -108,7 +120,7 @@ describe('VerificationService', () => {
       await expect(service.submit(dto, companyUser)).rejects.toBeInstanceOf(
         BadRequestException,
       );
-      expect(mockPrisma.company.update).not.toHaveBeenCalled();
+      expect(mockPrisma.company.updateMany).not.toHaveBeenCalled();
     });
 
     it('rejects a registration number used by another company', async () => {

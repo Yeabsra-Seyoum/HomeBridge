@@ -34,13 +34,6 @@ export function finishingLabel(value: string): string {
   return FINISHING_LABELS[value] ?? value;
 }
 
-export function finishingEnum(label: string): string {
-  const entry = Object.entries(FINISHING_LABELS).find(
-    ([, text]) => text === label,
-  );
-  return entry?.[0] ?? 'FULLY_FINISHED';
-}
-
 const PLACEHOLDER_IMAGE =
   'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600&q=80&auto=format&fit=crop';
 

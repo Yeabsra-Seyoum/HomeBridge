@@ -1,3 +1,4 @@
+/// <reference types="multer" />
 import {
   Body,
   Controller,
@@ -5,16 +6,25 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiExtraModels,
   ApiOperation,
   ApiResponse,
   ApiTags,
+  getSchemaPath,
 } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { ActiveUserData } from '../../common/interfaces';
+import { MediaCategory } from '../../generated/prisma/enums';
+import { MEDIA_RULES } from '../media/media-rules';
 import { AuthService } from './auth.service';
 import {
   LoginDto,
@@ -51,13 +61,41 @@ export class AuthController {
 
   @Public()
   @Post('register/company')
+  @UseInterceptors(
+    FileInterceptor('proofDocument', {
+      limits: {
+        fileSize: MEDIA_RULES[MediaCategory.PROOF_DOC].maxBytes,
+        files: 1,
+      },
+    }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiExtraModels(RegisterCompanyDto)
+  @ApiBody({
+    schema: {
+      allOf: [
+        { $ref: getSchemaPath(RegisterCompanyDto) },
+        {
+          type: 'object',
+          required: ['proofDocument'],
+          properties: {
+            proofDocument: { type: 'string', format: 'binary' },
+          },
+        },
+      ],
+    },
+  })
   @ApiOperation({
     summary:
-      'Register a new company and its admin account (PENDING verification)',
+      'Register a new company with its proof document (PENDING verification)',
+    description: 'proofDocument: PDF, JPEG or PNG, at most 10 MB.',
   })
   @ApiResponse({ status: 201, description: 'Company registered successfully' })
-  async registerCompany(@Body() dto: RegisterCompanyDto) {
-    return this.authService.registerCompany(dto);
+  async registerCompany(
+    @Body() dto: RegisterCompanyDto,
+    @UploadedFile() proofDocument: Express.Multer.File | undefined,
+  ) {
+    return this.authService.registerCompany(dto, proofDocument);
   }
 
   @Public()
@@ -65,6 +103,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Authenticate credentials and return JWT tokens' })
   @ApiResponse({ status: 200, description: 'User logged in successfully' })
+  @ApiResponse({ status: 429, description: 'Too many failed logins' })
   async login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
   }

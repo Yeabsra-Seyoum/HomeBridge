@@ -18,10 +18,10 @@ export class VerificationController {
   @Post('submit')
   @Roles(Role.COMPANY)
   @ApiOperation({
-    summary: 'Submit (or resubmit) company legal credentials',
+    summary: 'Replace the proof document of a company still under review',
     description:
       'Upload the proof document first (POST /media/upload, category PROOF_DOC) and send its fileRef. ' +
-      'Allowed while PENDING or after a rejection; puts the company back in the admin review queue.',
+      'Allowed only while PENDING; a decided company cannot resubmit.',
   })
   submit(
     @Body() dto: SubmitVerificationDto,

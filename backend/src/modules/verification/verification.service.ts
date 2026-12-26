@@ -38,8 +38,8 @@ export class VerificationService {
   ) {}
 
   /**
-   * A company (re)submits its legal credentials. Allowed while PENDING or
-   * after a REJECTED decision; the company goes back into the admin queue.
+   * A company whose review is still PENDING replaces its proof document and
+   * registration number. Once decided it can't be resubmitted (OQ-04).
    */
   async submit(
     dto: SubmitVerificationDto,
@@ -53,8 +53,10 @@ export class VerificationService {
     if (!company) {
       throw new ForbiddenException('No company profile found for this account');
     }
-    if (company.verificationState === VerificationState.APPROVED) {
-      throw new ConflictException('Your company is already verified');
+    if (company.verificationState !== VerificationState.PENDING) {
+      throw new ConflictException(
+        `Your company has already been decided (${company.verificationState})`,
+      );
     }
 
     await this.mediaService.getOwnedAsset(
@@ -77,30 +79,33 @@ export class VerificationService {
     }
 
     try {
-      await this.prisma.$transaction([
-        this.prisma.company.update({
-          where: { id: company.id },
+      await this.prisma.$transaction(async (tx) => {
+        // Guarded on PENDING, so a decision made just now isn't undone
+        const { count } = await tx.company.updateMany({
+          where: {
+            id: company.id,
+            verificationState: VerificationState.PENDING,
+          },
           data: {
             proofDocumentRef: dto.proofDocumentRef,
             registrationNumber: dto.registrationNumber,
-            verificationState: VerificationState.PENDING,
-            // A fresh submission clears the previous decision
-            decisionReason: null,
-            decidedBy: null,
-            decidedAt: null,
           },
-        }),
-        this.prisma.auditLog.create({
+        });
+        if (count === 0) {
+          throw new ConflictException('Your company was just decided');
+        }
+
+        await tx.auditLog.create({
           data: {
             entityType: 'Company',
             entityId: company.id,
             action: 'COMPANY_VERIFICATION_SUBMITTED',
             actorId: user.id,
-            previousStatus: company.verificationState,
+            previousStatus: VerificationState.PENDING,
             newStatus: VerificationState.PENDING,
           },
-        }),
-      ]);
+        });
+      });
     } catch (error) {
       // Two companies racing for the same registration number
       if (

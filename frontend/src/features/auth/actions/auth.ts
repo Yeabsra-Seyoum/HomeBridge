@@ -16,7 +16,6 @@ import {
   writeTokens,
 } from '../server/session';
 import { decodeToken } from '../lib/jwt';
-import { PROOF_PENDING } from '@/features/company/lib/proof';
 
 // Login, sign-up and logout run here, on the server, so the tokens the
 // backend returns go straight into httpOnly cookies and never pass through
@@ -35,7 +34,7 @@ type AuthResponse = BackendTokens & { user: BackendUser };
 
 async function startSession(
   path: string,
-  body: Record<string, unknown>,
+  body: Record<string, unknown> | FormData,
 ): Promise<AuthResult> {
   const result = await backendFetch<AuthResponse>(path, {
     method: 'POST',
@@ -102,25 +101,11 @@ export async function registerAgent(values: {
   });
 }
 
-// The backend needs a proof document reference to create the company, but
-// files can only be uploaded once the account exists. The company is created
-// with this placeholder, then the real document is uploaded and submitted
-// with submitVerification().
-export async function registerCompany(values: {
-  fullName: string;
-  email: string;
-  password: string;
-  phone: string;
-  legalName: string;
-  registrationNumber: string;
-  address: string;
-  contactEmail: string;
-  contactPhone: string;
-}): Promise<AuthResult> {
-  return startSession('auth/register/company', {
-    ...values,
-    proofDocumentRef: PROOF_PENDING,
-  });
+// The proof document is sent with the registration itself (multipart), so a
+// company never exists without one. `form` holds the RegisterCompanyDto
+// fields plus the file as `proofDocument`.
+export async function registerCompany(form: FormData): Promise<AuthResult> {
+  return startSession('auth/register/company', form);
 }
 
 // Revokes the tokens on the backend (best effort) and always clears the

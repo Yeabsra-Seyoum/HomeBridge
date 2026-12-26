@@ -1,8 +1,8 @@
 'use client';
 
 // The signed-in agent's listings across every state, with submit-for-review
-// and delete wired to the listings endpoints. Editing happens on a new
-// listing; the backend sends any price/term change back to review anyway.
+// and delete wired to the listings endpoints. Only draft and rejected listings
+// can be changed (SRS OQ-07); there is no edit form here yet.
 import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';

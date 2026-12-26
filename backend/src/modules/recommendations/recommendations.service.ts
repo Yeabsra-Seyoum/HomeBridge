@@ -10,14 +10,15 @@ import { PrismaService } from '../../database/prisma.service';
 import {
   ActivityEventType,
   BuyerPreference,
-  ListingState,
   Prisma,
+  PropertyType,
 } from '../../generated/prisma/client';
 import {
   formatListingResponse,
   LISTING_INCLUDE,
   ListingResponse,
 } from '../listings/listing-response.helper';
+import { PUBLISHED_LISTING_WHERE } from '../listings/published-listing';
 import { RateRecommendationDto, RecommendationQueryDto } from './dto';
 
 export interface RecommendedListingResponse extends ListingResponse {
@@ -26,18 +27,22 @@ export interface RecommendedListingResponse extends ListingResponse {
   userRating: boolean | null;
 }
 
+/** A listing the buyer viewed or saved, and the points it gives to others. */
+interface ActivitySignal {
+  propertyType: PropertyType;
+  subCity: string;
+  points: number;
+}
+
 interface BuyerSignalsContext {
   preference: BuyerPreference | null;
-  typeAffinity: Map<string, number>;
-  locationAffinity: Map<string, number>;
+  activity: ActivitySignal[];
   ratingByListingId: Map<string, boolean>;
 }
 
-const ACTIVITY_WEIGHTS: Record<ActivityEventType, number> = {
-  SAVE: 3,
-  VIEW: 1,
-  UNSAVE: -2,
-};
+const VIEW_POINTS = 1;
+const SAVE_POINTS = 3;
+const MAX_ACTIVITY_POINTS = 15;
 
 @Injectable()
 export class RecommendationsService {
@@ -62,8 +67,7 @@ export class RecommendationsService {
     } = query;
 
     const where: Prisma.ListingWhereInput = {
-      deletedAt: null,
-      state: ListingState.APPROVED,
+      ...PUBLISHED_LISTING_WHERE,
       ...(propertyType && { propertyType }),
       ...(maxBudget !== undefined && { totalPrice: { lte: maxBudget } }),
       ...(preferredCity && {
@@ -77,17 +81,7 @@ export class RecommendationsService {
     const [candidates, buyerContext] = await Promise.all([
       this.prisma.listing.findMany({
         where,
-        include: {
-          ...LISTING_INCLUDE,
-          _count: {
-            select: {
-              savedBy: true,
-              activityEvents: true,
-            },
-          },
-        },
-        orderBy: { createdAt: 'desc' },
-        take: 200,
+        include: LISTING_INCLUDE,
       }),
       user?.role === Role.BUYER
         ? this.loadBuyerContext(user.id)
@@ -98,7 +92,6 @@ export class RecommendationsService {
       const formatted = formatListingResponse(listing);
       const { score, matchReasons, userRating } = this.scoreListing(
         formatted,
-        listing._count,
         buyerContext,
       );
 
@@ -114,7 +107,7 @@ export class RecommendationsService {
       if (b.score !== a.score) {
         return b.score - a.score;
       }
-      return b.createdAt.getTime() - a.createdAt.getTime();
+      return publishedAt(b) - publishedAt(a);
     });
 
     const total = scored.length;
@@ -131,9 +124,8 @@ export class RecommendationsService {
   ) {
     const listing = await this.prisma.listing.findFirst({
       where: {
+        ...PUBLISHED_LISTING_WHERE,
         id: listingId,
-        deletedAt: null,
-        state: ListingState.APPROVED,
       },
       select: { id: true },
     });
@@ -167,129 +159,71 @@ export class RecommendationsService {
   private async loadBuyerContext(
     buyerId: string,
   ): Promise<BuyerSignalsContext> {
-    const [preference, events, ratings] = await Promise.all([
+    const listing = { select: { propertyType: true, subCity: true } };
+    const [preference, views, saves, ratings] = await Promise.all([
       this.prisma.buyerPreference.findUnique({ where: { buyerId } }),
       this.prisma.activityEvent.findMany({
+        where: { buyerId, eventType: ActivityEventType.VIEW },
+        select: { listing },
+      }),
+      // Only current saves count, so an unsave cancels its save
+      this.prisma.savedListing.findMany({
         where: { buyerId },
-        orderBy: { occurredAt: 'desc' },
-        take: 100,
-        select: {
-          eventType: true,
-          listing: {
-            select: {
-              propertyType: true,
-              city: true,
-              subCity: true,
-            },
-          },
-        },
+        select: { listing },
       }),
       this.prisma.recommendationRating.findMany({
         where: { buyerId },
-        select: {
-          listingId: true,
-          relevant: true,
-          listing: {
-            select: {
-              propertyType: true,
-              subCity: true,
-            },
-          },
-        },
+        select: { listingId: true, relevant: true },
       }),
     ]);
 
-    const typeAffinity = new Map<string, number>();
-    const locationAffinity = new Map<string, number>();
-    const ratingByListingId = new Map<string, boolean>();
-
-    for (const event of events) {
-      const weight = ACTIVITY_WEIGHTS[event.eventType] ?? 0;
-      const typeKey = event.listing.propertyType;
-      const locKey = event.listing.subCity.toLowerCase();
-      typeAffinity.set(typeKey, (typeAffinity.get(typeKey) ?? 0) + weight);
-      locationAffinity.set(
-        locKey,
-        (locationAffinity.get(locKey) ?? 0) + weight,
-      );
-    }
-
-    for (const rating of ratings) {
-      ratingByListingId.set(rating.listingId, rating.relevant);
-      const delta = rating.relevant ? 2 : -1;
-      const typeKey = rating.listing.propertyType;
-      const locKey = rating.listing.subCity.toLowerCase();
-      typeAffinity.set(typeKey, (typeAffinity.get(typeKey) ?? 0) + delta);
-      locationAffinity.set(locKey, (locationAffinity.get(locKey) ?? 0) + delta);
-    }
-
     return {
       preference,
-      typeAffinity,
-      locationAffinity,
-      ratingByListingId,
+      activity: [
+        ...views.map((view) => ({ ...view.listing, points: VIEW_POINTS })),
+        ...saves.map((save) => ({ ...save.listing, points: SAVE_POINTS })),
+      ],
+      ratingByListingId: new Map(
+        ratings.map((rating) => [rating.listingId, rating.relevant]),
+      ),
     };
   }
 
+  /**
+   * Scores a listing as defined in SDD 7.6. Without buyer context every
+   * score is 0, so the newest listings come first. Relevance ratings are
+   * returned but never change the score: they only measure relevance.
+   */
   private scoreListing(
     listing: ListingResponse,
-    counts: { savedBy: number; activityEvents: number },
     context: BuyerSignalsContext | null,
   ): { score: number; matchReasons: string[]; userRating: boolean | null } {
     const matchReasons: string[] = [];
-    let score = 0;
-
-    // Popularity + recency baseline (also serves as Trending fallback)
-    const popularityBoost = Math.min(
-      10,
-      counts.savedBy * 2 + counts.activityEvents * 0.5,
-    );
-    const ageDays = Math.max(
-      0,
-      (Date.now() - listing.createdAt.getTime()) / (1000 * 60 * 60 * 24),
-    );
-    const recencyBoost = Math.max(0, 5 - ageDays * 0.15);
-    score += popularityBoost + recencyBoost;
-    if (popularityBoost >= 4) {
-      matchReasons.push('Trending property');
-    }
-
     if (!context) {
-      return {
-        score: Math.round(score * 100) / 100,
-        matchReasons,
-        userRating: null,
-      };
+      return { score: 0, matchReasons, userRating: null };
     }
 
-    const { preference, typeAffinity, locationAffinity, ratingByListingId } =
-      context;
+    let score = context.preference
+      ? this.scorePreferenceMatch(listing, context.preference, matchReasons)
+      : 0;
 
-    if (preference) {
-      score += this.scorePreferenceMatch(listing, preference, matchReasons);
-    }
-
-    const behavioralAffinity =
-      (typeAffinity.get(listing.propertyType) ?? 0) +
-      (locationAffinity.get(listing.subCity.toLowerCase()) ?? 0);
-
-    if (behavioralAffinity > 0) {
-      score += Math.min(15, behavioralAffinity);
+    const subCity = listing.subCity.toLowerCase();
+    const activityPoints = context.activity
+      .filter(
+        (signal) =>
+          signal.propertyType === listing.propertyType ||
+          signal.subCity.toLowerCase() === subCity,
+      )
+      .reduce((sum, signal) => sum + signal.points, 0);
+    if (activityPoints > 0) {
+      score += Math.min(MAX_ACTIVITY_POINTS, activityPoints);
       matchReasons.push('Matches your browsing history');
     }
 
-    const userRating = ratingByListingId.get(listing.id) ?? null;
-    if (userRating === true) {
-      score += 10;
-      matchReasons.push('Rated relevant');
-    } else if (userRating === false) {
-      score -= 100;
-    }
-
     return {
-      score: Math.round(score * 100) / 100,
+      score,
       matchReasons,
-      userRating,
+      userRating: context.ratingByListingId.get(listing.id) ?? null,
     };
   }
 
@@ -366,4 +300,9 @@ export class RecommendationsService {
 
     return points;
   }
+}
+
+/** A listing is published when the admin approves it. */
+function publishedAt(listing: ListingResponse): number {
+  return (listing.reviewedAt ?? listing.createdAt).getTime();
 }

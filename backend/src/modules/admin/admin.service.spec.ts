@@ -68,23 +68,6 @@ describe('AdminService', () => {
       });
     });
 
-    it('logs rejecting an approved company as a revocation', async () => {
-      mockPrisma.company.findFirst.mockResolvedValue({
-        verificationState: 'APPROVED',
-      });
-
-      await service.verifyCompany(
-        'co-1',
-        { state: 'REJECTED', reason: ' License expired ' },
-        'admin-1',
-      );
-
-      expect(mockPrisma.auditLog.create.mock.calls[0][0].data).toMatchObject({
-        action: 'COMPANY_VERIFICATION_REVOKED',
-        reason: 'License expired',
-      });
-    });
-
     it('needs a reason to reject', async () => {
       mockPrisma.company.findFirst.mockResolvedValue({
         verificationState: 'PENDING',
@@ -94,14 +77,22 @@ describe('AdminService', () => {
       ).rejects.toBeInstanceOf(BadRequestException);
     });
 
-    it('refuses to repeat the current decision', async () => {
-      mockPrisma.company.findFirst.mockResolvedValue({
-        verificationState: 'APPROVED',
-      });
-      await expect(
-        service.verifyCompany('co-1', { state: 'APPROVED' }, 'a'),
-      ).rejects.toBeInstanceOf(ConflictException);
-    });
+    it.each([
+      ['APPROVED', 'REJECTED'],
+      ['APPROVED', 'APPROVED'],
+      ['REJECTED', 'APPROVED'],
+    ] as const)(
+      'refuses to decide a company that is already %s (-> %s)',
+      async (current, state) => {
+        mockPrisma.company.findFirst.mockResolvedValue({
+          verificationState: current,
+        });
+        await expect(
+          service.verifyCompany('co-1', { state, reason: 'Expired' }, 'a'),
+        ).rejects.toBeInstanceOf(ConflictException);
+        expect(mockPrisma.company.updateMany).not.toHaveBeenCalled();
+      },
+    );
 
     it('409s when another admin decided first, without auditing', async () => {
       mockPrisma.company.findFirst.mockResolvedValue({

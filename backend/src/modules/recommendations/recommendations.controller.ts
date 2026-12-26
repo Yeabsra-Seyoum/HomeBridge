@@ -34,7 +34,7 @@ export class RecommendationsController {
   @Get()
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({
-    summary: 'Get personalized (Buyer) or trending (Public) recommendations',
+    summary: 'Get personalized (Buyer) or newest (Public) recommendations',
   })
   @ApiResponse({ status: 200, description: 'Ranked property recommendations' })
   getRecommendations(

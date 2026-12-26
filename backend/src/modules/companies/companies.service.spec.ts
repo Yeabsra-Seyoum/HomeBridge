@@ -1,4 +1,9 @@
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { SortOrder } from '../../common/dto/pagination-query.dto';
 import { PrismaService } from '../../database/prisma.service';
 import {
@@ -22,7 +27,8 @@ describe('CompaniesService', () => {
       findMany: jest.fn(),
       count: jest.fn(),
       findFirst: jest.fn(),
-      update: jest.fn(),
+      updateMany: jest.fn(),
+      findUniqueOrThrow: jest.fn(),
     },
     listing: {
       count: jest.fn(),
@@ -38,7 +44,8 @@ describe('CompaniesService', () => {
     jest.clearAllMocks();
     service = new CompaniesService(mockPrisma as unknown as PrismaService);
     mockPrisma.$transaction.mockImplementation(
-      (operations: Promise<unknown>[]) => Promise.all(operations),
+      (work: Promise<unknown>[] | ((tx: typeof mockPrisma) => unknown)) =>
+        typeof work === 'function' ? work(mockPrisma) : Promise.all(work),
     );
   });
 
@@ -258,17 +265,62 @@ describe('CompaniesService', () => {
       ).rejects.toThrow(ForbiddenException);
     });
 
-    it('throws ForbiddenException if a rejected company tries to approve an agent', async () => {
+    it.each([VerificationState.PENDING, VerificationState.REJECTED])(
+      'refuses any decision by a %s company',
+      async (verificationState) => {
+        mockPrisma.company.findFirst.mockResolvedValue({
+          id: 'cmp-1',
+          verificationState,
+        });
+
+        await expect(
+          service.updateAgentStatus('usr-1', 'agt-1', {
+            status: VerificationState.APPROVED,
+          }),
+        ).rejects.toThrow(ForbiddenException);
+      },
+    );
+
+    it.each([VerificationState.APPROVED, VerificationState.REJECTED])(
+      'refuses to decide an agent that is already %s (OQ-09)',
+      async (verificationState) => {
+        mockPrisma.company.findFirst.mockResolvedValue({
+          id: 'cmp-1',
+          verificationState: VerificationState.APPROVED,
+        });
+        mockPrisma.agent.findFirst.mockResolvedValue({
+          id: 'agt-1',
+          companyId: 'cmp-1',
+          verificationState,
+        });
+
+        await expect(
+          service.updateAgentStatus('usr-1', 'agt-1', {
+            status: VerificationState.REJECTED,
+            reason: 'Left the company',
+          }),
+        ).rejects.toThrow(ConflictException);
+        expect(mockPrisma.agent.updateMany).not.toHaveBeenCalled();
+      },
+    );
+
+    it('needs a reason to reject', async () => {
       mockPrisma.company.findFirst.mockResolvedValue({
         id: 'cmp-1',
-        verificationState: VerificationState.REJECTED,
+        verificationState: VerificationState.APPROVED,
+      });
+      mockPrisma.agent.findFirst.mockResolvedValue({
+        id: 'agt-1',
+        companyId: 'cmp-1',
+        verificationState: VerificationState.PENDING,
       });
 
       await expect(
         service.updateAgentStatus('usr-1', 'agt-1', {
-          status: VerificationState.APPROVED,
+          status: VerificationState.REJECTED,
+          reason: '  ',
         }),
-      ).rejects.toThrow(ForbiddenException);
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('updates agent status and logs an AuditLog entry in a transaction', async () => {
@@ -281,7 +333,8 @@ describe('CompaniesService', () => {
         companyId: 'cmp-1',
         verificationState: VerificationState.PENDING,
       });
-      mockPrisma.agent.update.mockResolvedValue({
+      mockPrisma.agent.updateMany.mockResolvedValue({ count: 1 });
+      mockPrisma.agent.findUniqueOrThrow.mockResolvedValue({
         id: 'agt-1',
         userId: 'usr-2',
         companyId: 'cmp-1',
@@ -305,9 +358,9 @@ describe('CompaniesService', () => {
         reason: 'Incomplete license',
       });
 
-      expect(mockPrisma.agent.update).toHaveBeenCalledWith(
+      expect(mockPrisma.agent.updateMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { id: 'agt-1' },
+          where: { id: 'agt-1', verificationState: 'PENDING' },
           data: expect.objectContaining({
             verificationState: VerificationState.REJECTED,
             decisionReason: 'Incomplete license',

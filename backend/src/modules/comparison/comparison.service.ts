@@ -4,12 +4,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
-import { ListingState } from '../../generated/prisma/client';
 import {
   formatListingResponse,
   LISTING_INCLUDE,
   ListingResponse,
 } from '../listings/listing-response.helper';
+import { PUBLISHED_LISTING_WHERE } from '../listings/published-listing';
 import { CompareListingsDto } from './dto';
 
 @Injectable()
@@ -25,9 +25,8 @@ export class ComparisonService {
 
     const found = await this.prisma.listing.findMany({
       where: {
+        ...PUBLISHED_LISTING_WHERE,
         id: { in: listingIds },
-        deletedAt: null,
-        state: ListingState.APPROVED,
       },
       include: LISTING_INCLUDE,
     });

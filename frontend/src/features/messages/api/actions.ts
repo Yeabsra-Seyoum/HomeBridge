@@ -70,7 +70,7 @@ export async function sendAndReadMessage(
 // listing detail page's contact action.
 export async function startConversationWithAgent(
   agentId: string,
-  listingId?: string,
+  listingId: string,
 ): Promise<{ ok: true; conversationId: string } | { ok: false; message: string }> {
   const result = await backendFetch<{ id: string }>('chat/conversations', {
     method: 'POST',

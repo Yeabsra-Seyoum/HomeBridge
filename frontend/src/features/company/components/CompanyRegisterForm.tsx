@@ -28,7 +28,6 @@ import {
   type FieldErrors,
 } from '@/features/auth/lib/form-errors';
 import { PASSWORD_MESSAGE } from '@/features/auth/schemas/register';
-import { submitVerification } from '../actions/verification';
 import {
   companySignUpSchema,
   validateProofFile,
@@ -109,8 +108,7 @@ export function CompanyRegisterForm() {
   const [dragging, setDragging] = useState(false);
   const [banner, setBanner] =
     useState<Extract<AuthErrorView, { type: 'banner' }>>();
-  const [stage, setStage] = useState<'idle' | 'account' | 'upload'>('idle');
-  const submitting = stage !== 'idle';
+  const [submitting, setSubmitting] = useState(false);
 
   function updateField<K extends CompanySignUpField>(
     field: K,
@@ -155,6 +153,19 @@ export function CompanyRegisterForm() {
       );
       return;
     }
+    if (error.status === 413 || (error.status === 400 && /file type/i.test(first))) {
+      showFieldError('proof', 'Upload a PDF, JPG, or PNG file up to 10 MB.');
+      return;
+    }
+    if (error.status === 502 || error.status === 503) {
+      setBanner({
+        type: 'banner',
+        kind: 'generic',
+        message:
+          "We couldn't store your document right now, so your account was not created. Try again in a few minutes.",
+      });
+      return;
+    }
     if (error.status === 400) {
       const match = COMPANY_PROPERTIES.find(([property]) =>
         first.startsWith(property),
@@ -189,8 +200,9 @@ export function CompanyRegisterForm() {
 
     const data = parsed.data;
     try {
-      setStage('account');
-      const result = await registerCompany({
+      setSubmitting(true);
+      const form = new FormData();
+      const fields = {
         fullName: `${data.firstName} ${data.lastName}`,
         email: data.email,
         password: data.password,
@@ -200,27 +212,23 @@ export function CompanyRegisterForm() {
         address: data.address,
         contactEmail: data.contactEmail,
         contactPhone: `+251${data.contactPhone}`,
-      });
+      };
+      for (const [name, value] of Object.entries(fields)) form.append(name, value);
+      form.append('proofDocument', proofFile!, proofFile!.name);
+
+      const result = await registerCompany(form);
       if (!result.ok) {
-        setStage('idle');
+        setSubmitting(false);
         showSignUpError(result.error);
         return;
       }
-
-      // The account exists now. If the upload fails, the verification page
-      // asks for the document again.
-      setStage('upload');
-      const form = new FormData();
-      form.append('file', proofFile!);
-      form.append('registrationNumber', data.registrationNumber);
-      await submitVerification(form).catch(() => undefined);
 
       await reload();
       // No router.refresh(): /register is guest-only, so a refresh would
       // redirect before this navigation finishes.
       router.replace('/verification-status');
     } catch {
-      setStage('idle');
+      setSubmitting(false);
       setBanner({ type: 'banner', kind: 'generic', message: GENERIC_ERROR });
     }
   }
@@ -532,11 +540,9 @@ export function CompanyRegisterForm() {
             loading={submitting}
             className="ml-auto h-11 shrink-0 rounded-lg px-6 text-sm font-semibold shadow-none max-[520px]:w-full"
           >
-            {stage === 'account'
+            {submitting
               ? 'Creating your account…'
-              : stage === 'upload'
-                ? 'Uploading your document…'
-                : 'Submit Company Registration'}
+              : 'Submit Company Registration'}
           </AppButton>
         </div>
       </form>
@@ -562,7 +568,7 @@ export function Required({ children }: { children: string }) {
   );
 }
 
-// Drop zone for the proof document. Also used to resubmit on the
+// Drop zone for the proof document. Also used on the
 // verification page.
 export function ProofPicker({
   file,

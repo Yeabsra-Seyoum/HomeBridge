@@ -112,9 +112,6 @@ function CompanyStatus({ status }: { status: VerificationStatus }) {
           <p className="mt-1.5 text-xs leading-relaxed text-error/90">
             {status.decisionReason || 'No reason was given.'}
           </p>
-          <p className="mt-2 text-xs leading-relaxed text-base-content/75">
-            Fix the problem and send your document again below.
-          </p>
         </div>
       )}
 
@@ -151,12 +148,9 @@ function CompanyStatus({ status }: { status: VerificationStatus }) {
         </div>
       )}
 
-      {(state === 'REJECTED' || needsDocument) && (
-        <ResubmitForm
+      {needsDocument && (
+        <ProofForm
           registrationNumber={company?.registrationNumber ?? ''}
-          submitLabel={
-            state === 'REJECTED' ? 'Resubmit for review' : 'Send for review'
-          }
         />
       )}
 
@@ -364,12 +358,10 @@ function LoadError({ message }: { message?: string }) {
   );
 }
 
-function ResubmitForm({
+function ProofForm({
   registrationNumber: initialNumber,
-  submitLabel,
 }: {
   registrationNumber: string;
-  submitLabel: string;
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -465,7 +457,7 @@ function ResubmitForm({
         loading={submitting}
         className="h-11 rounded-lg px-6 text-sm font-semibold shadow-none"
       >
-        {submitting ? 'Uploading your document…' : submitLabel}
+        {submitting ? 'Uploading your document…' : 'Send for review'}
       </AppButton>
     </form>
   );

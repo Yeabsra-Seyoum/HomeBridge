@@ -211,6 +211,7 @@ export type ConversationOrderByWithRelationInput = {
 
 export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  buyerId_agentId_listingId?: Prisma.ConversationBuyerIdAgentIdListingIdCompoundUniqueInput
   AND?: Prisma.ConversationWhereInput | Prisma.ConversationWhereInput[]
   OR?: Prisma.ConversationWhereInput[]
   NOT?: Prisma.ConversationWhereInput | Prisma.ConversationWhereInput[]
@@ -223,7 +224,7 @@ export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   agent?: Prisma.XOR<Prisma.AgentScalarRelationFilter, Prisma.AgentWhereInput>
   listing?: Prisma.XOR<Prisma.ListingNullableScalarRelationFilter, Prisma.ListingWhereInput> | null
   messages?: Prisma.MessageListRelationFilter
-}, "id">
+}, "id" | "buyerId_agentId_listingId">
 
 export type ConversationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -321,6 +322,12 @@ export type ConversationListRelationFilter = {
 
 export type ConversationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type ConversationBuyerIdAgentIdListingIdCompoundUniqueInput = {
+  buyerId: string
+  agentId: string
+  listingId: string
 }
 
 export type ConversationCountOrderByAggregateInput = {

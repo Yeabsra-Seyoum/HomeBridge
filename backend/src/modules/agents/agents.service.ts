@@ -15,6 +15,7 @@ import {
   ListMyAgentContractsQueryDto,
   ListMyAgentListingsQueryDto,
 } from './dto';
+import { PUBLISHED_LISTING_WHERE } from '../listings/published-listing';
 
 const SAFE_AGENT_USER_SELECT = {
   id: true,
@@ -165,10 +166,7 @@ export class AgentsService {
           _count: {
             select: {
               listings: {
-                where: {
-                  state: ListingState.APPROVED,
-                  deletedAt: null,
-                },
+                where: PUBLISHED_LISTING_WHERE,
               },
             },
           },
@@ -211,10 +209,7 @@ export class AgentsService {
         _count: {
           select: {
             listings: {
-              where: {
-                state: ListingState.APPROVED,
-                deletedAt: null,
-              },
+              where: PUBLISHED_LISTING_WHERE,
             },
           },
         },
@@ -261,9 +256,8 @@ export class AgentsService {
     } = query;
 
     const where: Prisma.ListingWhereInput = {
+      ...PUBLISHED_LISTING_WHERE,
       agentId,
-      state: ListingState.APPROVED,
-      deletedAt: null,
     };
 
     const [listings, total] = await this.prisma.$transaction([

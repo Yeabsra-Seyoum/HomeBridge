@@ -3,7 +3,6 @@
 import { Lock, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { Stepper } from '@/components/Blocks/Stepper';
 import { registerBuyer } from '../actions/auth';
 import { useFinishAuth } from '../hooks/useFinishAuth';
 import {
@@ -22,7 +21,6 @@ import {
   focusFirstError,
   type FieldErrors,
 } from '../lib/form-errors';
-import { SIGNUP_STEPS, SIGNUP_STEPS_SHORT } from '../lib/steps';
 import { AuthField, PasswordField } from './AuthField';
 import { AuthShell } from './AuthShell';
 import { FormBanner } from './FormBanner';
@@ -144,13 +142,6 @@ export function RegisterForm() {
         </p>
       }
     >
-      <Stepper
-        steps={SIGNUP_STEPS}
-        shortSteps={SIGNUP_STEPS_SHORT}
-        current={0}
-        className="mb-6"
-      />
-
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
         Create your buyer account
       </h1>
@@ -220,7 +211,7 @@ export function RegisterForm() {
             id={fieldId('phone')}
             label="Phone"
             labelAside={
-              <span className="text-xs text-base-content/50">Optional</span>
+              <span className="text-xs text-base-content/60">Optional</span>
             }
             type="tel"
             inputMode="tel"

@@ -215,7 +215,7 @@ export function OnboardingDone() {
             />
           )}
         </div>
-        <p className="text-xs text-base-content/55">
+        <p className="text-xs text-base-content/60">
           Taking you to your homes…
         </p>
       </div>

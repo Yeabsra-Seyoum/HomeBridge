@@ -87,7 +87,7 @@ export default function HeroSearch() {
           type="text"
           autoComplete="off"
           placeholder="Bole, CMC, Sarbet..."
-          className={`${controlClasses} placeholder:font-normal placeholder:text-base-content/45`}
+          className={`${controlClasses} placeholder:font-normal placeholder:text-base-content/60`}
         />
       </Field> */}
 
@@ -109,7 +109,7 @@ export default function HeroSearch() {
         <ChevronDown
           aria-hidden="true"
           size={16}
-          className="pointer-events-none absolute right-3 bottom-3.5 text-base-content/50"
+          className="pointer-events-none absolute right-3 bottom-3.5 text-base-content/60"
         />
       </Field>
 
@@ -131,7 +131,7 @@ export default function HeroSearch() {
         <ChevronDown
           aria-hidden="true"
           size={16}
-          className="pointer-events-none absolute right-3 bottom-3.5 text-base-content/50"
+          className="pointer-events-none absolute right-3 bottom-3.5 text-base-content/60"
         />
       </Field>
 

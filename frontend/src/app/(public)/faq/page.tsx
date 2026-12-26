@@ -47,7 +47,7 @@ export default function FAQPage() {
                   <summary className="cursor-pointer list-none font-semibold marker:hidden">
                     <span className="flex items-center justify-between gap-4">
                       {question}
-                      <span aria-hidden="true" className="text-xl text-base-content/50 transition-transform group-open:rotate-45">+</span>
+                      <span aria-hidden="true" className="text-xl text-base-content/60 transition-transform group-open:rotate-45">+</span>
                     </span>
                   </summary>
                   <p className="mt-3 text-sm leading-relaxed text-base-content/65">{answer}</p>

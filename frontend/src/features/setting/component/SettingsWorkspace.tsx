@@ -146,7 +146,7 @@ export default function SettingsWorkspace() {
             <AppInput label="First name" size="md" value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" />
             <AppInput label="Last name" size="md" value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" />
             <div className="sm:col-span-2"><AppInput label="Email" size="md" type="email" value={email} onChange={() => {}} autoComplete="email" placeholder="Email address" disabled />
-              <p className="mt-1.5 text-xs text-base-content/55">Your email is your login and can’t be changed here.</p>
+              <p className="mt-1.5 text-xs text-base-content/60">Your email is your login and can’t be changed here.</p>
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="settings-phone" className="mb-1.5 block text-sm font-medium text-base-content">Phone</label>
@@ -154,7 +154,7 @@ export default function SettingsWorkspace() {
                 <span className="flex items-center gap-1.5 border-r border-base-content/10 pr-2.5 text-sm text-base-content/80"><span aria-hidden="true">🇪🇹</span>+251</span>
                 <AppInput id="settings-phone" variant="ghost" size="md" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel-national" placeholder="91 234 5678" className="!h-10 min-w-0 flex-1 !border-0 !px-1 !shadow-none focus:!border-0" />
               </div>
-              <p className="mt-1.5 text-xs text-base-content/55">Add a phone number to get SMS when a viewing is confirmed.</p>
+              <p className="mt-1.5 text-xs text-base-content/60">Add a phone number to get SMS when a viewing is confirmed.</p>
             </div>
           </div>
           <div className="mt-5 flex justify-end border-t border-base-content/10 pt-4"><AppButton variant="primary" size="md" disabled={savingProfile}>{savingProfile ? 'Saving…' : 'Save changes'}</AppButton></div>

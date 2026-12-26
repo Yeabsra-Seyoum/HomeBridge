@@ -136,7 +136,7 @@ export function AgentListingsView({ listings }: { listings: CompanyListing[] }) 
           </div>
           <div className="min-w-0">
             <p className="truncate font-semibold text-base-content">{row.title}</p>
-            <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-base-content/55">
+            <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-base-content/60">
               <Icon name="map-pin" size={11} className="shrink-0" />
               {row.neighborhood}, {row.city} · {row.sizeM2} m²
             </p>
@@ -235,7 +235,7 @@ export function AgentListingsView({ listings }: { listings: CompanyListing[] }) 
           <Icon
             name="search"
             size={15}
-            className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/45"
+            className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/60"
           />
           <AppInput
             type="search"
@@ -284,7 +284,7 @@ export function AgentListingsView({ listings }: { listings: CompanyListing[] }) 
         />
       )}
 
-      <p className="text-xs text-base-content/55">
+      <p className="text-xs text-base-content/60">
         You can edit drafts and rejected listings. Listings that are live or
         waiting for review can&apos;t be changed.
       </p>

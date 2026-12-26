@@ -573,7 +573,7 @@ function CompanyPicker({
                     </span>
                   )}
                 </span>
-                <span className="hidden shrink-0 text-xs text-base-content/55 sm:block">
+                <span className="hidden shrink-0 text-xs text-base-content/60 sm:block">
                   {company.activeListingsCount}{' '}
                   {company.activeListingsCount === 1 ? 'listing' : 'listings'}
                 </span>

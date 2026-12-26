@@ -44,7 +44,7 @@ function ListingSearch({
       <div className="relative flex-1">
         <Search
           size={18}
-          className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-base-content/45"
+          className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-base-content/60"
         />
         <input
           type="search"
@@ -52,7 +52,7 @@ function ListingSearch({
           onChange={(event) => setSearchValue(event.target.value)}
           placeholder="Search properties, neighborhoods, cities..."
           aria-label="Search properties"
-          className="h-12 w-full rounded-xl border border-base-content/15 bg-base-100 pr-11 pl-10 text-sm text-base-content placeholder:text-base-content/40 focus:border-primary focus:outline-none"
+          className="h-12 w-full rounded-xl border border-base-content/15 bg-base-100 pr-11 pl-10 text-sm text-base-content placeholder:text-base-content/60 focus:border-primary focus:outline-none"
         />
         {searchValue && (
           <button
@@ -62,7 +62,7 @@ function ListingSearch({
               setSearchValue('');
               onSearch(undefined);
             }}
-            className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-base-content/50 hover:bg-base-200 hover:text-base-content"
+            className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-base-content/60 hover:bg-base-200 hover:text-base-content"
           >
             <X size={17} />
           </button>
@@ -136,7 +136,7 @@ export function ExploreClient({
           <h1 className="text-[clamp(22px,3vw,30px)] font-extrabold tracking-tight text-base-content">
             Browse properties
           </h1>
-          <p className="mt-1 text-sm text-base-content/55">
+          <p className="mt-1 text-sm text-base-content/60">
             {isPending ? (
               <span className="inline-block h-4 w-48 animate-pulse rounded bg-base-300" aria-hidden />
             ) : (
@@ -243,7 +243,7 @@ export function ExploreClient({
               <Search size={36} className="text-base-content/25" />
               <div>
                 <p className="font-semibold text-base-content">No listings found</p>
-                <p className="mt-1 text-sm text-base-content/55">
+                <p className="mt-1 text-sm text-base-content/60">
                   No published home matches all of these filters. Try removing one.
                 </p>
               </div>

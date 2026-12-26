@@ -32,7 +32,7 @@ export default function BottomBar() {
               <Link
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex h-full flex-col items-center justify-center gap-0.5 px-1 text-[10px] leading-tight no-underline transition-colors ${active ? 'font-semibold text-primary' : 'text-base-content/55 hover:text-primary'}`}
+                className={`relative flex h-full flex-col items-center justify-center gap-0.5 px-1 text-[10px] leading-tight no-underline transition-colors ${active ? 'font-semibold text-primary' : 'text-base-content/60 hover:text-primary'}`}
               >
                 <span className="relative grid size-6 place-items-center">
                   <Icon name={icon} size={19} />

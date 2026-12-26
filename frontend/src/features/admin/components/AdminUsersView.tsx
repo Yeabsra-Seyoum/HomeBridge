@@ -186,7 +186,7 @@ export function AdminUsersView() {
                 </span>
               )}
             </div>
-            <p className="mt-0.5 font-mono text-[11px] text-base-content/45">
+            <p className="mt-0.5 font-mono text-[11px] text-base-content/60">
               {row.id.slice(0, 8)}…
             </p>
           </div>
@@ -200,7 +200,7 @@ export function AdminUsersView() {
       render: (row) => (
         <div className="min-w-[180px] text-xs">
           <p className="text-base-content/85">{row.email}</p>
-          <p className="mt-0.5 text-base-content/55">
+          <p className="mt-0.5 text-base-content/60">
             {row.phone || 'No phone'}
           </p>
         </div>
@@ -260,7 +260,7 @@ export function AdminUsersView() {
                 disabled={disabled}
                 aria-label={reason}
                 onClick={() => openDeactivateModal(row)}
-                className="btn btn-xs gap-1 rounded-lg border border-error/40 bg-transparent text-xs font-semibold text-error shadow-none hover:border-error hover:bg-error/10 disabled:cursor-not-allowed disabled:border-base-content/15 disabled:bg-transparent disabled:text-base-content/35"
+                className="btn btn-xs gap-1 rounded-lg border border-error/40 bg-transparent text-xs font-semibold text-error shadow-none hover:border-error hover:bg-error/10 disabled:cursor-not-allowed disabled:border-base-content/15 disabled:bg-transparent disabled:text-base-content/60"
               >
                 <Icon name="trash" size={13} />
                 Deactivate
@@ -297,7 +297,7 @@ export function AdminUsersView() {
           <Icon
             name="search"
             size={15}
-            className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/45"
+            className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/60"
           />
           <AppInput
             type="search"

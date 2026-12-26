@@ -8,6 +8,12 @@
   --color-brand-700: #1261c9;
   --color-brand-900: #0b3d91;
 
+  /* Text shades; the values per mode are further down */
+  --text-color-primary: #1261c9;
+  --text-color-success: #166534;
+  --text-color-warning: #92400e;
+  --text-color-error: #b91c1c;
+
   /* Auth and onboarding motion */
   --animate-shake: hb-shake 0.4s ease-in-out 1;
   --animate-pop-in: hb-pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -105,11 +111,11 @@
   --color-neutral: #171717;
   --color-neutral-content: #ffffff;
 
-  --color-info: #1877e8;
+  --color-info: #1261c9;
   --color-info-content: #ffffff;
-  --color-success: #16a34a;
+  --color-success: #15803d;
   --color-success-content: #ffffff;
-  --color-warning: #d97706;
+  --color-warning: #b45309;
   --color-warning-content: #ffffff;
   --color-error: #dc2626;
   --color-error-content: #ffffff;
@@ -132,7 +138,7 @@
   --color-base-300: #242424;
   --color-base-content: #f5f5f5;
 
-  --color-primary: #1877e8;
+  --color-primary: #1261c9;
   --color-primary-content: #ffffff;
 
   --color-secondary: #1261c9;
@@ -144,14 +150,14 @@
   --color-neutral: #1a1a1a;
   --color-neutral-content: #f5f5f5;
 
-  --color-info: #1877e8;
+  --color-info: #1261c9;
   --color-info-content: #ffffff;
   --color-success: #22c55e;
   --color-success-content: #052e16;
   --color-warning: #f59e0b;
   --color-warning-content: #451a03;
   --color-error: #ef4444;
-  --color-error-content: #450a0a;
+  --color-error-content: #300606;
 
   --radius-selector: 0.75rem;
   --radius-field: 0.5rem;
@@ -164,7 +170,27 @@
 :root,
 html[data-theme='light'],
 html[data-theme='dark'] {
-  --color-primary: var(--color-brand-500);
+  --color-primary: var(--color-brand-700);
+}
+
+/*
+ * Text in the status and brand colours needs 4.5:1 against its background,
+ * also on a light tint of the same colour (NFR-USA-003). The fill colours above
+ * can't do that in both modes, so text has its own shades.
+ */
+:root,
+html[data-theme='light'] {
+  --text-color-primary: var(--color-brand-700);
+  --text-color-success: #166534;
+  --text-color-warning: #92400e;
+  --text-color-error: #b91c1c;
+}
+
+html[data-theme='dark'] {
+  --text-color-primary: #5aa2f7;
+  --text-color-success: #22c55e;
+  --text-color-warning: #f59e0b;
+  --text-color-error: #f87171;
 }
 
 .tooltip {

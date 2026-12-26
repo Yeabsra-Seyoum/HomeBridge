@@ -96,7 +96,7 @@ export function BookViewingModal({
         <div className="mb-5 flex items-start justify-between gap-3">
           <div>
             <h2 id="bv-title" className="font-bold text-base-content">Book a viewing</h2>
-            <p className="mt-0.5 text-sm text-base-content/55 leading-snug">{listingTitle}</p>
+            <p className="mt-0.5 text-sm text-base-content/60 leading-snug">{listingTitle}</p>
           </div>
           <button type="button" onClick={onClose} className="btn btn-ghost btn-sm rounded-full" aria-label="Close">
             <X size={18} />
@@ -106,7 +106,7 @@ export function BookViewingModal({
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           {/* Day picker */}
           <div>
-            <label className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-base-content/50">
+            <label className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-base-content/60">
               <Calendar size={13} /> Choose a day
             </label>
             <div className="flex flex-wrap gap-2">
@@ -130,7 +130,7 @@ export function BookViewingModal({
 
           {/* Time slot picker */}
           <div>
-            <label className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-base-content/50">
+            <label className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-base-content/60">
               <Clock size={13} /> Time slot
             </label>
             <div className="flex flex-wrap gap-2">
@@ -154,7 +154,7 @@ export function BookViewingModal({
 
           {/* Optional note */}
           <div>
-            <label htmlFor="bv-note" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-base-content/50">
+            <label htmlFor="bv-note" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-base-content/60">
               Note (optional)
             </label>
             <textarea
@@ -163,7 +163,7 @@ export function BookViewingModal({
               onChange={(e) => setNote(e.target.value)}
               rows={2}
               placeholder="e.g. I'd like to see the parking area"
-              className="w-full rounded-lg border border-base-content/15 bg-base-100 px-3 py-2 text-sm text-base-content placeholder:text-base-content/35 focus:border-primary focus:outline-none resize-none"
+              className="w-full rounded-lg border border-base-content/15 bg-base-100 px-3 py-2 text-sm text-base-content placeholder:text-base-content/60 focus:border-primary focus:outline-none resize-none"
             />
           </div>
 

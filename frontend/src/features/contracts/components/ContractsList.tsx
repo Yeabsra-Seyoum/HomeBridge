@@ -50,7 +50,7 @@ function AttentionBanner({ contract }: { contract: ContractWithView }) {
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-700 [[data-theme=dark]_&]:text-amber-400"
+          className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-800 [[data-theme=dark]_&]:text-amber-400"
         >
           <BannerIcon size={20} />
         </span>
@@ -162,7 +162,7 @@ export default function ContractsList({
                   >
                     {item.label}
                     <span
-                      className={`text-xs tabular-nums ${selected ? 'opacity-90' : 'text-base-content/55'}`}
+                      className={`text-xs tabular-nums ${selected ? 'opacity-90' : 'text-base-content/60'}`}
                     >
                       {counts[item.value]}
                     </span>

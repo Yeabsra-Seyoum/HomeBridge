@@ -110,7 +110,7 @@ export function AdminListingsView({ listings }: { listings: AdminListingRow[] })
       render: (row) => (
         <div className="min-w-[220px]">
           <p className="truncate font-semibold text-base-content">{row.title}</p>
-          <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-base-content/55">
+          <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-base-content/60">
             <Icon name="map-pin" size={11} className="shrink-0" />
             {row.area}, {row.city}
           </p>
@@ -126,7 +126,7 @@ export function AdminListingsView({ listings }: { listings: AdminListingRow[] })
       render: (row) => (
         <div className="min-w-[160px] text-sm text-base-content/85">
           <p className="truncate">{row.companyName}</p>
-          <p className="truncate text-xs text-base-content/55">{row.agentName}</p>
+          <p className="truncate text-xs text-base-content/60">{row.agentName}</p>
         </div>
       ),
     },
@@ -329,7 +329,7 @@ function ListingDetails({ listing }: { listing: AdminListingRow }) {
       <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
         {facts.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-3">
-            <dt className="shrink-0 text-base-content/55">{label}</dt>
+            <dt className="shrink-0 text-base-content/60">{label}</dt>
             <dd className="text-right font-medium">{value}</dd>
           </div>
         ))}

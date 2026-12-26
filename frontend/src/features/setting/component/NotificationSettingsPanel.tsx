@@ -55,7 +55,7 @@ function NotificationSettingsForm({ initial }: { initial: SettingsMap }) {
   return <AppBox bordered radius="xl" padding={6} className="min-h-[420px] max-w-[960px] border-base-content/10 shadow-sm">
     <h1 className="text-base font-bold">Notifications</h1>
     <p className="mt-1 text-sm text-base-content/60">Choose how we reach you. Contract and payment emails are always on.</p>
-    <div className="mt-5 grid grid-cols-[minmax(0,1fr)_56px_56px_56px] items-center gap-x-2 border-b border-base-content/10 pb-3 text-center text-xs font-semibold text-base-content/55">
+    <div className="mt-5 grid grid-cols-[minmax(0,1fr)_56px_56px_56px] items-center gap-x-2 border-b border-base-content/10 pb-3 text-center text-xs font-semibold text-base-content/60">
       <span className="text-left">Notification type</span><span>Email</span><span>Push</span><span>SMS</span>
     </div>
     <div>{ROWS.map((row) => <div key={row.id} className="grid min-h-[68px] grid-cols-[minmax(0,1fr)_56px_56px_56px] items-center gap-x-2 border-b border-base-content/10 py-3 last:border-b-0">

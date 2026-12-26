@@ -59,9 +59,9 @@ function BreakdownPill({
   const toneClass: Record<typeof tone, string> = {
     neutral: 'bg-base-200/80 text-base-content/75',
     amber:
-      'bg-amber-500/15 text-amber-700 [[data-theme=dark]_&]:text-amber-400',
+      'bg-amber-500/15 text-amber-800 [[data-theme=dark]_&]:text-amber-400',
     green:
-      'bg-green-600/12 text-green-700 [[data-theme=dark]_&]:text-green-400',
+      'bg-green-600/12 text-green-800 [[data-theme=dark]_&]:text-green-400',
     red: 'bg-red-600/12 text-red-700 [[data-theme=dark]_&]:text-red-400',
     blue: 'bg-brand-500/12 text-brand-700 [[data-theme=dark]_&]:text-blue-400',
   };
@@ -228,8 +228,8 @@ export function AdminOverviewView() {
       icon: 'building',
       iconTone:
         pendingCompanies > 0
-          ? 'bg-amber-500/15 text-amber-700 [[data-theme=dark]_&]:text-amber-400'
-          : 'bg-green-600/12 text-green-700 [[data-theme=dark]_&]:text-green-400',
+          ? 'bg-amber-500/15 text-amber-800 [[data-theme=dark]_&]:text-amber-400'
+          : 'bg-green-600/12 text-green-800 [[data-theme=dark]_&]:text-green-400',
       href: '/admin/companies?state=PENDING',
       linkLabel:
         pendingCompanies > 0
@@ -247,7 +247,7 @@ export function AdminOverviewView() {
       total: metrics.agents.total,
       subtitle: 'Verified by their affiliated real estate companies',
       icon: 'user-check',
-      iconTone: 'bg-green-600/12 text-green-700 [[data-theme=dark]_&]:text-green-400',
+      iconTone: 'bg-green-600/12 text-green-800 [[data-theme=dark]_&]:text-green-400',
       pills: [
         { label: 'Pending', value: pendingAgents, tone: 'amber' },
         { label: 'Approved', value: approvedAgents, tone: 'green' },
@@ -262,7 +262,7 @@ export function AdminOverviewView() {
       icon: 'clipboard-list',
       iconTone:
         pendingListings > 0
-          ? 'bg-amber-500/15 text-amber-700 [[data-theme=dark]_&]:text-amber-400'
+          ? 'bg-amber-500/15 text-amber-800 [[data-theme=dark]_&]:text-amber-400'
           : 'bg-primary/10 text-primary',
       href: '/admin/listings?state=PENDING_REVIEW',
       linkLabel:
@@ -313,7 +313,7 @@ export function AdminOverviewView() {
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="text-xs text-base-content/55">
+          <span className="text-xs text-base-content/60">
             Updated {formatAdminDateTime(metrics.generatedAt)}
           </span>
           <AppButton
@@ -347,7 +347,7 @@ export function AdminOverviewView() {
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-700 [[data-theme=dark]_&]:text-amber-400">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-800 [[data-theme=dark]_&]:text-amber-400">
                     <Icon name="building" size={19} />
                   </span>
                   <div>
@@ -496,7 +496,7 @@ export function AdminOverviewView() {
               className="flex items-center justify-between rounded-lg border border-base-content/10 bg-base-100 px-3 py-2 text-xs font-semibold text-base-content no-underline transition-colors hover:border-primary/40 hover:text-primary"
             >
               <span>Company Verification Queue</span>
-              <span className="tabular-nums text-amber-600 dark:text-amber-400">
+              <span className="tabular-nums text-warning">
                 {pendingCompanies} pending
               </span>
             </Link>
@@ -505,7 +505,7 @@ export function AdminOverviewView() {
               className="flex items-center justify-between rounded-lg border border-base-content/10 bg-base-100 px-3 py-2 text-xs font-semibold text-base-content no-underline transition-colors hover:border-primary/40 hover:text-primary"
             >
               <span>Listing Moderation Queue</span>
-              <span className="tabular-nums text-amber-600 dark:text-amber-400">
+              <span className="tabular-nums text-warning">
                 {pendingListings} pending
               </span>
             </Link>
@@ -546,7 +546,7 @@ export function AdminOverviewView() {
                     key={currency}
                     className="rounded-lg border border-green-600/20 bg-green-600/8 px-3 py-1.5 text-right"
                   >
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-green-700 [[data-theme=dark]_&]:text-green-400">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-green-800 [[data-theme=dark]_&]:text-green-400">
                       Settled ({currency})
                     </p>
                     <p className="text-sm font-extrabold tabular-nums text-base-content">
@@ -579,7 +579,7 @@ export function AdminOverviewView() {
                       {bucket.count}
                     </p>
                     {currencySummaries.length > 0 && (
-                      <p className="mt-1 text-[11px] tabular-nums text-base-content/55">
+                      <p className="mt-1 text-[11px] tabular-nums text-base-content/60">
                         {currencySummaries.join(' · ')}
                       </p>
                     )}

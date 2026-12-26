@@ -204,7 +204,7 @@ function InboxPanel({
           />
           <Search
             size={14}
-            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-base-content/50"
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-base-content/60"
           />
         </div>
         <div className="mt-2.5 flex gap-1.5">

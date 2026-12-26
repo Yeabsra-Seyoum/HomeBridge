@@ -365,6 +365,27 @@ describe('SRS acceptance rules', () => {
       expect(error).toMatchObject({ statusCode: 401 });
     });
 
+    it.each([
+      ['https://homebridge.example', true],
+      ['https://second.example', true],
+      ['https://other.example', false],
+    ])('a page on %s may connect: %s', async (origin, allowed) => {
+      const token = await app.as('buyer1');
+      // Without CORS in the way, like a browser's WebSocket
+      const socket = io(`${app.origin}/chat`, {
+        auth: { token },
+        transports: ['websocket'],
+        extraHeaders: { origin },
+        reconnection: false,
+      });
+      sockets.push(socket);
+      const connected = await new Promise((resolve) => {
+        socket.once('ready', () => resolve(true));
+        socket.once('connect_error', () => resolve(false));
+      });
+      expect(connected).toBe(allowed);
+    });
+
     it('is closed to everyone outside the conversation', async () => {
       const path = `/chat/conversations/${conversationId}/messages`;
       for (const name of ['buyer2', 'agent2', 'admin']) {

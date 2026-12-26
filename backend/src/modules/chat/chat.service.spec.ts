@@ -1,5 +1,10 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
+import { Prisma } from '../../generated/prisma/client';
 import { ChatService } from './chat.service';
 
 describe('ChatService', () => {
@@ -103,7 +108,7 @@ describe('ChatService', () => {
     });
 
     it('creates a new thread with an approved agent about their listing', async () => {
-      mockPrisma.conversation.findFirst.mockResolvedValue(null);
+      mockPrisma.conversation.findUnique.mockResolvedValue(null);
       mockPrisma.conversation.create.mockResolvedValue(conversationRow());
 
       await service.startConversation('buyer-user', {
@@ -114,12 +119,14 @@ describe('ChatService', () => {
       expect(mockPrisma.agent.findFirst.mock.calls[0][0].where).toMatchObject({
         id: 'agent-1',
         verificationState: 'APPROVED',
+        company: { verificationState: 'APPROVED' },
       });
-      // Archived (soft-deleted) listings can't be chatted about
+      // Only published listings can be chatted about
       expect(mockPrisma.listing.findFirst.mock.calls[0][0].where).toEqual({
         id: 'listing-1',
         state: 'APPROVED',
         deletedAt: null,
+        company: { verificationState: 'APPROVED' },
       });
       expect(mockPrisma.conversation.create.mock.calls[0][0].data).toEqual({
         buyerId: 'buyer-user',
@@ -129,25 +136,52 @@ describe('ChatService', () => {
     });
 
     it('returns the existing thread instead of creating a duplicate', async () => {
-      mockPrisma.conversation.findFirst.mockResolvedValue(conversationRow());
+      mockPrisma.conversation.findUnique.mockResolvedValue(conversationRow());
 
       const result = await service.startConversation('buyer-user', {
         agentId: 'agent-1',
+        listingId: 'listing-1',
       });
 
       expect(result.id).toBe('conv-1');
-      expect(mockPrisma.conversation.findFirst.mock.calls[0][0].where).toEqual({
-        buyerId: 'buyer-user',
-        agentId: 'agent-1',
-        listingId: null,
-      });
+      expect(mockPrisma.conversation.findUnique.mock.calls[0][0].where).toEqual(
+        {
+          buyerId_agentId_listingId: {
+            buyerId: 'buyer-user',
+            agentId: 'agent-1',
+            listingId: 'listing-1',
+          },
+        },
+      );
       expect(mockPrisma.conversation.create).not.toHaveBeenCalled();
+    });
+
+    it('returns the thread a parallel request created first', async () => {
+      mockPrisma.conversation.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(conversationRow());
+      mockPrisma.conversation.create.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('duplicate', {
+          code: 'P2002',
+          clientVersion: 'test',
+        }),
+      );
+
+      await expect(
+        service.startConversation('buyer-user', {
+          agentId: 'agent-1',
+          listingId: 'listing-1',
+        }),
+      ).resolves.toMatchObject({ id: 'conv-1' });
     });
 
     it('404s for an unknown or unapproved agent', async () => {
       mockPrisma.agent.findFirst.mockResolvedValue(null);
       await expect(
-        service.startConversation('buyer-user', { agentId: 'x' }),
+        service.startConversation('buyer-user', {
+          agentId: 'x',
+          listingId: 'listing-1',
+        }),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
@@ -245,6 +279,27 @@ describe('ChatService', () => {
         where: { id: 'conv-1' },
         data: { updatedAt: expect.any(Date) },
       });
+    });
+  });
+
+  describe('sendMessage as an agent (FR-004)', () => {
+    it('checks that the agent and company are approved', async () => {
+      mockPrisma.agent.findFirst.mockResolvedValue({ id: 'agent-1' });
+      mockPrisma.message.create.mockResolvedValue({ id: 'm1' });
+      await service.sendMessage('conv-1', 'agent-user', 'Hello');
+      expect(mockPrisma.agent.findFirst.mock.calls[0][0].where).toEqual({
+        userId: 'agent-user',
+        verificationState: 'APPROVED',
+        company: { verificationState: 'APPROVED' },
+      });
+    });
+
+    it('refuses an agent who is not approved', async () => {
+      mockPrisma.agent.findFirst.mockResolvedValue(null);
+      await expect(
+        service.sendMessage('conv-1', 'agent-user', 'Hello'),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(mockPrisma.message.create).not.toHaveBeenCalled();
     });
   });
 

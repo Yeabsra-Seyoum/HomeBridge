@@ -10,7 +10,6 @@ import {
   IsOptional,
   IsPositive,
   IsString,
-  IsUUID,
   Matches,
   Max,
   MaxLength,
@@ -123,12 +122,4 @@ export class CreateListingDto {
   @IsNotEmpty({ each: true })
   @MaxLength(1000, { each: true })
   images?: string[];
-
-  @ApiPropertyOptional({
-    description:
-      'COMPANY only: the agent (from your roster) responsible for this listing. Agents are always assigned to their own listings.',
-  })
-  @IsOptional()
-  @IsUUID()
-  agentId?: string;
 }

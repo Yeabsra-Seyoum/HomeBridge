@@ -1,4 +1,6 @@
 import {
+  BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -6,17 +8,14 @@ import {
 import { PaginatedResult } from '../../common/interfaces';
 import { createPaginatedResponse } from '../../common/utils/pagination.util';
 import { PrismaService } from '../../database/prisma.service';
-import {
-  ListingState,
-  Prisma,
-  VerificationState,
-} from '../../generated/prisma/client';
+import { Prisma, VerificationState } from '../../generated/prisma/client';
 import {
   ListCompaniesQueryDto,
   ListCompanyAgentsQueryDto,
   ListCompanyListingsQueryDto,
   UpdateAgentStatusDto,
 } from './dto';
+import { PUBLISHED_LISTING_WHERE } from '../listings/published-listing';
 
 const PUBLIC_COMPANY_SELECT = {
   id: true,
@@ -105,7 +104,7 @@ export class CompaniesService {
           ...PUBLIC_COMPANY_SELECT,
           _count: {
             select: {
-              listings: { where: { state: ListingState.APPROVED } },
+              listings: { where: PUBLISHED_LISTING_WHERE },
             },
           },
         },
@@ -135,7 +134,7 @@ export class CompaniesService {
         ...PUBLIC_COMPANY_SELECT,
         _count: {
           select: {
-            listings: { where: { state: ListingState.APPROVED } },
+            listings: { where: PUBLISHED_LISTING_WHERE },
             agents: {
               where: {
                 verificationState: VerificationState.APPROVED,
@@ -184,8 +183,8 @@ export class CompaniesService {
     } = query;
 
     const where: Prisma.ListingWhereInput = {
+      ...PUBLISHED_LISTING_WHERE,
       companyId,
-      state: ListingState.APPROVED,
     };
 
     const [listings, total] = await this.prisma.$transaction([
@@ -241,8 +240,8 @@ export class CompaniesService {
       }),
       this.prisma.listing.count({
         where: {
+          ...PUBLISHED_LISTING_WHERE,
           companyId: company.id,
-          state: ListingState.APPROVED,
         },
       }),
     ]);
@@ -321,12 +320,9 @@ export class CompaniesService {
   ) {
     const company = await this.findCompanyByOwner(userId);
 
-    if (
-      dto.status === VerificationState.APPROVED &&
-      company.verificationState === VerificationState.REJECTED
-    ) {
+    if (company.verificationState !== VerificationState.APPROVED) {
       throw new ForbiddenException(
-        'Rejected companies cannot approve agent affiliations',
+        'Your company must be verified before it can decide on agents',
       );
     }
 
@@ -352,24 +348,38 @@ export class CompaniesService {
       );
     }
 
-    const decisionReason = dto.reason || null;
+    // A decision is final: an approved agent can't be revoked (OQ-09)
+    if (agent.verificationState !== VerificationState.PENDING) {
+      throw new ConflictException(
+        `This agent has already been decided (${agent.verificationState})`,
+      );
+    }
+
+    const decisionReason = dto.reason?.trim() || null;
+    if (dto.status === VerificationState.REJECTED && !decisionReason) {
+      throw new BadRequestException('A reason is required to reject');
+    }
     const decidedAt = new Date();
     const action =
       dto.status === VerificationState.APPROVED
         ? 'AGENT_APPROVED'
         : 'AGENT_REJECTED';
 
-    const [updatedAgent] = await this.prisma.$transaction([
-      this.prisma.agent.update({
-        where: { id: agent.id },
+    return this.prisma.$transaction(async (tx) => {
+      // Guarded on PENDING, so two requests can't both decide
+      const { count } = await tx.agent.updateMany({
+        where: { id: agent.id, verificationState: VerificationState.PENDING },
         data: {
           verificationState: dto.status,
           decisionReason,
           decidedAt,
         },
-        select: COMPANY_AGENT_SELECT,
-      }),
-      this.prisma.auditLog.create({
+      });
+      if (count === 0) {
+        throw new ConflictException('This agent was just decided');
+      }
+
+      await tx.auditLog.create({
         data: {
           entityType: 'Agent',
           entityId: agent.id,
@@ -379,10 +389,13 @@ export class CompaniesService {
           actorId: userId,
           reason: decisionReason,
         },
-      }),
-    ]);
+      });
 
-    return updatedAgent;
+      return tx.agent.findUniqueOrThrow({
+        where: { id: agent.id },
+        select: COMPANY_AGENT_SELECT,
+      });
+    });
   }
 
   private async findCompanyByOwner(userId: string) {

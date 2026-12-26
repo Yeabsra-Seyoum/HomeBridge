@@ -50,7 +50,12 @@ export interface MediaAssetResponse {
   createdAt: Date;
 }
 
-interface ValidatedFile {
+/** A stored file's row, with its id already chosen. */
+export type ProofDocumentRow = Prisma.MediaAssetUncheckedCreateInput & {
+  id: string;
+};
+
+export interface ValidatedFile {
   file: IncomingFile;
   mimeType: string;
 }
@@ -157,6 +162,55 @@ export class MediaService {
     return asset;
   }
 
+  /** Company sign-up: checks the proof document before anything is saved. */
+  checkProofDocument(file: IncomingFile | undefined): ValidatedFile {
+    if (!file) {
+      throw new BadRequestException('proofDocument is required');
+    }
+    return this.checkFile(file, MediaCategory.PROOF_DOC);
+  }
+
+  /**
+   * Stores the proof document of an account that is about to be created and
+   * returns the row to insert together with that account.
+   */
+  async storeProofDocument(
+    ownerId: string,
+    { file, mimeType }: ValidatedFile,
+  ): Promise<ProofDocumentRow> {
+    const category = MediaCategory.PROOF_DOC;
+    const provider = MEDIA_RULES[category].provider;
+    try {
+      const { key, publicUrl } = await this.put(
+        provider,
+        ownerId,
+        category,
+        file,
+        mimeType,
+      );
+      return {
+        id: randomUUID(),
+        ownerId,
+        category,
+        provider,
+        storageKey: key,
+        publicUrl,
+        originalName: cleanFileName(file.originalname),
+        mimeType,
+        sizeBytes: file.size,
+      };
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      this.logger.error(`Upload failed: ${(error as Error).message}`);
+      throw new BadGatewayException('File storage failed, please try again');
+    }
+  }
+
+  /** Removes a stored proof document whose account could not be created. */
+  async discardProofDocument(row: ProofDocumentRow): Promise<void> {
+    await this.removeStored(row.provider, [row.storageKey]);
+  }
+
   // ---------------------------------------------------------------------
   // Helpers
   // ---------------------------------------------------------------------
@@ -172,20 +226,23 @@ export class MediaService {
       throw new ForbiddenException(`Your role cannot upload ${category} files`);
     }
 
-    return files.map((file) => {
-      if (file.size > rule.maxBytes) {
-        throw new PayloadTooLargeException(
-          `${file.originalname} is larger than ${rule.maxBytes / (1024 * 1024)} MB`,
-        );
-      }
-      const mimeType = detectMimeType(file.buffer);
-      if (!mimeType || !rule.mimeTypes.includes(mimeType)) {
-        throw new BadRequestException(
-          `${file.originalname} is not an allowed file type for ${category} (allowed: ${rule.mimeTypes.join(', ')})`,
-        );
-      }
-      return { file, mimeType };
-    });
+    return files.map((file) => this.checkFile(file, category));
+  }
+
+  private checkFile(file: IncomingFile, category: MediaCategory) {
+    const rule = MEDIA_RULES[category];
+    if (file.size > rule.maxBytes) {
+      throw new PayloadTooLargeException(
+        `${file.originalname} is larger than ${rule.maxBytes / (1024 * 1024)} MB`,
+      );
+    }
+    const mimeType = detectMimeType(file.buffer);
+    if (!mimeType || !rule.mimeTypes.includes(mimeType)) {
+      throw new BadRequestException(
+        `${file.originalname} is not an allowed file type for ${category} (allowed: ${rule.mimeTypes.join(', ')})`,
+      );
+    }
+    return { file, mimeType };
   }
 
   /**
@@ -224,14 +281,9 @@ export class MediaService {
         ),
       );
     } catch (error) {
-      await Promise.all(
-        stored.map(({ key }) =>
-          this.removeFromStorage(provider, key).catch((cleanupError) =>
-            this.logger.error(
-              `Could not clean up ${provider} file ${key}: ${(cleanupError as Error).message}`,
-            ),
-          ),
-        ),
+      await this.removeStored(
+        provider,
+        stored.map(({ key }) => key),
       );
       if (error instanceof HttpException) throw error;
       this.logger.error(`Upload failed: ${(error as Error).message}`);
@@ -258,6 +310,22 @@ export class MediaService {
     const key = `${category.toLowerCase()}/${ownerId}/${randomUUID()}.${EXTENSIONS[mimeType]}`;
     await this.minio.put(key, file.buffer, mimeType);
     return { key, publicUrl: null };
+  }
+
+  /** Best effort: a failed clean-up is logged, never thrown. */
+  private async removeStored(
+    provider: StorageProvider,
+    keys: string[],
+  ): Promise<void> {
+    await Promise.all(
+      keys.map((key) =>
+        this.removeFromStorage(provider, key).catch((error) =>
+          this.logger.error(
+            `Could not clean up ${provider} file ${key}: ${(error as Error).message}`,
+          ),
+        ),
+      ),
+    );
   }
 
   private removeFromStorage(provider: StorageProvider, key: string) {

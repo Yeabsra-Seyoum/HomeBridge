@@ -25,6 +25,9 @@ describe('RecommendationsService', () => {
     activityEvent: {
       findMany: jest.fn(),
     },
+    savedListing: {
+      findMany: jest.fn(),
+    },
     recommendationRating: {
       findMany: jest.fn(),
       upsert: jest.fn(),
@@ -69,10 +72,6 @@ describe('RecommendationsService', () => {
       contactPhone: '+251911000000',
       verificationState: 'APPROVED',
     },
-    _count: {
-      savedBy: 0,
-      activityEvents: 0,
-    },
     ...overrides,
   });
 
@@ -81,6 +80,15 @@ describe('RecommendationsService', () => {
     service = new RecommendationsService(
       mockPrisma as unknown as PrismaService,
     );
+    mockPrisma.buyerPreference.findUnique.mockResolvedValue(null);
+    mockPrisma.activityEvent.findMany.mockResolvedValue([]);
+    mockPrisma.savedListing.findMany.mockResolvedValue([]);
+    mockPrisma.recommendationRating.findMany.mockResolvedValue([]);
+  });
+
+  const buyer = { id: 'buyer-1', email: 'buyer@test.et', role: Role.BUYER };
+  const signal = (propertyType: PropertyType, subCity: string) => ({
+    listing: { propertyType, subCity },
   });
 
   it('denies AGENT and COMPANY users from recommendations', async () => {
@@ -92,45 +100,25 @@ describe('RecommendationsService', () => {
     ).rejects.toThrow(ForbiddenException);
   });
 
-  it('returns trending recommendations for public visitors', async () => {
+  it('shows visitors published listings, most recently published first', async () => {
     mockPrisma.listing.findMany.mockResolvedValue([
-      makeCandidate('lst-low', { _count: { savedBy: 0, activityEvents: 1 } }),
-      makeCandidate('lst-hot', { _count: { savedBy: 4, activityEvents: 10 } }),
+      makeCandidate('old', { reviewedAt: new Date('2026-12-01') }),
+      makeCandidate('new', { reviewedAt: new Date('2026-12-05') }),
     ]);
 
     const result = await service.getRecommendations({ page: 1, limit: 10 });
 
-    expect(result.items[0].id).toBe('lst-hot');
-    expect(result.items[0].matchReasons).toContain('Trending property');
-    expect(result.items[0].userRating).toBeNull();
+    expect(result.items.map((i) => i.id)).toEqual(['new', 'old']);
+    expect(mockPrisma.listing.findMany.mock.calls[0][0].where).toEqual({
+      state: 'APPROVED',
+      deletedAt: null,
+      company: { verificationState: 'APPROVED' },
+    });
     expect(mockPrisma.buyerPreference.findUnique).not.toHaveBeenCalled();
   });
 
-  it('ranks buyer recommendations using preferences, activity history, and ratings', async () => {
-    mockPrisma.listing.findMany.mockResolvedValue([
-      makeCandidate('lst-mismatch', {
-        propertyType: PropertyType.COMMERCIAL,
-        subCity: 'Akaki',
-        totalPrice: new Prisma.Decimal('25000000'),
-        bedrooms: 1,
-      }),
-      makeCandidate('lst-disliked', {
-        propertyType: PropertyType.APARTMENT,
-        subCity: 'Bole',
-        totalPrice: new Prisma.Decimal('6000000'),
-        bedrooms: 3,
-      }),
-      makeCandidate('lst-best', {
-        propertyType: PropertyType.APARTMENT,
-        subCity: 'Bole',
-        totalPrice: new Prisma.Decimal('5800000'),
-        bedrooms: 3,
-      }),
-    ]);
-
+  it('scores preferences with the points of SDD 7.6', async () => {
     mockPrisma.buyerPreference.findUnique.mockResolvedValue({
-      id: 'pref-1',
-      buyerId: 'buyer-1',
       budgetMin: new Prisma.Decimal('3000000'),
       budgetMax: new Prisma.Decimal('8000000'),
       locations: ['Bole'],
@@ -139,50 +127,96 @@ describe('RecommendationsService', () => {
       sizeMin: new Prisma.Decimal('100'),
       sizeMax: new Prisma.Decimal('150'),
     });
+    const other = { propertyType: PropertyType.VILLA, subCity: 'Akaki' };
+    mockPrisma.listing.findMany.mockResolvedValue([
+      makeCandidate('all'),
+      makeCandidate('near-budget', {
+        ...other,
+        totalPrice: new Prisma.Decimal('9000000'),
+        bedrooms: 1,
+        sizeM2: new Prisma.Decimal('300'),
+      }),
+      makeCandidate('more-bedrooms', {
+        ...other,
+        totalPrice: new Prisma.Decimal('90000000'),
+        bedrooms: 5,
+        sizeM2: new Prisma.Decimal('300'),
+      }),
+    ]);
 
+    const { items } = await service.getRecommendations({}, buyer);
+
+    expect(items.map((i) => [i.id, i.score])).toEqual([
+      ['all', 100],
+      ['near-budget', 12],
+      ['more-bedrooms', 10],
+    ]);
+    expect(items[0].matchReasons).toEqual([
+      'Within budget',
+      'Preferred location',
+      'Preferred property type',
+      'Matches bedroom count',
+      'Within preferred size',
+    ]);
+  });
+
+  it('gives 1 point per view and 3 per current save, once per listing, up to 15', async () => {
+    mockPrisma.listing.findMany.mockResolvedValue([
+      makeCandidate('bole-apartment'),
+      makeCandidate('bole-villa', { propertyType: PropertyType.VILLA }),
+      makeCandidate('unrelated', {
+        propertyType: PropertyType.VILLA,
+        subCity: 'Akaki',
+      }),
+    ]);
     mockPrisma.activityEvent.findMany.mockResolvedValue([
-      {
-        eventType: 'SAVE',
-        listing: {
-          propertyType: PropertyType.APARTMENT,
-          city: 'Addis Ababa',
-          subCity: 'Bole',
-        },
-      },
+      // Same type and same sub-city still counts once
+      signal(PropertyType.APARTMENT, 'Bole'),
+    ]);
+    mockPrisma.savedListing.findMany.mockResolvedValue([
+      signal(PropertyType.APARTMENT, 'Yeka'),
     ]);
 
+    const scores = async () =>
+      Object.fromEntries(
+        (await service.getRecommendations({}, buyer)).items.map((i) => [
+          i.id,
+          i.score,
+        ]),
+      );
+
+    expect(await scores()).toEqual({
+      'bole-apartment': 4,
+      'bole-villa': 1,
+      unrelated: 0,
+    });
+    expect(mockPrisma.activityEvent.findMany.mock.calls[0][0].where).toEqual({
+      buyerId: 'buyer-1',
+      eventType: 'VIEW',
+    });
+
+    mockPrisma.savedListing.findMany.mockResolvedValue(
+      Array(9).fill(signal(PropertyType.APARTMENT, 'Yeka')),
+    );
+    expect((await scores())['bole-apartment']).toBe(15);
+  });
+
+  it('returns relevance ratings without changing the score', async () => {
+    mockPrisma.listing.findMany.mockResolvedValue([
+      makeCandidate('disliked', { reviewedAt: new Date('2026-12-05') }),
+      makeCandidate('liked', { reviewedAt: new Date('2026-12-01') }),
+    ]);
     mockPrisma.recommendationRating.findMany.mockResolvedValue([
-      {
-        listingId: 'lst-disliked',
-        relevant: false,
-        listing: {
-          propertyType: PropertyType.APARTMENT,
-          subCity: 'Bole',
-        },
-      },
+      { listingId: 'disliked', relevant: false },
+      { listingId: 'liked', relevant: true },
     ]);
 
-    const result = await service.getRecommendations(
-      { page: 1, limit: 10 },
-      { id: 'buyer-1', email: 'buyer@test.et', role: Role.BUYER },
-    );
+    const { items } = await service.getRecommendations({}, buyer);
 
-    expect(result.items.map((i) => i.id)).toEqual([
-      'lst-best',
-      'lst-mismatch',
-      'lst-disliked',
+    expect(items.map((i) => [i.id, i.score, i.userRating])).toEqual([
+      ['disliked', 0, false],
+      ['liked', 0, true],
     ]);
-    expect(result.items[0].matchReasons).toEqual(
-      expect.arrayContaining([
-        'Within budget',
-        'Preferred location',
-        'Preferred property type',
-        'Matches bedroom count',
-        'Within preferred size',
-        'Matches your browsing history',
-      ]),
-    );
-    expect(result.items[2].userRating).toBe(false);
   });
 
   it('upserts buyer recommendation relevance rating', async () => {

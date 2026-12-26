@@ -10,6 +10,8 @@ import * as bcrypt from 'bcryptjs';
 import { Role } from '../../common/enums/role.enum';
 import { PrismaService } from '../../database/prisma.service';
 import { AuthService } from './auth.service';
+import { MediaService } from '../media/media.service';
+import { LoginAttemptsService } from './login-attempts.service';
 import { TokenRevocationService } from './token-revocation.service';
 
 describe('AuthService', () => {
@@ -25,12 +27,24 @@ describe('AuthService', () => {
     company: {
       findUnique: jest.fn(),
     },
+    mediaAsset: { create: jest.fn() },
     $transaction: jest.fn(),
+  };
+  const mediaService = {
+    checkProofDocument: jest.fn(),
+    storeProofDocument: jest.fn(),
+    discardProofDocument: jest.fn(),
+  };
+  const proofFile = {
+    originalname: 'license.pdf',
+    size: 9,
+    buffer: Buffer.from('%PDF-1.7\n'),
   };
 
   const mockConfig = {
     get: jest.fn((key: string, defaultValue?: string) => {
-      const values: Record<string, string> = {
+      const values: Record<string, unknown> = {
+        'auth.login': { maxFailures: 5, windowMs: 600_000, lockMs: 300_000 },
         'auth.jwtSecret': 'test-access-secret',
         'auth.jwtExpiresIn': '1d',
         'auth.jwtRefreshSecret': 'test-refresh-secret',
@@ -49,7 +63,14 @@ describe('AuthService', () => {
       jwtService,
       mockConfig as unknown as ConfigService,
       tokenRevocationService,
+      new LoginAttemptsService(mockConfig as unknown as ConfigService),
+      mediaService as unknown as MediaService,
     );
+    mediaService.checkProofDocument.mockReturnValue({
+      file: proofFile,
+      mimeType: 'application/pdf',
+    });
+    mediaService.storeProofDocument.mockResolvedValue({ id: 'asset-1' });
     mockPrisma.$transaction.mockImplementation(
       (callback: (tx: typeof mockPrisma) => Promise<unknown>) =>
         callback(mockPrisma),
@@ -191,64 +212,77 @@ describe('AuthService', () => {
   });
 
   describe('registerCompany', () => {
-    it('throws ConflictException when registrationNumber already exists', async () => {
-      mockPrisma.user.findUnique.mockResolvedValue(null);
-      mockPrisma.company.findUnique.mockResolvedValue({ id: 'company-1' });
+    const dto = {
+      fullName: 'Owner',
+      email: 'owner@agency.et',
+      password: 'StrongPassword123!',
+      phone: '+251911111111',
+      legalName: 'Agency PLC',
+      registrationNumber: 'TIN-123',
+      address: 'Bole, Addis Ababa',
+    };
 
-      await expect(
-        service.registerCompany({
-          fullName: 'Owner',
-          email: 'owner@agency.et',
-          password: 'StrongPassword123!',
-          phone: '+251911111111',
-          legalName: 'Agency PLC',
-          registrationNumber: 'TIN-123',
-          address: 'Bole, Addis Ababa',
-          proofDocumentRef: 'uploads/proof.pdf',
-        }),
-      ).rejects.toThrow(ConflictException);
-    });
-
-    it('creates COMPANY user + Company profile and returns tokens', async () => {
+    beforeEach(() => {
       mockPrisma.user.findUnique.mockResolvedValue(null);
       mockPrisma.company.findUnique.mockResolvedValue(null);
-      mockPrisma.user.create.mockResolvedValue({
-        id: 'user-company-1',
-        email: 'owner@agency.et',
-        passwordHash: 'hashed',
-        fullName: 'Owner',
-        phone: '+251911111111',
-        role: Role.COMPANY,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        company: {
-          id: 'company-1',
-          userId: 'user-company-1',
-          legalName: 'Agency PLC',
-          registrationNumber: 'TIN-123',
-          address: 'Bole, Addis Ababa',
-          contactEmail: 'owner@agency.et',
-          contactPhone: '+251911111111',
-          proofDocumentRef: 'uploads/proof.pdf',
-          verificationState: 'PENDING',
-        },
+    });
+
+    it('refuses registration without a valid proof document (FR-006)', async () => {
+      mediaService.checkProofDocument.mockImplementation(() => {
+        throw new BadRequestException('proofDocument is required');
       });
 
-      const result = await service.registerCompany({
-        fullName: 'Owner',
-        email: 'owner@agency.et',
-        password: 'StrongPassword123!',
-        phone: '+251911111111',
-        legalName: 'Agency PLC',
-        registrationNumber: 'TIN-123',
-        address: 'Bole, Addis Ababa',
-        proofDocumentRef: 'uploads/proof.pdf',
-      });
+      await expect(service.registerCompany(dto, undefined)).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(mockPrisma.user.create).not.toHaveBeenCalled();
+    });
 
+    it('throws ConflictException when registrationNumber already exists', async () => {
+      mockPrisma.company.findUnique.mockResolvedValue({ id: 'company-1' });
+
+      await expect(service.registerCompany(dto, proofFile)).rejects.toThrow(
+        ConflictException,
+      );
+      expect(mediaService.storeProofDocument).not.toHaveBeenCalled();
+    });
+
+    it('creates the company together with its proof document', async () => {
+      mockPrisma.user.create.mockImplementation(
+        async ({ data }: { data: Record<string, any> }) => ({
+          ...data,
+          company: {
+            id: 'company-1',
+            verificationState: 'PENDING',
+            ...data.company.create,
+          },
+        }),
+      );
+
+      const result = await service.registerCompany(dto, proofFile);
+
+      const { data } = mockPrisma.user.create.mock.calls[0][0];
+      expect(mediaService.storeProofDocument.mock.calls[0][0]).toBe(data.id);
+      expect(data.company.create.proofDocumentRef).toBe('asset-1');
+      expect(mockPrisma.mediaAsset.create).toHaveBeenCalledWith({
+        data: { id: 'asset-1' },
+      });
       expect(result.user.role).toBe(Role.COMPANY);
       expect(result.user.companyId).toBe('company-1');
       expect(result.user.company?.verificationState).toBe('PENDING');
       expect(result.user).not.toHaveProperty('passwordHash');
+      expect(mediaService.discardProofDocument).not.toHaveBeenCalled();
+    });
+
+    it('removes the stored document when the account cannot be created', async () => {
+      mockPrisma.user.create.mockRejectedValue(new Error('db down'));
+
+      await expect(service.registerCompany(dto, proofFile)).rejects.toThrow(
+        'db down',
+      );
+      expect(mediaService.discardProofDocument).toHaveBeenCalledWith({
+        id: 'asset-1',
+      });
     });
   });
 

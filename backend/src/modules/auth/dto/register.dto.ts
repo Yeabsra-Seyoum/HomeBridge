@@ -79,12 +79,6 @@ export class RegisterCompanyDto extends BaseRegisterDto {
   @MaxLength(300)
   address: string;
 
-  @ApiProperty({ example: 'uploads/proof-docs/company-license.pdf' })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(500)
-  proofDocumentRef: string;
-
   @ApiPropertyOptional({ example: 'contact@addisprime.et' })
   @IsOptional()
   @IsEmail()

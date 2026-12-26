@@ -32,20 +32,15 @@ import {
   ListingResponse,
   ListingWithRelations,
 } from './listing-response.helper';
+import { isPublished, PUBLISHED_LISTING_WHERE } from './published-listing';
 
 export { ListingImageResponse, ListingResponse };
 
-/**
- * Changing any of these on an APPROVED listing sends it back to
- * PENDING_REVIEW (pricing and legal terms need admin sign-off again).
- * Other edits are saved without re-review.
- */
-export const REVIEW_SENSITIVE_FIELDS = [
-  'totalPrice',
-  'currency',
-  'paymentTerms',
-  'sizeM2',
-] as const;
+/** The only states in which a listing can be changed or submitted (OQ-07). */
+const EDITABLE_STATES: ListingState[] = [
+  ListingState.DRAFT,
+  ListingState.REJECTED,
+];
 
 export type SavedListingResponse = ListingResponse & { savedAt: Date };
 
@@ -63,19 +58,10 @@ export interface ReviewDecision {
   rejectionReason?: string;
 }
 
-/** The agent or company acting on a listing. */
-type Author =
-  | {
-      role: Role.AGENT;
-      agentId: string;
-      companyId: string;
-      verificationState: VerificationState;
-    }
-  | {
-      role: Role.COMPANY;
-      companyId: string;
-      verificationState: VerificationState;
-    };
+/** Which listings an agent or company account can see and archive. */
+type Owner =
+  | { role: Role.AGENT; agentId: string }
+  | { role: Role.COMPANY; companyId: string };
 
 @Injectable()
 export class ListingsService {
@@ -109,8 +95,7 @@ export class ListingsService {
     this.assertRange('minSize', 'maxSize', minSize, maxSize);
 
     const where: Prisma.ListingWhereInput = {
-      state: ListingState.APPROVED,
-      deletedAt: null,
+      ...PUBLISHED_LISTING_WHERE,
       ...(city && { city: { equals: city, mode: 'insensitive' } }),
       ...(subCity && { subCity: { equals: subCity, mode: 'insensitive' } }),
       ...(propertyType && { propertyType }),
@@ -137,8 +122,8 @@ export class ListingsService {
   }
 
   /**
-   * Anyone can see an APPROVED listing. Drafts and listings under review
-   * are only visible to their agent, their company, and admins.
+   * Anyone can see a published listing. All others are only visible to
+   * their agent, their company, and admins.
    */
   async findOne(id: string, viewer?: ActiveUserData): Promise<ListingResponse> {
     const listing = await this.prisma.listing.findFirst({
@@ -262,24 +247,22 @@ export class ListingsService {
   }
 
   // ---------------------------------------------------------------------
-  // Authoring (AGENT / COMPANY)
+  // Authoring (AGENT; companies only view and archive)
   // ---------------------------------------------------------------------
 
   async create(
     dto: CreateListingDto,
     user: ActiveUserData,
   ): Promise<ListingResponse> {
-    const author = await this.getAuthor(user);
-    const agentId = await this.resolveAgentId(author, dto.agentId);
+    const agent = await this.getApprovedAgent(user);
     const { images, ...fields } = dto;
-    delete fields.agentId;
 
     const listing = await this.prisma.listing.create({
       data: {
         ...fields,
         currency: fields.currency ?? 'ETB',
-        companyId: author.companyId,
-        agentId,
+        companyId: agent.companyId,
+        agentId: agent.id,
         state: ListingState.DRAFT,
         images: images?.length
           ? {
@@ -300,7 +283,7 @@ export class ListingsService {
     query: MyListingsQueryDto,
     user: ActiveUserData,
   ): Promise<PaginatedResult<ListingResponse>> {
-    const author = await this.getAuthor(user);
+    const owner = await this.getOwner(user);
     const {
       page = 1,
       limit = 10,
@@ -311,9 +294,9 @@ export class ListingsService {
 
     const where: Prisma.ListingWhereInput = {
       deletedAt: null,
-      ...(author.role === Role.AGENT
-        ? { agentId: author.agentId }
-        : { companyId: author.companyId }),
+      ...(owner.role === Role.AGENT
+        ? { agentId: owner.agentId }
+        : { companyId: owner.companyId }),
       ...(state && { state }),
     };
 
@@ -325,69 +308,22 @@ export class ListingsService {
     dto: UpdateListingDto,
     user: ActiveUserData,
   ): Promise<ListingResponse> {
-    const author = await this.getAuthor(user);
-    const listing = await this.getOwnedListing(id, author);
+    await this.getEditableListing(id, user);
 
-    const { agentId: requestedAgentId, ...fields } = dto;
-    const data: Prisma.ListingUncheckedUpdateInput = { ...fields };
-
-    if (requestedAgentId !== undefined) {
-      data.agentId = await this.resolveAgentId(author, requestedAgentId);
-    }
-
-    if (
-      listing.state === ListingState.APPROVED &&
-      this.changesReviewSensitiveFields(listing, fields)
-    ) {
-      data.state = ListingState.PENDING_REVIEW;
-    }
-
-    const updateListing = this.prisma.listing.update({
-      where: { id },
-      data,
-      include: LISTING_INCLUDE,
-    });
-
-    if (data.state === undefined) {
-      return this.toResponse(await updateListing);
-    }
-
-    const [updated] = await this.prisma.$transaction([
-      updateListing,
-      this.auditLogCreate(id, 'LISTING_RESUBMITTED', user.id, listing.state, {
-        newStatus: ListingState.PENDING_REVIEW,
-        reason: 'Pricing or legal terms changed on an approved listing',
+    const updated = await this.changeListing(id, (tx) =>
+      tx.listing.update({
+        where: { id },
+        data: { ...dto },
+        include: LISTING_INCLUDE,
       }),
-    ]);
+    );
 
     return this.toResponse(updated);
   }
 
   /** DRAFT or REJECTED -> PENDING_REVIEW */
   async submit(id: string, user: ActiveUserData): Promise<ListingResponse> {
-    const author = await this.getAuthor(user);
-    const listing = await this.getOwnedListing(id, author);
-
-    if (
-      listing.state !== ListingState.DRAFT &&
-      listing.state !== ListingState.REJECTED
-    ) {
-      throw new ConflictException(
-        `Only DRAFT or REJECTED listings can be submitted (current state: ${listing.state})`,
-      );
-    }
-
-    if (listing.company.verificationState !== VerificationState.APPROVED) {
-      throw new ForbiddenException(
-        'Your company must be verified before listings can be submitted',
-      );
-    }
-
-    if (listing.agent.verificationState !== VerificationState.APPROVED) {
-      throw new ForbiddenException(
-        'The assigned agent must be approved by the company before the listing can be submitted',
-      );
-    }
+    const listing = await this.getEditableListing(id, user);
 
     if (listing.images.length === 0) {
       throw new BadRequestException(
@@ -395,16 +331,23 @@ export class ListingsService {
       );
     }
 
-    const [updated] = await this.prisma.$transaction([
-      this.prisma.listing.update({
+    const updated = await this.changeListing(id, async (tx) => {
+      await tx.auditLog.create({
+        data: {
+          entityType: 'Listing',
+          entityId: id,
+          action: 'LISTING_SUBMITTED',
+          actorId: user.id,
+          previousStatus: listing.state,
+          newStatus: ListingState.PENDING_REVIEW,
+        },
+      });
+      return tx.listing.update({
         where: { id },
         data: { state: ListingState.PENDING_REVIEW, rejectionReason: null },
         include: LISTING_INCLUDE,
-      }),
-      this.auditLogCreate(id, 'LISTING_SUBMITTED', user.id, listing.state, {
-        newStatus: ListingState.PENDING_REVIEW,
-      }),
-    ]);
+      });
+    });
 
     return this.toResponse(updated);
   }
@@ -414,14 +357,21 @@ export class ListingsService {
     id: string,
     user: ActiveUserData,
   ): Promise<{ id: string; deletedAt: Date }> {
-    const author = await this.getAuthor(user);
-    const listing = await this.getOwnedListing(id, author);
+    const owner = await this.getOwner(user);
+    const listing = await this.getOwnedListing(id, owner);
     const deletedAt = new Date();
 
     await this.prisma.$transaction([
       this.prisma.listing.update({ where: { id }, data: { deletedAt } }),
-      this.auditLogCreate(id, 'LISTING_ARCHIVED', user.id, listing.state, {
-        newStatus: 'ARCHIVED',
+      this.prisma.auditLog.create({
+        data: {
+          entityType: 'Listing',
+          entityId: id,
+          action: 'LISTING_ARCHIVED',
+          actorId: user.id,
+          previousStatus: listing.state,
+          newStatus: 'ARCHIVED',
+        },
       }),
     ]);
 
@@ -437,10 +387,9 @@ export class ListingsService {
     dto: AddListingImageDto,
     user: ActiveUserData,
   ): Promise<ListingImageResponse[]> {
-    const author = await this.getAuthor(user);
-    await this.getOwnedListing(id, author);
+    await this.getEditableListing(id, user);
 
-    return this.prisma.$transaction(async (tx) => {
+    return this.changeListing(id, async (tx) => {
       const count = await tx.listingImage.count({ where: { listingId: id } });
       if (count >= MAX_LISTING_IMAGES) {
         throw new BadRequestException(
@@ -470,8 +419,7 @@ export class ListingsService {
     dto: ReorderListingImagesDto,
     user: ActiveUserData,
   ): Promise<ListingImageResponse[]> {
-    const author = await this.getAuthor(user);
-    const listing = await this.getOwnedListing(id, author);
+    const listing = await this.getEditableListing(id, user);
 
     const currentIds = new Set(listing.images.map((image) => image.id));
     const sameSet =
@@ -484,16 +432,15 @@ export class ListingsService {
       );
     }
 
-    await this.prisma.$transaction(
-      dto.imageIds.map((imageId, position) =>
-        this.prisma.listingImage.update({
+    return this.changeListing(id, async (tx) => {
+      for (const [position, imageId] of dto.imageIds.entries()) {
+        await tx.listingImage.update({
           where: { id: imageId },
           data: { position },
-        }),
-      ),
-    );
-
-    return this.getGallery(this.prisma, id);
+        });
+      }
+      return this.getGallery(tx, id);
+    });
   }
 
   async removeImage(
@@ -501,15 +448,14 @@ export class ListingsService {
     imageId: string,
     user: ActiveUserData,
   ): Promise<ListingImageResponse[]> {
-    const author = await this.getAuthor(user);
-    const listing = await this.getOwnedListing(id, author);
+    const listing = await this.getEditableListing(id, user);
 
     const image = listing.images.find((img) => img.id === imageId);
     if (!image) {
       throw new NotFoundException('Image not found on this listing');
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    return this.changeListing(id, async (tx) => {
       await tx.listingImage.delete({ where: { id: imageId } });
       // Close the gap so positions stay 0..n-1
       await tx.listingImage.updateMany({
@@ -556,7 +502,7 @@ export class ListingsService {
     listing: ListingWithRelations,
     viewer?: ActiveUserData,
   ): boolean {
-    if (listing.state === ListingState.APPROVED) return true;
+    if (isPublished(listing)) return true;
     if (!viewer) return false;
     return (
       viewer.role === Role.ADMIN ||
@@ -565,85 +511,110 @@ export class ListingsService {
     );
   }
 
-  private async getAuthor(user: ActiveUserData): Promise<Author> {
+  private async getOwner(user: ActiveUserData): Promise<Owner> {
     if (user.role === Role.AGENT) {
       const agent = await this.prisma.agent.findUnique({
         where: { userId: user.id },
-        select: { id: true, companyId: true, verificationState: true },
+        select: { id: true },
       });
       if (!agent) {
         throw new ForbiddenException('No agent profile found for this account');
       }
-      return {
-        role: Role.AGENT,
-        agentId: agent.id,
-        companyId: agent.companyId,
-        verificationState: agent.verificationState,
-      };
+      return { role: Role.AGENT, agentId: agent.id };
     }
 
     if (user.role === Role.COMPANY) {
       const company = await this.prisma.company.findUnique({
         where: { userId: user.id },
-        select: { id: true, verificationState: true },
+        select: { id: true },
       });
       if (!company) {
         throw new ForbiddenException(
           'No company profile found for this account',
         );
       }
-      return {
-        role: Role.COMPANY,
-        companyId: company.id,
-        verificationState: company.verificationState,
-      };
+      return { role: Role.COMPANY, companyId: company.id };
     }
 
     throw new ForbiddenException('Only agents and companies manage listings');
   }
 
-  /**
-   * Agents are always the agent on their own listings. Companies must pick
-   * an approved agent from their own roster.
-   */
-  private async resolveAgentId(
-    author: Author,
-    requestedAgentId?: string,
-  ): Promise<string> {
-    if (author.role === Role.AGENT) {
-      if (requestedAgentId && requestedAgentId !== author.agentId) {
-        throw new ForbiddenException(
-          'Agents cannot assign listings to another agent',
-        );
-      }
-      return author.agentId;
-    }
-
-    if (!requestedAgentId) {
-      throw new BadRequestException(
-        'agentId is required when a company creates a listing',
-      );
-    }
-
-    const agent = await this.prisma.agent.findFirst({
-      where: { id: requestedAgentId, companyId: author.companyId },
-      select: { id: true, verificationState: true },
+  /** Only an APPROVED agent of an APPROVED company can author (FR-004). */
+  private async getApprovedAgent(
+    user: ActiveUserData,
+  ): Promise<{ id: string; companyId: string }> {
+    const agent = await this.prisma.agent.findUnique({
+      where: { userId: user.id },
+      select: {
+        id: true,
+        companyId: true,
+        verificationState: true,
+        company: { select: { verificationState: true } },
+      },
     });
 
     if (!agent) {
-      throw new BadRequestException('agentId is not an agent of your company');
+      throw new ForbiddenException('No agent profile found for this account');
     }
     if (agent.verificationState !== VerificationState.APPROVED) {
-      throw new BadRequestException('The selected agent is not approved yet');
+      throw new ForbiddenException(
+        'Your company must approve you before you can work on listings',
+      );
+    }
+    if (agent.company.verificationState !== VerificationState.APPROVED) {
+      throw new ForbiddenException(
+        'Your company must be verified before you can work on listings',
+      );
     }
 
-    return agent.id;
+    return { id: agent.id, companyId: agent.companyId };
   }
 
-  /** Agents manage their own listings; companies manage all of theirs. */
+  /** The creating agent's own listing, while it is DRAFT or REJECTED. */
+  private async getEditableListing(
+    id: string,
+    user: ActiveUserData,
+  ): Promise<ListingWithRelations> {
+    const agent = await this.getApprovedAgent(user);
+    const listing = await this.getOwnedListing(id, {
+      role: Role.AGENT,
+      agentId: agent.id,
+    });
+
+    if (!EDITABLE_STATES.includes(listing.state)) {
+      throw new ConflictException(
+        `Only DRAFT or REJECTED listings can be changed or submitted (current state: ${listing.state})`,
+      );
+    }
+
+    return listing;
+  }
+
+  /**
+   * Runs a change in a transaction that first locks the listing and checks
+   * again that it is editable, so an edit can't land on a listing that was
+   * submitted in the meantime.
+   */
+  private changeListing<T>(
+    id: string,
+    change: (tx: Prisma.TransactionClient) => Promise<T>,
+  ): Promise<T> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.listing.updateMany({
+        where: { id, deletedAt: null, state: { in: EDITABLE_STATES } },
+        data: { updatedAt: new Date() },
+      });
+      if (count === 0) {
+        throw new ConflictException('This listing can no longer be changed');
+      }
+      return change(tx);
+    });
+  }
+
+  /** Agents manage their own listings; companies see all of theirs. */
   private async getOwnedListing(
     id: string,
-    author: Author,
+    owner: Owner,
   ): Promise<ListingWithRelations> {
     const listing = await this.prisma.listing.findFirst({
       where: { id, deletedAt: null },
@@ -655,9 +626,9 @@ export class ListingsService {
     }
 
     const owns =
-      author.role === Role.AGENT
-        ? listing.agentId === author.agentId
-        : listing.companyId === author.companyId;
+      owner.role === Role.AGENT
+        ? listing.agentId === owner.agentId
+        : listing.companyId === owner.companyId;
 
     if (!owns) {
       throw new ForbiddenException('You can only manage your own listings');
@@ -666,25 +637,11 @@ export class ListingsService {
     return listing;
   }
 
-  private changesReviewSensitiveFields(
-    listing: ListingWithRelations,
-    changes: Omit<UpdateListingDto, 'agentId'>,
-  ): boolean {
-    return REVIEW_SENSITIVE_FIELDS.some((field) => {
-      const next = changes[field];
-      if (next === undefined) return false;
-      const current = listing[field];
-      return current instanceof Prisma.Decimal
-        ? !current.equals(next as number)
-        : current !== next;
-    });
-  }
-
   private getGallery(
-    client: Prisma.TransactionClient | PrismaService,
+    tx: Prisma.TransactionClient,
     listingId: string,
   ): Promise<ListingImageResponse[]> {
-    return client.listingImage.findMany({
+    return tx.listingImage.findMany({
       where: { listingId },
       orderBy: { position: 'asc' },
       select: { id: true, fileRef: true, position: true },
@@ -704,31 +661,11 @@ export class ListingsService {
     }
   }
 
-  private auditLogCreate(
-    listingId: string,
-    action: string,
-    actorId: string,
-    previousStatus: string,
-    extra: { newStatus?: string; reason?: string } = {},
-  ) {
-    return this.prisma.auditLog.create({
-      data: {
-        entityType: 'Listing',
-        entityId: listingId,
-        action,
-        actorId,
-        previousStatus,
-        ...extra,
-      },
-    });
-  }
-
-  private async assertApprovedListingExists(listingId: string): Promise<void> {
+  private async assertPublished(listingId: string): Promise<void> {
     const listing = await this.prisma.listing.findFirst({
       where: {
         id: listingId,
-        deletedAt: null,
-        state: ListingState.APPROVED,
+        ...PUBLISHED_LISTING_WHERE,
       },
       select: { id: true },
     });
@@ -743,7 +680,7 @@ export class ListingsService {
   // ---------------------------------------------------------------------
 
   async logView(listingId: string, buyerId: string) {
-    await this.assertApprovedListingExists(listingId);
+    await this.assertPublished(listingId);
 
     const event = await this.prisma.activityEvent.create({
       data: {
@@ -762,7 +699,7 @@ export class ListingsService {
   }
 
   async saveListing(listingId: string, buyerId: string) {
-    await this.assertApprovedListingExists(listingId);
+    await this.assertPublished(listingId);
 
     const existing = await this.prisma.savedListing.findUnique({
       where: { buyerId_listingId: { buyerId, listingId } },
@@ -834,10 +771,7 @@ export class ListingsService {
 
     const where: Prisma.SavedListingWhereInput = {
       buyerId,
-      listing: {
-        deletedAt: null,
-        state: ListingState.APPROVED,
-      },
+      listing: PUBLISHED_LISTING_WHERE,
     };
 
     const [rows, total] = await this.prisma.$transaction([

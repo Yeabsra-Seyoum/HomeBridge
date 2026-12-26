@@ -73,7 +73,7 @@ export async function getVerificationStatus(): Promise<StatusResult> {
 }
 
 // Uploads the proof document, then sends it with the registration number for
-// admin review. Used right after sign-up and to resubmit after a rejection.
+// admin review. Only for a pending company that has no document yet.
 export async function submitVerification(
   formData: FormData,
 ): Promise<SubmitResult> {
@@ -140,7 +140,7 @@ export async function submitVerification(
       };
     }
     if (submitted.status === 409) {
-      return { ok: false, message: 'Your company is already verified.' };
+      return { ok: false, message: 'Your company has already been reviewed.' };
     }
     return {
       ok: false,

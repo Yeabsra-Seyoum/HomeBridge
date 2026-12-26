@@ -21,6 +21,7 @@ describe('ListingsService', () => {
       count: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      updateMany: jest.fn(),
     },
     listingImage: {
       count: jest.fn(),
@@ -30,7 +31,7 @@ describe('ListingsService', () => {
       delete: jest.fn(),
       findMany: jest.fn(),
     },
-    agent: { findUnique: jest.fn(), findFirst: jest.fn() },
+    agent: { findUnique: jest.fn() },
     company: { findUnique: jest.fn() },
     auditLog: { create: jest.fn() },
     savedListing: {
@@ -129,11 +130,10 @@ describe('ListingsService', () => {
       id: 'agent-1',
       companyId: 'company-1',
       verificationState: 'APPROVED',
+      company: { verificationState: 'APPROVED' },
     });
-    mockPrisma.company.findUnique.mockResolvedValue({
-      id: 'company-1',
-      verificationState: 'APPROVED',
-    });
+    mockPrisma.company.findUnique.mockResolvedValue({ id: 'company-1' });
+    mockPrisma.listing.updateMany.mockResolvedValue({ count: 1 });
   });
 
   describe('findAll', () => {
@@ -158,6 +158,7 @@ describe('ListingsService', () => {
       expect(args.where).toMatchObject({
         state: 'APPROVED',
         deletedAt: null,
+        company: { verificationState: 'APPROVED' },
         city: { equals: 'addis ababa', mode: 'insensitive' },
         bedrooms: { gte: 2 },
         totalPrice: { gte: 1000000, lte: undefined },
@@ -191,6 +192,18 @@ describe('ListingsService', () => {
       await expect(service.findOne('listing-1')).resolves.toMatchObject({
         id: 'listing-1',
       });
+    });
+
+    it('hides an approved listing of an unapproved company (IR-002)', async () => {
+      mockPrisma.listing.findFirst.mockResolvedValue(
+        makeListing({
+          state: 'APPROVED',
+          company: { ...makeListing().company, verificationState: 'REJECTED' },
+        }),
+      );
+      await expect(service.findOne('listing-1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
     });
 
     it('hides a draft from the public and from other users', async () => {
@@ -242,40 +255,32 @@ describe('ListingsService', () => {
       });
     });
 
-    it('does not let an agent assign the listing to someone else', async () => {
-      await expect(
-        service.create({ ...createDto, agentId: 'agent-2' }, agentUser),
-      ).rejects.toBeInstanceOf(ForbiddenException);
-    });
+    it.each([
+      ['PENDING', 'APPROVED'],
+      ['REJECTED', 'APPROVED'],
+      ['APPROVED', 'PENDING'],
+      ['APPROVED', 'REJECTED'],
+    ])(
+      'refuses a %s agent of a %s company (FR-004)',
+      async (agentState, companyState) => {
+        mockPrisma.agent.findUnique.mockResolvedValue({
+          id: 'agent-1',
+          companyId: 'company-1',
+          verificationState: agentState,
+          company: { verificationState: companyState },
+        });
 
-    it('requires a company to pick an approved agent from its roster', async () => {
-      await expect(service.create(createDto, companyUser)).rejects.toThrow(
-        'agentId is required',
-      );
-
-      mockPrisma.agent.findFirst.mockResolvedValue(null);
-      await expect(
-        service.create({ ...createDto, agentId: 'other-agent' }, companyUser),
-      ).rejects.toThrow('not an agent of your company');
-
-      mockPrisma.agent.findFirst.mockResolvedValue({
-        id: 'agent-2',
-        verificationState: 'PENDING',
-      });
-      await expect(
-        service.create({ ...createDto, agentId: 'agent-2' }, companyUser),
-      ).rejects.toThrow('not approved');
-
-      mockPrisma.agent.findFirst.mockResolvedValue({
-        id: 'agent-2',
-        verificationState: 'APPROVED',
-      });
-      mockPrisma.listing.create.mockResolvedValue(makeListing());
-      await service.create({ ...createDto, agentId: 'agent-2' }, companyUser);
-      expect(mockPrisma.listing.create.mock.calls[0][0].data.agentId).toBe(
-        'agent-2',
-      );
-    });
+        for (const attempt of [
+          () => service.create(createDto, agentUser),
+          () => service.update('listing-1', { title: 'New' }, agentUser),
+          () => service.submit('listing-1', agentUser),
+          () => service.addImage('listing-1', { fileRef: 'x' }, agentUser),
+        ]) {
+          await expect(attempt()).rejects.toBeInstanceOf(ForbiddenException);
+        }
+        expect(mockPrisma.listing.create).not.toHaveBeenCalled();
+      },
+    );
 
     it('rejects users without an agent profile', async () => {
       mockPrisma.agent.findUnique.mockResolvedValue(null);
@@ -315,16 +320,6 @@ describe('ListingsService', () => {
       ).rejects.toBeInstanceOf(ForbiddenException);
     });
 
-    it("lets a company manage any of its agents' listings", async () => {
-      mockPrisma.listing.findFirst.mockResolvedValue(
-        makeListing({ agentId: 'agent-9' }),
-      );
-      mockPrisma.listing.update.mockResolvedValue(makeListing());
-      await expect(
-        service.update('listing-1', { title: 'New title here' }, companyUser),
-      ).resolves.toBeDefined();
-    });
-
     it('returns 404 for an archived or missing listing', async () => {
       mockPrisma.listing.findFirst.mockResolvedValue(null);
       await expect(service.remove('nope', agentUser)).rejects.toBeInstanceOf(
@@ -334,47 +329,47 @@ describe('ListingsService', () => {
   });
 
   describe('update', () => {
-    it('keeps an approved listing live for minor edits', async () => {
-      mockPrisma.listing.findFirst.mockResolvedValue(
-        makeListing({ state: 'APPROVED' }),
-      );
-      mockPrisma.listing.update.mockResolvedValue(
-        makeListing({ state: 'APPROVED' }),
-      );
-
-      await service.update(
-        'listing-1',
-        { title: 'Better title', totalPrice: 6000000 },
-        agentUser,
-      );
-
-      expect(mockPrisma.listing.update.mock.calls[0][0].data).toEqual({
-        title: 'Better title',
-        totalPrice: 6000000,
-      });
-      expect(mockPrisma.auditLog.create).not.toHaveBeenCalled();
-    });
-
-    it('sends an approved listing back to review when the price changes', async () => {
-      mockPrisma.listing.findFirst.mockResolvedValue(
-        makeListing({ state: 'APPROVED' }),
-      );
-      mockPrisma.listing.update.mockResolvedValue(
-        makeListing({ state: 'PENDING_REVIEW' }),
-      );
+    it.each(['DRAFT', 'REJECTED'])('edits a %s listing', async (state) => {
+      mockPrisma.listing.findFirst.mockResolvedValue(makeListing({ state }));
+      mockPrisma.listing.update.mockResolvedValue(makeListing({ state }));
 
       await service.update('listing-1', { totalPrice: 5500000 }, agentUser);
 
-      expect(mockPrisma.listing.update.mock.calls[0][0].data.state).toBe(
-        'PENDING_REVIEW',
-      );
-      expect(mockPrisma.auditLog.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({
-          action: 'LISTING_RESUBMITTED',
-          previousStatus: 'APPROVED',
-          newStatus: 'PENDING_REVIEW',
-        }),
+      expect(mockPrisma.listing.update.mock.calls[0][0].data).toEqual({
+        totalPrice: 5500000,
       });
+    });
+
+    it.each(['PENDING_REVIEW', 'APPROVED'])(
+      'refuses to change a %s listing or its images (OQ-07)',
+      async (state) => {
+        mockPrisma.listing.findFirst.mockResolvedValue(makeListing({ state }));
+
+        for (const attempt of [
+          () => service.update('listing-1', { title: 'New' }, agentUser),
+          () => service.addImage('listing-1', { fileRef: 'x' }, agentUser),
+          () => service.removeImage('listing-1', 'img-a', agentUser),
+          () =>
+            service.reorderImages(
+              'listing-1',
+              { imageIds: ['img-b', 'img-a'] },
+              agentUser,
+            ),
+        ]) {
+          await expect(attempt()).rejects.toBeInstanceOf(ConflictException);
+        }
+        expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+      },
+    );
+
+    it('refuses an edit that lost the race against a submission', async () => {
+      mockPrisma.listing.findFirst.mockResolvedValue(makeListing());
+      mockPrisma.listing.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(
+        service.update('listing-1', { title: 'New' }, agentUser),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(mockPrisma.listing.update).not.toHaveBeenCalled();
     });
   });
 
@@ -418,26 +413,6 @@ describe('ListingsService', () => {
         ).rejects.toBeInstanceOf(ConflictException);
       },
     );
-
-    it('requires a verified company and approved agent', async () => {
-      mockPrisma.listing.findFirst.mockResolvedValue(
-        makeListing({
-          company: { ...makeListing().company, verificationState: 'PENDING' },
-        }),
-      );
-      await expect(service.submit('listing-1', agentUser)).rejects.toThrow(
-        'company must be verified',
-      );
-
-      mockPrisma.listing.findFirst.mockResolvedValue(
-        makeListing({
-          agent: { ...makeListing().agent, verificationState: 'PENDING' },
-        }),
-      );
-      await expect(service.submit('listing-1', agentUser)).rejects.toThrow(
-        'agent must be approved',
-      );
-    });
 
     it('requires at least one image', async () => {
       mockPrisma.listing.findFirst.mockResolvedValue(

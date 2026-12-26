@@ -75,14 +75,14 @@ export class ListingsController {
   @ApiOperation({
     summary: 'Get listing details',
     description:
-      'Approved listings are public. Send a token to also see your own drafts (agent/company) or any listing (admin).',
+      'Published listings are public. Send a token to also see your own drafts (agent/company) or any listing (admin).',
   })
   findOne(@Param('id', uuid) id: string, @CurrentUser() user?: ActiveUserData) {
     return this.listingsService.findOne(id, user);
   }
 
   @Post()
-  @Roles(Role.AGENT, Role.COMPANY)
+  @Roles(Role.AGENT)
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Create a listing draft (state: DRAFT)' })
   create(@Body() dto: CreateListingDto, @CurrentUser() user: ActiveUserData) {
@@ -90,12 +90,12 @@ export class ListingsController {
   }
 
   @Patch(':id')
-  @Roles(Role.AGENT, Role.COMPANY)
+  @Roles(Role.AGENT)
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({
     summary: 'Update listing details',
     description:
-      'Changing price, currency, payment terms or size on an APPROVED listing sends it back to PENDING_REVIEW.',
+      'Only the creating agent, and only while the listing is DRAFT or REJECTED.',
   })
   update(
     @Param('id', uuid) id: string,
@@ -107,7 +107,7 @@ export class ListingsController {
 
   @Post(':id/submit')
   @HttpCode(HttpStatus.OK)
-  @Roles(Role.AGENT, Role.COMPANY)
+  @Roles(Role.AGENT)
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({
     summary: 'Submit for admin review (DRAFT or REJECTED -> PENDING_REVIEW)',
@@ -125,7 +125,7 @@ export class ListingsController {
   }
 
   @Post(':id/images')
-  @Roles(Role.AGENT, Role.COMPANY)
+  @Roles(Role.AGENT)
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({
     summary: 'Add an image to the gallery',
@@ -140,7 +140,7 @@ export class ListingsController {
   }
 
   @Patch(':id/images/reorder')
-  @Roles(Role.AGENT, Role.COMPANY)
+  @Roles(Role.AGENT)
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({
     summary: 'Reorder gallery images',
@@ -155,7 +155,7 @@ export class ListingsController {
   }
 
   @Delete(':id/images/:imageId')
-  @Roles(Role.AGENT, Role.COMPANY)
+  @Roles(Role.AGENT)
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({
     summary: 'Remove an image from the gallery',

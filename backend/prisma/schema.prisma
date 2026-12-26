@@ -302,6 +302,7 @@ model Conversation {
   listing  Listing?  @relation(fields: [listingId], references: [id], onDelete: SetNull)
   messages Message[]
 
+  @@unique([buyerId, agentId, listingId])
   @@index([buyerId])
   @@index([agentId])
   @@map("conversations")

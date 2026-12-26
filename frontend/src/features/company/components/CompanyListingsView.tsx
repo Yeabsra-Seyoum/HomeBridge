@@ -12,10 +12,7 @@ import { useToast } from '@/components/Blocks/ToastNotification';
 import { Icon } from '@/components/ui/Icon';
 import { formatMoney } from '@/lib/format';
 import {
-  decideAgentStatus,
   deleteListing,
-  submitListingForReview,
-  updateCompanyListing,
 } from '../api/actions';
 import type { CompanyListing, ListingState } from '../types/company';
 import { ListingStateBadge } from './StatusBadges';
@@ -46,22 +43,6 @@ function pricePerSqmLabel(totalPrice: number, sizeM2: number): string {
   return `${formatMoney(perSqm)} / m²`;
 }
 
-const FINISHING_OPTIONS = [
-  { value: 'Raw', label: 'Raw' },
-  { value: 'Semi-Finished', label: 'Semi-Finished' },
-  { value: 'Fully Finished', label: 'Fully Finished' },
-  { value: 'Luxury', label: 'Luxury' },
-];
-
-type EditDraft = {
-  title: string;
-  neighborhood: string;
-  totalPrice: string;
-  sizeM2: string;
-  finishingLevel: string;
-  paymentTerms: string;
-};
-
 export function CompanyListingsView({ listings }: { listings: CompanyListing[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -77,20 +58,6 @@ export function CompanyListingsView({ listings }: { listings: CompanyListing[] }
   const [selectedListing, setSelectedListing] = useState<CompanyListing | null>(
     null,
   );
-  const [editingListing, setEditingListing] = useState<CompanyListing | null>(
-    null,
-  );
-  const [editDraft, setEditDraft] = useState<EditDraft>({
-    title: '',
-    neighborhood: '',
-    totalPrice: '',
-    sizeM2: '',
-    finishingLevel: 'Fully Finished',
-    paymentTerms: '',
-  });
-  const [editErrors, setEditErrors] = useState<
-    Partial<Record<keyof EditDraft, string>>
-  >({});
   const [deletingListing, setDeletingListing] = useState<CompanyListing | null>(
     null,
   );
@@ -142,80 +109,6 @@ export function CompanyListingsView({ listings }: { listings: CompanyListing[] }
     () => filtered.slice(page * rowsPerPage, (page + 1) * rowsPerPage),
     [filtered, page, rowsPerPage],
   );
-
-  function openEditModal(listing: CompanyListing) {
-    setEditingListing(listing);
-    setEditDraft({
-      title: listing.title,
-      neighborhood: listing.neighborhood,
-      totalPrice: String(listing.totalPrice),
-      sizeM2: String(listing.sizeM2),
-      finishingLevel: listing.finishingLevel,
-      paymentTerms: listing.paymentTerms,
-    });
-    setEditErrors({});
-  }
-
-  async function handleSaveEdit() {
-    if (!editingListing) return;
-
-    const nextErrors: Partial<Record<keyof EditDraft, string>> = {};
-    const price = Number(editDraft.totalPrice);
-    const size = Number(editDraft.sizeM2);
-
-    if (editDraft.title.trim().length < 3) {
-      nextErrors.title = 'Enter a listing title (at least 3 characters).';
-    }
-    if (!editDraft.neighborhood.trim()) {
-      nextErrors.neighborhood = 'Enter a neighborhood.';
-    }
-    if (!Number.isFinite(price) || price <= 0) {
-      nextErrors.totalPrice = 'Total price must be greater than zero.';
-    }
-    if (!Number.isFinite(size) || size <= 0) {
-      nextErrors.sizeM2 = 'Size in m² must be greater than zero.';
-    }
-    if (!editDraft.paymentTerms.trim()) {
-      nextErrors.paymentTerms = 'Payment terms are required.';
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
-      setEditErrors(nextErrors);
-      return;
-    }
-
-    if (!editingListing || mutating) return;
-    setMutating(true);
-    const result = await updateCompanyListing(editingListing.id, {
-      title: editDraft.title,
-      neighborhood: editDraft.neighborhood,
-      totalPrice: price,
-      sizeM2: size,
-      finishingLevel: editDraft.finishingLevel,
-      paymentTerms: editDraft.paymentTerms,
-    });
-    setMutating(false);
-    if (result.ok) {
-      showToast('Listing updated.', 'success');
-      setEditingListing(null);
-      router.refresh();
-    } else {
-      showToast(result.message, 'error');
-    }
-  }
-
-  async function handleSubmitForReview(listing: CompanyListing) {
-    if (mutating) return;
-    setMutating(true);
-    const result = await submitListingForReview(listing.id);
-    setMutating(false);
-    if (result.ok) {
-      showToast(`"${listing.title}" sent for review.`, 'success');
-      router.refresh();
-    } else {
-      showToast(result.message, 'error');
-    }
-  }
 
   async function handleConfirmDelete() {
     if (!deletingListing || mutating) return;
@@ -310,41 +203,6 @@ export function CompanyListingsView({ listings }: { listings: CompanyListing[] }
                 className="grid size-8 place-items-center rounded-lg text-base-content/65 transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <Icon name="eye" size={16} />
-              </button>
-            </span>
-            {row.state === 'DRAFT' || row.state === 'REJECTED' ? (
-              <span
-                className={`tooltip ${verticalPos} before:text-[11px] before:font-medium`}
-                data-tip="Send for review"
-              >
-                <button
-                  type="button"
-                  aria-label={`Send ${row.title} for review`}
-                  disabled={mutating}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    void handleSubmitForReview(row);
-                  }}
-                  className="grid size-8 place-items-center rounded-lg text-base-content/65 transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  <Icon name="arrow-right" size={15} />
-                </button>
-              </span>
-            ) : null}
-            <span
-              className={`tooltip ${verticalPos} before:text-[11px] before:font-medium`}
-              data-tip="Edit"
-            >
-              <button
-                type="button"
-                aria-label={`Edit ${row.title}`}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  openEditModal(row);
-                }}
-                className="grid size-8 place-items-center rounded-lg text-base-content/65 transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                <Icon name="pencil" size={15} />
               </button>
             </span>
             <span
@@ -568,137 +426,6 @@ export function CompanyListingsView({ listings }: { listings: CompanyListing[] }
               )}
           </div>
         )}
-      </AppModal>
-
-      {/* Edit Listing Modal */}
-      <AppModal
-        open={Boolean(editingListing)}
-        onClose={() => setEditingListing(null)}
-        title="Edit Listing"
-        subtitle={
-          editingListing
-            ? `${editingListing.agentName} · ${editingListing.propertyType}`
-            : undefined
-        }
-        size="lg"
-        actions={
-          <>
-            <AppButton
-              variant="secondary"
-              size="sm"
-              onClick={() => setEditingListing(null)}
-            >
-              Cancel
-            </AppButton>
-            <AppButton variant="primary" size="sm" onClick={handleSaveEdit}>
-              Save Changes
-            </AppButton>
-          </>
-        }
-      >
-        <div className="grid gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <AppInput
-              label="Listing title"
-              size="sm"
-              block
-              value={editDraft.title}
-              error={Boolean(editErrors.title)}
-              errorMessage={editErrors.title}
-              onChange={(event) => {
-                setEditDraft((d) => ({ ...d, title: event.target.value }));
-                if (editErrors.title)
-                  setEditErrors((e) => ({ ...e, title: undefined }));
-              }}
-            />
-            <AppInput
-              label="Neighborhood"
-              size="sm"
-              block
-              value={editDraft.neighborhood}
-              error={Boolean(editErrors.neighborhood)}
-              errorMessage={editErrors.neighborhood}
-              onChange={(event) => {
-                setEditDraft((d) => ({
-                  ...d,
-                  neighborhood: event.target.value,
-                }));
-                if (editErrors.neighborhood)
-                  setEditErrors((e) => ({ ...e, neighborhood: undefined }));
-              }}
-            />
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            <AppInput
-              label="Total price (ETB)"
-              type="number"
-              min={1}
-              size="sm"
-              block
-              value={editDraft.totalPrice}
-              error={Boolean(editErrors.totalPrice)}
-              errorMessage={editErrors.totalPrice}
-              onChange={(event) => {
-                setEditDraft((d) => ({ ...d, totalPrice: event.target.value }));
-                if (editErrors.totalPrice)
-                  setEditErrors((e) => ({ ...e, totalPrice: undefined }));
-              }}
-            />
-            <AppInput
-              label="Size (m²)"
-              type="number"
-              min={1}
-              size="sm"
-              block
-              value={editDraft.sizeM2}
-              error={Boolean(editErrors.sizeM2)}
-              errorMessage={editErrors.sizeM2}
-              onChange={(event) => {
-                setEditDraft((d) => ({ ...d, sizeM2: event.target.value }));
-                if (editErrors.sizeM2)
-                  setEditErrors((e) => ({ ...e, sizeM2: undefined }));
-              }}
-            />
-            <AppSelect
-              label="Finishing level"
-              size="sm"
-              block
-              value={editDraft.finishingLevel}
-              options={FINISHING_OPTIONS}
-              onChange={(event) =>
-                setEditDraft((d) => ({
-                  ...d,
-                  finishingLevel: event.target.value,
-                }))
-              }
-            />
-          </div>
-
-          <div className="rounded-lg border border-base-content/10 bg-base-200/50 px-3.5 py-2.5 text-xs text-base-content/70">
-            Derived price / m²:{' '}
-            <strong className="tabular-nums text-base-content">
-              {pricePerSqmLabel(
-                Number(editDraft.totalPrice) || 0,
-                Number(editDraft.sizeM2) || 0,
-              )}
-            </strong>
-          </div>
-
-          <AppInput
-            label="Payment terms"
-            size="sm"
-            block
-            value={editDraft.paymentTerms}
-            error={Boolean(editErrors.paymentTerms)}
-            errorMessage={editErrors.paymentTerms}
-            onChange={(event) => {
-              setEditDraft((d) => ({ ...d, paymentTerms: event.target.value }));
-              if (editErrors.paymentTerms)
-                setEditErrors((e) => ({ ...e, paymentTerms: undefined }));
-            }}
-          />
-        </div>
       </AppModal>
 
       {/* Delete Confirmation Modal */}

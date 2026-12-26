@@ -1,18 +1,13 @@
 'use server';
 // Company dashboard mutations: agent roster decisions
-// (PATCH /companies/me/agents/:agentId/status) and listing lifecycle calls
-// (create/update/submit/delete through the listings endpoints).
+// (PATCH /companies/me/agents/:agentId/status) and removing a listing.
+// Only the creating agent can edit or submit a listing.
 import { cookies } from 'next/headers';
 import { backendFetch } from '@/features/auth/server/backend';
 import { SESSION_COOKIES } from '@/features/auth/server/session';
-import {
-  deleteListing,
-  submitListingForReview,
-  updateListing,
-} from '@/features/listings/api/actions';
-import { finishingEnum } from './company';
+import { deleteListing } from '@/features/listings/api/actions';
 
-export { deleteListing, submitListingForReview };
+export { deleteListing };
 
 async function token() {
   const jar = await cookies();
@@ -42,35 +37,16 @@ export async function decideAgentStatus(input: {
   if (result.ok) return { ok: true };
   if (result.status === 0) return { ok: false, message: result.message };
   if (result.status === 403) {
-    return { ok: false, message: 'Only companies can review their agents.' };
+    return {
+      ok: false,
+      message: 'Only a verified company can review its own agents.',
+    };
+  }
+  if (result.status === 409) {
+    return { ok: false, message: 'This agent has already been reviewed.' };
   }
   return {
     ok: false,
     message: 'We could not record that decision. Try again.',
   };
-}
-
-export type CompanyListingPatch = {
-  title: string;
-  neighborhood: string;
-  totalPrice: number;
-  sizeM2: number;
-  finishingLevel: string;
-  paymentTerms: string;
-};
-
-// Editing a listing from the company dashboard. Price, size or payment term
-// changes on an approved listing send it back to pending review.
-export async function updateCompanyListing(
-  listingId: string,
-  patch: CompanyListingPatch,
-): Promise<CompanyActionResult> {
-  return updateListing(listingId, {
-    title: patch.title,
-    areaOrAddress: patch.neighborhood,
-    totalPrice: patch.totalPrice,
-    sizeM2: patch.sizeM2,
-    finishingLevel: finishingEnum(patch.finishingLevel),
-    paymentTerms: patch.paymentTerms,
-  });
 }

@@ -118,9 +118,12 @@ export class AdminService {
       throw new NotFoundException('Company not found');
     }
 
+    // A decision is final: no resubmission (OQ-04) and no revoking
     const previous = company.verificationState;
-    if (previous === dto.state) {
-      throw new ConflictException(`Company is already ${dto.state}`);
+    if (previous !== VerificationState.PENDING) {
+      throw new ConflictException(
+        `This company has already been decided (${previous})`,
+      );
     }
 
     const reason = dto.reason?.trim() || null;
@@ -131,9 +134,7 @@ export class AdminService {
     const action =
       dto.state === VerificationState.APPROVED
         ? 'COMPANY_APPROVED'
-        : previous === VerificationState.APPROVED
-          ? 'COMPANY_VERIFICATION_REVOKED'
-          : 'COMPANY_REJECTED';
+        : 'COMPANY_REJECTED';
 
     return this.prisma.$transaction(async (tx) => {
       // Guarded on the state we read, so two admins can't both decide

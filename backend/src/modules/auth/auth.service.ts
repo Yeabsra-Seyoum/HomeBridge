@@ -21,6 +21,8 @@ import {
   RegisterBuyerDto,
   RegisterCompanyDto,
 } from './dto';
+import { IncomingFile, MediaService } from '../media/media.service';
+import { LoginAttemptsService } from './login-attempts.service';
 import { TokenRevocationService } from './token-revocation.service';
 
 const BCRYPT_SALT_ROUNDS = 12;
@@ -42,6 +44,8 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly tokenRevocationService: TokenRevocationService,
+    private readonly loginAttemptsService: LoginAttemptsService,
+    private readonly mediaService: MediaService,
   ) {}
 
   async registerBuyer(dto: RegisterBuyerDto) {
@@ -146,7 +150,12 @@ export class AuthService {
     }
   }
 
-  async registerCompany(dto: RegisterCompanyDto) {
+  /** The proof document is part of registration (FR-006). */
+  async registerCompany(
+    dto: RegisterCompanyDto,
+    proofDocument: IncomingFile | undefined,
+  ) {
+    const proof = this.mediaService.checkProofDocument(proofDocument);
     const email = this.normalizeEmail(dto.email);
     await this.ensureEmailAvailable(email);
 
@@ -163,10 +172,15 @@ export class AuthService {
 
     const passwordHash = await bcrypt.hash(dto.password, BCRYPT_SALT_ROUNDS);
 
-    try {
-      const user = await this.prisma.$transaction(async (tx) => {
-        return tx.user.create({
+    // Stored first: a company must never exist without its document
+    const userId = randomUUID();
+    const asset = await this.mediaService.storeProofDocument(userId, proof);
+
+    const user = await this.prisma
+      .$transaction(async (tx) => {
+        const created = await tx.user.create({
           data: {
+            id: userId,
             email,
             passwordHash,
             fullName: dto.fullName.trim(),
@@ -181,7 +195,7 @@ export class AuthService {
                   ? this.normalizeEmail(dto.contactEmail)
                   : email,
                 contactPhone: (dto.contactPhone ?? dto.phone).trim(),
-                proofDocumentRef: dto.proofDocumentRef.trim(),
+                proofDocumentRef: asset.id,
               },
             },
           },
@@ -189,27 +203,32 @@ export class AuthService {
             company: true,
           },
         });
+        await tx.mediaAsset.create({ data: asset });
+        return created;
+      })
+      .catch(async (error: unknown) => {
+        await this.mediaService.discardProofDocument(asset);
+        this.handlePrismaConflict(error);
+        throw error;
       });
 
-      const tokens = await this.generateTokens({
-        id: user.id,
-        email: user.email,
-        role: user.role as Role,
-        companyId: user.company?.id,
-      });
+    const tokens = await this.generateTokens({
+      id: user.id,
+      email: user.email,
+      role: user.role as Role,
+      companyId: user.company?.id,
+    });
 
-      return {
-        user: this.sanitizeUser(user),
-        ...tokens,
-      };
-    } catch (error) {
-      this.handlePrismaConflict(error);
-      throw error;
-    }
+    return {
+      user: this.sanitizeUser(user),
+      ...tokens,
+    };
   }
 
   async login(dto: LoginDto) {
     const email = this.normalizeEmail(dto.email);
+    // Counted for unknown emails too, so a 429 doesn't reveal an account
+    this.loginAttemptsService.register(email);
 
     const user = await this.prisma.user.findUnique({
       where: { email },
@@ -237,6 +256,7 @@ export class AuthService {
     if (user.deletedAt) {
       throw new UnauthorizedException('This account has been deactivated');
     }
+    this.loginAttemptsService.clear(email);
 
     const companyId = user.company?.id ?? user.agent?.companyId;
     const tokens = await this.generateTokens({

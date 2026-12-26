@@ -1,16 +1,14 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { PaginatedResult } from '../../common/interfaces';
 import { createPaginatedResponse } from '../../common/utils/pagination.util';
 import { PrismaService } from '../../database/prisma.service';
-import {
-  ListingState,
-  Prisma,
-  VerificationState,
-} from '../../generated/prisma/client';
+import { Prisma, VerificationState } from '../../generated/prisma/client';
+import { PUBLISHED_LISTING_WHERE } from '../listings/published-listing';
 import {
   ConversationsQueryDto,
   MessagesQueryDto,
@@ -119,6 +117,7 @@ export class ChatService {
         id: dto.agentId,
         verificationState: VerificationState.APPROVED,
         user: { deletedAt: null },
+        company: { verificationState: VerificationState.APPROVED },
       },
       select: { id: true },
     });
@@ -127,40 +126,46 @@ export class ChatService {
       throw new NotFoundException('Agent not found');
     }
 
-    if (dto.listingId) {
-      const listing = await this.prisma.listing.findFirst({
-        where: {
-          id: dto.listingId,
-          state: ListingState.APPROVED,
-          deletedAt: null,
-        },
-        select: { agentId: true },
-      });
-
-      if (!listing) {
-        throw new NotFoundException('Listing not found');
-      }
-      if (listing.agentId !== agent.id) {
-        throw new BadRequestException(
-          'This listing is handled by a different agent',
-        );
-      }
-    }
-
-    const include = conversationInclude(buyerId);
-    const listingId = dto.listingId ?? null;
-
-    const existing = await this.prisma.conversation.findFirst({
-      where: { buyerId, agentId: agent.id, listingId },
-      include,
+    const listing = await this.prisma.listing.findFirst({
+      where: { ...PUBLISHED_LISTING_WHERE, id: dto.listingId },
+      select: { agentId: true },
     });
 
-    const conversation =
-      existing ??
-      (await this.prisma.conversation.create({
-        data: { buyerId, agentId: agent.id, listingId },
+    if (!listing) {
+      throw new NotFoundException('Listing not found');
+    }
+    if (listing.agentId !== agent.id) {
+      throw new BadRequestException(
+        'This listing is handled by a different agent',
+      );
+    }
+
+    const thread = { buyerId, agentId: agent.id, listingId: dto.listingId };
+    const include = conversationInclude(buyerId);
+    const findExisting = () =>
+      this.prisma.conversation.findUnique({
+        where: { buyerId_agentId_listingId: thread },
         include,
-      }));
+      });
+
+    let conversation = await findExisting();
+    if (!conversation) {
+      try {
+        conversation = await this.prisma.conversation.create({
+          data: thread,
+          include,
+        });
+      } catch (error) {
+        // A double click created the same thread a moment earlier
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2002'
+        ) {
+          conversation = await findExisting();
+        }
+        if (!conversation) throw error;
+      }
+    }
 
     return this.toConversationResponse(conversation);
   }
@@ -202,6 +207,9 @@ export class ChatService {
     participants: ConversationParticipants;
   }> {
     const participants = await this.getParticipants(conversationId, senderId);
+    if (senderId === participants.agentUserId) {
+      await this.assertApprovedAgent(senderId);
+    }
 
     const [message] = await this.prisma.$transaction([
       this.prisma.message.create({
@@ -264,6 +272,22 @@ export class ChatService {
       buyerUserId: conversation.buyerId,
       agentUserId: conversation.agent.userId,
     };
+  }
+
+  /** Only an APPROVED agent of an APPROVED company can chat (FR-004). */
+  private async assertApprovedAgent(userId: string): Promise<void> {
+    const agent = await this.prisma.agent.findFirst({
+      where: {
+        userId,
+        verificationState: VerificationState.APPROVED,
+        company: { verificationState: VerificationState.APPROVED },
+      },
+      select: { id: true },
+    });
+
+    if (!agent) {
+      throw new ForbiddenException('Only approved agents can send messages');
+    }
   }
 
   private toConversationResponse(

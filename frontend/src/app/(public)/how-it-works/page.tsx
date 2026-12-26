@@ -58,7 +58,7 @@ export default function HowItWorksPage() {
             </article>
           ))}
         </div>
-        <Link href="/register" className="btn btn-outline mt-6 rounded-xl">
+        <Link href="/register/company" className="btn btn-outline mt-6 rounded-xl">
           Register your agency
         </Link>
       </section>

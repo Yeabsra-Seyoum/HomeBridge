@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
 import type { AppModalProps } from './types';
@@ -20,6 +20,7 @@ export function AppModal({
   closeOnEscape = true,
 }: AppModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -62,6 +63,7 @@ export function AppModal({
       onClick={handleBackdropClick}
       onCancel={handleKeyDown}
       onClose={handleClose}
+      aria-labelledby={title ? titleId : undefined}
       className="modal"
     >
       <div
@@ -78,7 +80,7 @@ export function AppModal({
           <div className="relative border-b border-base-300 bg-base-200 px-6 py-4">
             <div className="pr-8">
               {title && (
-                <h3 className="text-lg font-semibold text-base-content">
+                <h3 id={titleId} className="text-lg font-semibold text-base-content">
                   {title}
                 </h3>
               )}

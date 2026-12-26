@@ -57,7 +57,7 @@ export default function ListingCard({
     if (status !== 'authed') {
       showToast('Sign in to save properties to your list.', 'info', 3500);
       await new Promise((r) => setTimeout(r, 600));
-      router.push(`/login?next=${encodeURIComponent(`/listings/${listing.id}`)}`);
+      router.push('/login');
       return;
     }
 

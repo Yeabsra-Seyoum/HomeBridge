@@ -163,8 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// Signs out, explains why, and sends the user to log in again, coming back
-// to the page they were on.
+// Signs out, explains why, and sends the user to log in again.
 function SessionExpiryHandler() {
   const { status, logout } = useAuthContext();
   const { showToast } = useToast();
@@ -178,10 +177,9 @@ function SessionExpiryHandler() {
       if (status !== 'authed' || handling.current) return;
       handling.current = true;
 
-      const next = `${window.location.pathname}${window.location.search}`;
       void logout().finally(() => {
         showToast('Your session ended. Log in again to continue.', 'info');
-        router.replace(`/login?next=${encodeURIComponent(next)}`);
+        router.replace('/login');
         handling.current = false;
       });
     };

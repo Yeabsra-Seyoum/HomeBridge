@@ -54,7 +54,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
 
   async function handleMessageAgent() {
     if (status !== 'authed') {
-      router.push(`/login?next=/listings/${listing.id}`);
+      router.push('/login');
       return;
     }
     if (user?.role !== 'BUYER' || !listing.agentId) {
@@ -72,7 +72,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
   function handleBookViewing() {
     if (status !== 'authed') {
       showToast('Sign in to book a viewing with the agent.', 'info', 3500);
-      router.push(`/login?next=/listings/${listing.id}`);
+      router.push('/login');
       return;
     }
     setBookingOpen(true);

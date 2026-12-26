@@ -200,7 +200,7 @@ export function ExploreClient({
             <strong className="text-base-content">Sign in</strong> to save homes, compare listings, and get personalised recommendations.
           </span>
           <Link
-            href="/login?next=/listings"
+            href="/login"
             className="btn btn-primary btn-sm shrink-0 rounded-lg text-xs font-semibold"
           >
             Sign in free

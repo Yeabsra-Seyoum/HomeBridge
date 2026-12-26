@@ -2,10 +2,10 @@
 
 import { Lock, Mail } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
-import { useAuthContext } from '@/providers/AuthProvider';
 import { login } from '../actions/auth';
+import { useFinishAuth } from '../hooks/useFinishAuth';
 import { loginSchema, type LoginValues } from '../schemas/login';
 import {
   GENERIC_ERROR,
@@ -17,8 +17,6 @@ import {
   focusFirstError,
   type FieldErrors,
 } from '../lib/form-errors';
-import { destinationAfterAuth } from '../lib/role-home';
-import { safeNext } from '../lib/safe-next';
 import { AuthField, PasswordField } from './AuthField';
 import { AuthShell } from './AuthShell';
 import { FormBanner } from './FormBanner';
@@ -31,15 +29,11 @@ const fieldId = (field: Field) => `login-${field}`;
 type Banner = Extract<AuthErrorView, { type: 'banner' }>;
 
 export function LoginForm() {
-  const router = useRouter();
-  const { reload } = useAuthContext();
+  const finishAuth = useFinishAuth();
   const searchParams = useSearchParams();
-  const next = safeNext(searchParams.get('next'));
   const registeredCompany = searchParams.get('registered') === 'company';
   const fromCompany =
-    registeredCompany ||
-    searchParams.get('from') === 'company' ||
-    Boolean(next?.startsWith('/company'));
+    registeredCompany || searchParams.get('from') === 'company';
 
   const [values, setValues] = useState<LoginValues>({
     email: searchParams.get('email') ?? '',
@@ -101,14 +95,7 @@ export function LoginForm() {
         fail(mapAuthError(result.error, 'sign-in'));
         return;
       }
-      await reload();
-      const targetNext =
-        next?.startsWith('/verification-status') &&
-        result.account.role !== 'COMPANY'
-          ? null
-          : next;
-      router.replace(destinationAfterAuth(result.account, targetNext));
-      router.refresh();
+      await finishAuth();
     } catch {
       setSubmitting(false);
       fail({ type: 'banner', kind: 'generic', message: GENERIC_ERROR });

@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { AppBox } from '@/components/Blocks/Box';
 import { AppButton } from '@/components/Blocks/Button';
 import { AppInput } from '@/components/Blocks/Input';
 import { AppSelect } from '@/components/Blocks/Selector/AppSelect';
 import { useToast } from '@/components/Blocks/ToastNotification';
+import { useHasHydrated } from '@/features/recommendations/lib/preferences-store';
 
 const STORAGE_KEY = 'homebridge:home-preferences';
 const AREAS = ['Bole', 'CMC', 'Old Airport', 'Kazanchis', 'Sarbet', 'Ayat', 'Summit', 'Lebu'];
@@ -37,12 +38,17 @@ function readSaved(): HomePreferences {
   } catch { return EMPTY; }
 }
 
+// The server renders an empty form; after hydration it remounts with the
+// preferences saved on this device.
 export default function HomePreferencesPanel() {
-  const [form, setForm] = useState<HomePreferences>(EMPTY);
+  const hydrated = useHasHydrated();
+  return <HomePreferencesForm key={hydrated ? 'saved' : 'empty'} initial={hydrated ? readSaved() : EMPTY} loaded={hydrated} />;
+}
+
+function HomePreferencesForm({ initial, loaded }: { initial: HomePreferences; loaded: boolean }) {
+  const [form, setForm] = useState<HomePreferences>(initial);
   const [areaToAdd, setAreaToAdd] = useState('');
-  const [loaded, setLoaded] = useState(false);
   const { showToast } = useToast();
-  useEffect(() => { setForm(readSaved()); setLoaded(true); }, []);
 
   function toggle(key: 'bedrooms' | 'mustHaves', value: string) {
     setForm((current) => ({ ...current, [key]: current[key].includes(value) ? current[key].filter((item) => item !== value) : [...current[key], value] }));

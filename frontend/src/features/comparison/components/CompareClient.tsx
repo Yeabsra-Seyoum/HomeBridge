@@ -269,7 +269,7 @@ export function CompareClient({ sharedIds }: { sharedIds: string[] }) {
                       type="button"
                       onClick={() => removeColumn(l.id)}
                       aria-label={`Remove ${l.title} from compare`}
-                      className="absolute right-0 top-0 rounded-full p-0.5 text-base-content/30 hover:bg-base-300 hover:text-base-content"
+                      className="absolute right-1 top-1 z-10 rounded-full bg-base-100 p-1.5 text-base-content shadow-sm hover:bg-base-300"
                     >
                       <X size={14} />
                     </button>

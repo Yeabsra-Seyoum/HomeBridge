@@ -183,15 +183,10 @@ export function PropertyCard({
               size="md"
               className={`${compare.added ? compareAddedClass : compareButtonClass} ${mobileActionClass}`}
               aria-pressed={compare.added}
-              disabled={!compare.added && compare.disabled}
               onClick={compare.onToggle}
             >
               <BarChart3 size={14} strokeWidth={1.75} />
-              {compare.added
-                ? 'Added'
-                : compare.disabled
-                  ? 'Compare full'
-                  : 'Compare'}
+              {compare.added ? 'Added' : 'Compare'}
             </AppButton>
           ) : (
 <AppButton

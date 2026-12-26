@@ -28,14 +28,12 @@ export default function ListingCard({
   match,
   mobileList = false,
   mobileCompact = false,
-  onCompareToggle,
 }: {
   listing: ListingCardData;
   // Shown on the For You page: match score badge and the reasons it matched.
   match?: ListingMatch;
   mobileList?: boolean;
   mobileCompact?: boolean;
-  onCompareToggle?: () => void;
 }) {
   const router = useRouter();
   const compared = useIsCompared(listing.id);
@@ -45,6 +43,14 @@ export default function ListingCard({
   const saved = useSavedIds(isBuyer ? user.id : null).includes(listing.id);
   const { showToast } = useToast();
   const image = listing.images.find((imageUrl) => imageUrl);
+
+  function handleCompareToggle() {
+    if (!compared && comparisonFull) {
+      showToast('You can compare up to 4 homes at a time.', 'warning');
+      return;
+    }
+    toggleComparedProperty(listing.id);
+  }
 
   async function handleFavoriteToggle() {
     // Guest: show a friendly prompt then redirect to login.
@@ -79,8 +85,7 @@ export default function ListingCard({
       }}
       compare={{
         added: compared,
-        disabled: comparisonFull && !compared,
-        onToggle: onCompareToggle ?? (() => toggleComparedProperty(listing.id)),
+        onToggle: handleCompareToggle,
       }}
       // Saving is for buyers; guests are asked to sign in first.
       favorite={

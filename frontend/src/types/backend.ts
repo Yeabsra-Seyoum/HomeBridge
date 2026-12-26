@@ -247,7 +247,10 @@ export type BackendAuditLog = {
   entityId: string;
   action: string;
   actorId: string | null;
-  createdAt: string;
+  previousStatus: string | null;
+  newStatus: string | null;
+  reason: string | null;
+  occurredAt: string;
   actor: { id: string; fullName: string; email: string; role: string } | null;
 };
 

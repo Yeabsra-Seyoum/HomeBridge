@@ -3,8 +3,6 @@
  * Every field is optional; unset means "no filter".
  */
 export interface ListingQueryDto {
-  /** "buy" | "rent" */
-  type?: string;
   /** Free-text area / neighbourhood search */
   area?: string;
   /** Minimum bedrooms (0 = studio) */

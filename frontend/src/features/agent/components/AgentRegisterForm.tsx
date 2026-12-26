@@ -614,7 +614,7 @@ function RequestSent({ company }: { company?: ApprovedCompany }) {
           href={ROLE_HOME.AGENT}
           className="btn btn-primary mt-7 h-11 rounded-lg px-6 text-sm font-semibold shadow-none"
         >
-          Go to my dashboard
+          See my verification status
         </Link>
       </div>
     </AuthShell>

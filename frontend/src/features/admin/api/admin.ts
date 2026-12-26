@@ -6,7 +6,14 @@ import type {
   BackendListing,
   BackendPaginated,
 } from '@/types/backend';
+import { listingImageUrl } from '@/features/listings/api/mappers';
+import {
+  finishingLabel,
+  propertyTypeLabel,
+} from '@/features/listings/types/options';
 import { getServerToken, serverGetPage } from '@/lib/server/api';
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export type AdminCompanyRow = {
   id: string;
@@ -23,6 +30,8 @@ export type AdminCompanyRow = {
   ownerEmail: string;
   agentsCount: number;
   listingsCount: number;
+  /** null when the company has no uploaded document (demo companies) */
+  proofDocumentId: string | null;
 };
 
 export type AdminListingRow = {
@@ -37,6 +46,15 @@ export type AdminListingRow = {
   state: 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED';
   rejectionReason: string | null;
   createdAt: string;
+  description: string;
+  propertyType: string;
+  finishingLevel: string;
+  bedrooms: number;
+  bathrooms: number;
+  sizeM2: number;
+  pricePerM2: number;
+  paymentTerms: string;
+  images: string[];
 };
 
 export type AdminAuditRow = {
@@ -46,6 +64,7 @@ export type AdminAuditRow = {
   action: string;
   actorName: string;
   actorEmail: string;
+  reason: string | null;
   createdAt: string;
 };
 
@@ -74,6 +93,9 @@ export async function getAdminCompanies(
     ownerEmail: company.user?.email ?? '',
     agentsCount: company._count?.agents ?? 0,
     listingsCount: company._count?.listings ?? 0,
+    proofDocumentId: UUID.test(company.proofDocumentRef)
+      ? company.proofDocumentRef
+      : null,
   }));
 }
 
@@ -99,6 +121,17 @@ export async function getAdminListings(
     state: listing.state ?? 'PENDING_REVIEW',
     rejectionReason: listing.rejectionReason ?? null,
     createdAt: listing.createdAt,
+    description: listing.description,
+    propertyType: propertyTypeLabel(listing.propertyType),
+    finishingLevel: finishingLabel(listing.finishingLevel),
+    bedrooms: listing.bedrooms,
+    bathrooms: listing.bathrooms,
+    sizeM2: Number(listing.sizeM2),
+    pricePerM2: Number(listing.pricePerM2),
+    paymentTerms: listing.paymentTerms,
+    images: (listing.images ?? [])
+      .map((image) => listingImageUrl(image.fileRef))
+      .filter((url): url is string => Boolean(url)),
   }));
 }
 
@@ -116,6 +149,7 @@ export async function getAdminAuditLogs(): Promise<AdminAuditRow[]> {
     action: entry.action,
     actorName: entry.actor?.fullName ?? 'System',
     actorEmail: entry.actor?.email ?? '',
-    createdAt: entry.createdAt,
+    reason: entry.reason,
+    createdAt: entry.occurredAt,
   }));
 }

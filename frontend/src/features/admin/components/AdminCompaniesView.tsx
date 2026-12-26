@@ -213,6 +213,31 @@ export function AdminCompaniesView({ companies }: { companies: AdminCompanyRow[]
                     <dd className="truncate text-right">{company.contactEmail}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
+                    <dt className="text-base-content/55">Phone</dt>
+                    <dd className="truncate text-right">{company.contactPhone}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-base-content/55">Address</dt>
+                    <dd className="text-right">{company.address}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-base-content/55">Proof of registration</dt>
+                    <dd className="text-right">
+                      {company.proofDocumentId ? (
+                        <a
+                          href={`/api/documents/${company.proofDocumentId}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-primary hover:underline"
+                        >
+                          Open document
+                        </a>
+                      ) : (
+                        'Not uploaded'
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
                     <dt className="text-base-content/55">Agents · Listings</dt>
                     <dd className="text-right">
                       {company.agentsCount} · {company.listingsCount}

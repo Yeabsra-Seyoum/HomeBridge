@@ -20,12 +20,6 @@ export function ActiveFilters({
 }: ActiveFiltersProps) {
   const chips: Array<{ label: string; onRemove: () => void }> = [];
 
-  if (query.type)
-    chips.push({
-      label: query.type === 'buy' ? 'For Sale' : 'For Rent',
-      onRemove: () => onChange({ type: undefined }),
-    });
-
   if (query.area)
     chips.push({
       label: query.area,

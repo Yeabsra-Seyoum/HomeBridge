@@ -26,7 +26,7 @@ export function AdminAuditLogView({ entries }: { entries: AdminAuditRow[] }) {
     const q = search.trim().toLowerCase();
     if (!q) return entries;
     return entries.filter((entry) =>
-      `${entry.entityType} ${entry.action} ${entry.actorName} ${entry.actorEmail}`
+      `${entry.entityType} ${entry.action} ${entry.actorName} ${entry.actorEmail} ${entry.reason ?? ''}`
         .toLowerCase()
         .includes(q),
     );
@@ -56,9 +56,14 @@ export function AdminAuditLogView({ entries }: { entries: AdminAuditRow[] }) {
       key: 'action',
       title: 'Action',
       render: (row) => (
-        <span className="whitespace-nowrap rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-          {row.action}
-        </span>
+        <div className="max-w-[280px]">
+          <span className="whitespace-nowrap rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+            {row.action}
+          </span>
+          {row.reason ? (
+            <p className="mt-1.5 text-xs text-base-content/60">{row.reason}</p>
+          ) : null}
+        </div>
       ),
     },
     {

@@ -1,156 +1,112 @@
-// Conversation data for the messages workspace, backed by the chat REST API
-// (GET /chat/conversations, GET /chat/conversations/:id/messages). Real-time
-// delivery over Socket.IO is a later step; polling/refresh covers the page.
+// Server-side loaders for the messages workspace: the signed-in user, their
+// conversations and one page of a thread. Live updates arrive over Socket.IO
+// (see hooks/useChat).
 import type {
   BackendConversation,
   BackendMessage,
   BackendPaginated,
 } from '@/types/backend';
-import { getServerToken, serverGet, serverGetPage } from '@/lib/server/api';
-import type { BackendResult } from '@/lib/server/api';
+import { getServerToken } from '@/lib/server/api';
 import { backendFetch } from '@/features/auth/server/backend';
-import { AUTH_API_URL } from '@/features/auth/server/backend';
+import {
+  toChatMessage,
+  type ChatMessage,
+  type Conversation,
+} from '../lib/thread';
 
-// The props MessagesWorkspace renders.
-export type WorkspaceConversation = {
-  id: string;
-  name: string;
-  initials: string;
-  color: string;
-  online: boolean;
-  property: string;
-  location: string;
-  preview: string;
-  time: string;
-  unread?: boolean;
-  archived?: boolean;
+export type Viewer = { id: string; isAgent: boolean };
+export type MessagePage = { messages: ChatMessage[]; hasOlder: boolean };
+export type ChatWorkspaceData = {
+  viewer: Viewer;
+  conversations: Conversation[];
+  selectedId: string | null;
+  thread: MessagePage | null;
 };
 
-export type WorkspaceMessage = {
-  id: string | number;
-  sender: 'buyer' | 'agent';
-  text: string;
-  time: string;
-};
-
-const COLORS = [
-  'bg-success',
-  'bg-warning',
-  'bg-secondary',
-  'bg-error',
-  'bg-info',
-];
+const MESSAGES_PER_PAGE = 50;
 
 function initialsOf(name: string) {
   return name
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
+    .map((part) => part[0].toUpperCase())
     .join('');
 }
 
-function timeOf(iso: string) {
-  return new Intl.DateTimeFormat('en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
-}
-
-export type ChatWorkspaceData = {
-  conversations: WorkspaceConversation[];
-  messages: WorkspaceMessage[];
-  initialConversationId: string | null;
-};
-
-// The signed-in user's id, so message bubbles can be attributed to the
-// right side of the thread.
-export async function getViewerId(): Promise<string | null> {
+async function authedGet<T>(
+  path: string,
+  query?: Record<string, string | number>,
+): Promise<T> {
   const token = await getServerToken();
-  if (!token) return null;
-  const me = await backendFetch<{ id: string }>('auth/me', { token });
-  return me.ok ? me.data.id : null;
-}
-
-export async function getChatWorkspaceData(): Promise<ChatWorkspaceData> {
-  const token = await getServerToken();
-  if (!token) {
-    return { conversations: [], messages: [], initialConversationId: null };
-  }
-  const me = await backendFetch<{ id: string; role: string }>('auth/me', {
-    token,
+  const result = await backendFetch<T>(path, {
+    token: token ?? undefined,
+    query,
   });
-  const viewerId = me.ok ? me.data.id : null;
-  const viewerRole = me.ok ? me.data.role : null;
-  const page = await serverGetPage<BackendConversation>(
-    'chat/conversations',
-    { page: 1, limit: 50 },
-    token,
-  );
-  const conversations: WorkspaceConversation[] = page.items.map(
-    (conversation, index) => ({
-      id: conversation.id,
-      // The buyer always sees the agent as the counterpart, and vice versa.
-      name:
-        viewerRole === 'AGENT'
-          ? (conversation.buyer?.fullName ?? 'Buyer')
-          : (conversation.agent?.fullName ?? 'Agent'),
-      initials: initialsOf(
-        viewerRole === 'AGENT'
-          ? (conversation.buyer?.fullName ?? 'B')
-          : (conversation.agent?.fullName ?? 'A'),
-      ),
-      color: COLORS[index % COLORS.length],
-      online: false,
-      property: conversation.listing?.title ?? 'HomeBridge property',
-      location: 'Addis Ababa',
-      preview: conversation.lastMessage?.body ?? 'No messages yet',
-      time: timeOf(conversation.lastMessage?.sentAt ?? conversation.updatedAt),
-      unread: conversation.unreadCount > 0,
-    }),
-  );
-  const selectedId = conversations[0]?.id ?? null;
-  let messages: WorkspaceMessage[] = [];
-  if (selectedId) {
-    const messagePage = await serverGetPage<BackendMessage>(
-      `chat/conversations/${selectedId}/messages`,
-      { page: 1, limit: 50 },
-      token,
-    );
-    messages = messagePage.items
-      .slice()
-      .reverse()
-      .map((message) => ({
-        id: message.id,
-        sender:
-          viewerId && message.senderId === viewerId ? 'buyer' : 'agent',
-        text: message.body,
-        time: timeOf(message.sentAt),
-      }));
-  }
-  return { conversations, messages, initialConversationId: selectedId };
+  // Shown by the route's error page: an outage must not look like an empty
+  // inbox.
+  if (!result.ok) throw new Error(`${path} failed (${result.status})`);
+  return result.data;
 }
 
-// Loads one conversation's messages after the user switches threads.
-export async function getConversationMessages(
-  conversationId: string,
-): Promise<WorkspaceMessage[]> {
-  const token = await getServerToken();
-  if (!token) return [];
-  const me = await backendFetch<{ id: string }>('auth/me', { token });
-  const viewerId = me.ok ? me.data.id : null;
-  const page = await serverGetPage<BackendMessage>(
-    `chat/conversations/${conversationId}/messages`,
-    { page: 1, limit: 50 },
-    token,
+async function getViewer(): Promise<Viewer> {
+  const me = await authedGet<{ id: string; role: string }>('auth/me');
+  return { id: me.id, isAgent: me.role === 'AGENT' };
+}
+
+export async function getConversations(
+  viewer?: Viewer,
+): Promise<Conversation[]> {
+  const { isAgent } = viewer ?? (await getViewer());
+  const page = await authedGet<BackendPaginated<BackendConversation>>(
+    'chat/conversations',
+    { page: 1, limit: 100 },
   );
-  return page.items
-    .slice()
-    .reverse()
-    .map((message) => ({
-      id: message.id,
-      sender: viewerId && message.senderId === viewerId ? 'buyer' : 'agent',
-      text: message.body,
-      time: timeOf(message.sentAt),
-    }));
+  return page.items.map((conversation) => {
+    // Each side sees the other as the counterpart.
+    const { fullName } = isAgent ? conversation.buyer : conversation.agent;
+    return {
+      id: conversation.id,
+      name: fullName,
+      initials: initialsOf(fullName),
+      listing: conversation.listing,
+      preview: conversation.lastMessage?.body ?? null,
+      lastAt: conversation.lastMessage?.sentAt ?? conversation.updatedAt,
+      unread: conversation.unreadCount,
+    };
+  });
+}
+
+/** The newest messages, or the ones before a given time, oldest first. */
+export async function getMessages(
+  conversationId: string,
+  viewerId: string,
+  before?: string,
+): Promise<MessagePage> {
+  const page = await authedGet<BackendPaginated<BackendMessage>>(
+    `chat/conversations/${encodeURIComponent(conversationId)}/messages`,
+    { page: 1, limit: MESSAGES_PER_PAGE, ...(before && { before }) },
+  );
+  return {
+    messages: page.items
+      .map((message) => toChatMessage(message, viewerId))
+      .reverse(),
+    hasOlder: page.hasNextPage,
+  };
+}
+
+/** `wantedId` comes from ?c=, e.g. after "Message agent" on a listing. */
+export async function getChatWorkspaceData(
+  wantedId?: string,
+): Promise<ChatWorkspaceData> {
+  const viewer = await getViewer();
+  const conversations = await getConversations(viewer);
+  const selectedId =
+    conversations.find((item) => item.id === wantedId)?.id ?? null;
+  return {
+    viewer,
+    conversations,
+    selectedId,
+    thread: selectedId ? await getMessages(selectedId, viewer.id) : null,
+  };
 }

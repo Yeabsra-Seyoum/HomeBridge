@@ -1,232 +1,556 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
-  ArrowLeft, BadgeCheck, CalendarDays, Check, CheckCheck, FileSignature, MoreHorizontal,
-  MessageCircle, MessagesSquare, Paperclip, Phone, Send, SlidersHorizontal, WifiOff,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  Check,
+  CheckCheck,
+  Clock,
+  Home,
+  MessageCircle,
+  MessagesSquare,
+  Search,
+  Send,
+  WifiOff,
 } from 'lucide-react';
-import { AppButton } from '@/components/Blocks/Button/AppButton';
 import { AppAvatar } from '@/components/Blocks/Avatar';
+import { AppButton } from '@/components/Blocks/Button/AppButton';
 import { AppEmptyState } from '@/components/Blocks/EmptyState';
 import { AppInput } from '@/components/Blocks/Input/AppInput';
-import { AppBadge } from '@/components/Blocks/Badge';
-import { AppStatusTimeline, type StatusTimelineStep } from '@/components/Blocks/StatusTimeline';
-import type { ContractSummary } from '@/features/contracts/types/contract';
-import { getContractTimeline, getContractView } from '@/features/contracts/utils/contract-view';
-import { formatMoney } from '@/lib/format';
+import type { ChatWorkspaceData } from '../api/chat';
+import { useChat, type Thread } from '../hooks/useChat';
+import {
+  dayLabel,
+  formatTime,
+  listTime,
+  MAX_MESSAGE_LENGTH,
+  type ChatMessage,
+  type Conversation,
+} from '../lib/thread';
 
-const PROPERTY_IMAGE = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=900&q=80&auto=format&fit=crop';
-const EMPTY_MESSAGES_BY_CONVERSATION: Record<string, ChatMessage[]> = {};
-type InboxFilter = 'All' | 'Unread 2' | 'Archived';
-export type MessageConversation = { id: string; name: string; initials: string; color: string; online: boolean; property: string; location: string; preview: string; time: string; unread?: boolean; archived?: boolean };
-type InboxItem = MessageConversation;
-export type ChatMessage = { id: string | number; sender: 'buyer' | 'agent'; text: string; time: string };
-const PREVIEW_CONVERSATIONS: MessageConversation[] = [
-  { id: 'dawit', name: 'Dawit Bekele', initials: 'DB', color: 'bg-success', online: true, property: 'Modern 3-Bedroom Apartment', location: 'Bole, Bole Atlas', preview: 'Contract sent · Review & sign', time: '14:05', unread: true },
-  { id: 'meron', name: 'Meron Alemu', initials: 'MA', color: 'bg-warning', online: true, property: 'Studio', location: 'Kazanchis', preview: 'Sure, the studio is still free', time: '11:30', unread: true },
-  { id: 'yonas', name: 'Yonas Girma', initials: 'YG', color: 'bg-secondary', online: false, property: 'Villa', location: 'CMC', preview: 'Thanks for visiting!', time: 'Mon' },
-  { id: 'hana', name: 'Hana Tadesse', initials: 'HT', color: 'bg-error', online: false, property: '2-Bed', location: 'Sarbet', preview: 'You: What about parking?', time: 'Sun' },
-  { id: 'bereket', name: 'Bereket Kassa', initials: 'BK', color: 'bg-info', online: false, property: 'Condo', location: 'Ayat', preview: 'The price includes...', time: '2 Dec', archived: true },
+const BUYER_QUICK_REPLIES = [
+  'Is the price negotiable?',
+  'Can I see more photos?',
+  'Can we arrange a viewing?',
 ];
-const QUICK_REPLIES = ['Is the price negotiable?', 'Can I see more photos?', 'Book another viewing'];
-const DEAL_STEPS = ['Message sent', 'Viewing completed', 'Contract signed', 'Deposit paid', 'Keys handed over'];
 
 export default function MessagesWorkspace({
-  contract = null,
-  conversations: conversationData = PREVIEW_CONVERSATIONS,
-  messagesByConversation = EMPTY_MESSAGES_BY_CONVERSATION,
-  initialConversationId = null,
-  online = true,
-  loadMessages,
-  onSend,
+  initial,
 }: {
-  contract?: ContractSummary | null;
-  conversations?: MessageConversation[];
-  messagesByConversation?: Record<string, ChatMessage[]>;
-  initialConversationId?: string | null;
-  online?: boolean;
-  // Server-backed extensions: fetching another thread and persisting a send.
-  loadMessages?: (conversationId: string) => Promise<ChatMessage[]>;
-  onSend?: (conversationId: string, text: string) => Promise<{ ok: boolean; message?: string }>;
-} = {}) {
-  const [selectedId, setSelectedId] = useState<string | null>(initialConversationId);
-  const [filter, setFilter] = useState<InboxFilter>('All');
-  const [search, setSearch] = useState('');
-  const [draft, setDraft] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>(
-    initialConversationId ? (messagesByConversation[initialConversationId] ?? []) : [],
-  );
-  const [viewingAccepted, setViewingAccepted] = useState(false);
-  const selected = conversationData.find((item) => item.id === selectedId) ?? null;
+  initial: ChatWorkspaceData;
+}) {
+  const chat = useChat(initial);
+  const { isAgent } = initial.viewer;
+  const { selected, thread } = chat;
+  const isOpen = Boolean(selected);
+
+  // On phones an open conversation covers the whole screen.
   useEffect(() => {
     const mobile = window.matchMedia('(max-width: 767px)');
-    const syncMobileChatLayout = () => {
-      document.body.classList.toggle('mobile-chat-open', Boolean(selected) && mobile.matches);
-    };
-    syncMobileChatLayout();
-    mobile.addEventListener('change', syncMobileChatLayout);
+    const sync = () =>
+      document.body.classList.toggle(
+        'mobile-chat-open',
+        isOpen && mobile.matches,
+      );
+    sync();
+    mobile.addEventListener('change', sync);
     return () => {
-      mobile.removeEventListener('change', syncMobileChatLayout);
+      mobile.removeEventListener('change', sync);
       document.body.classList.remove('mobile-chat-open');
     };
-  }, [selected]);
-  const conversations = useMemo(() => conversationData.filter((item) => {
-    const matchesFilter = filter === 'All' || (filter === 'Unread 2' ? item.unread : item.archived);
-    return matchesFilter && `${item.name} ${item.property} ${item.location}`.toLowerCase().includes(search.toLowerCase());
-  }), [conversationData, filter, search]);
+  }, [isOpen]);
 
-  function selectConversation(item: InboxItem) {
-    setSelectedId(item.id);
-    const cached = messagesByConversation[item.id];
-    if (cached) {
-      setMessages(cached);
-      return;
-    }
-    setMessages([]);
-    if (loadMessages) {
-      void loadMessages(item.id).then((loaded) => setMessages(loaded));
-    }
-  }
-  function sendMessage(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const value = draft.trim();
-    if (!value || !selected) return;
-    const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date());
-    setMessages((current) => [...current, { id: Date.now(), sender: 'buyer', text: value, time }]);
-    setDraft('');
-    if (onSend) {
-      void onSend(selected.id, value).then((result) => {
-        if (!result?.ok) window.dispatchEvent(new CustomEvent('homebridge:chat-send-failed', { detail: result?.message }));
-      });
-    }
-  }
-
-  return <main className={`mx-auto min-h-[calc(100vh-5rem)] w-full max-w-[1500px] px-3 pb-3 pt-0 sm:px-5 sm:pb-5 sm:pt-1 max-[767px]:px-0 max-[767px]:pb-0 ${selected ? 'max-[767px]:fixed max-[767px]:inset-0 max-[767px]:z-[60] max-[767px]:h-[100dvh] max-[767px]:min-h-0 max-[767px]:w-full max-[767px]:max-w-none max-[767px]:bg-base-100' : 'max-[767px]:h-[calc(100dvh-146px)] max-[767px]:min-h-[440px]'}`}>
-    <div className="grid min-h-[680px] overflow-hidden rounded-2xl border border-base-content/10 bg-base-100 shadow-sm lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)_230px] max-[767px]:h-full max-[767px]:min-h-0 max-[767px]:grid-cols-1 max-[767px]:rounded-none max-[767px]:border-x-0 max-[767px]:shadow-none">
-      <InboxPanel className={selected ? 'max-[767px]:hidden' : ''} items={conversations} selectedId={selectedId ?? ''} filter={filter} search={search} onFilter={setFilter} onSearch={setSearch} onSelect={selectConversation} empty={conversationData.length === 0} />
-      {conversationData.length === 0 ? <section className="flex min-h-[640px] items-center justify-center border-t border-base-content/10 lg:border-l lg:border-t-0 xl:col-span-2 max-[767px]:hidden"><AppEmptyState icon={<MessageCircle size={22} />} title="No messages yet" description="When you message an agent from a listing, the conversation appears here." action={<AppButton href="/listings" variant="primary" size="sm">Explore homes</AppButton>} className="w-full" /></section>
-        : !selected ? <section className="flex min-h-[640px] items-center justify-center border-t border-base-content/10 lg:border-l lg:border-t-0 xl:col-span-2 max-[767px]:hidden"><AppEmptyState icon={<MessagesSquare size={22} />} title="Select a conversation" description="Pick a conversation on the left to read and reply." className="w-full" /></section>
-          : <>
-            <section aria-label={`Conversation with ${selected.name}`} className="flex min-h-[640px] min-w-0 flex-col border-t border-base-content/10 lg:border-l lg:border-t-0 max-[767px]:h-full max-[767px]:min-h-0 max-[767px]:border-t-0">
-              <ConversationHeader item={selected} onBack={() => setSelectedId(null)} />
-              {!online && <div role="status" className="flex items-center gap-2 border-b border-warning/30 bg-warning/10 px-4 py-2 text-[10px] text-warning"><WifiOff size={13} />Reconnecting… messages you send will go out when you&apos;re back online.</div>}
-              <div className="flex-1 space-y-3 overflow-y-auto bg-base-200/60 px-4 py-4 sm:px-5">
-                <div className="mx-auto mb-3 w-fit rounded-md bg-base-200 px-2 py-1 text-[10px] font-medium text-base-content/60">Today</div>
-                <PropertyContextCard title={selected.property} />
-                {messages.map((message) => <MessageBubble key={message.id} message={message} />)}
-                {selected.id === 'dawit' && <>
-                  <ViewingRequest accepted={viewingAccepted} onAccept={() => setViewingAccepted(true)} onSuggest={() => setDraft('Could we find another time for the viewing?')} />
-                  {contract && <ContractMessage contract={contract} />}
-                </>}
-              </div>
-              <Composer value={draft} onChange={setDraft} onSend={sendMessage} />
-            </section>
-            <DealProgressPanel item={selected} contract={selected.id === 'dawit' ? contract : null} className="border-t border-base-content/10 lg:col-span-2 xl:col-span-1 xl:border-l xl:border-t-0 max-[767px]:hidden" />
-          </>}
-    </div>
-  </main>;
-}
-
-function InboxPanel({ items, selectedId, filter, search, onFilter, onSearch, onSelect, empty, className = '' }: {
-  items: InboxItem[]; selectedId: string; filter: InboxFilter; search: string;
-  empty: boolean;
-  className?: string;
-  onFilter: (filter: InboxFilter) => void; onSearch: (search: string) => void; onSelect: (item: InboxItem) => void;
-}) {
-  const filters: InboxFilter[] = ['All', 'Unread 2', 'Archived'];
-  return <aside className={`flex min-h-0 min-w-0 flex-col border-b border-base-content/10 bg-base-100 lg:border-b-0 ${className}`}>
-    <div className="border-b border-base-content/5 p-4"><h1 className="text-sm font-bold text-base-content">Messages</h1>
-      <div className="relative mt-2"><AppInput block size="sm" value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Search conversations" aria-label="Search conversations" className="!pl-8" /><SlidersHorizontal size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-base-content/50" /></div>
-      <div className="mt-2.5 flex gap-1.5">{filters.map((item) => <button key={item} type="button" onClick={() => onFilter(item)} aria-pressed={filter === item} className={`rounded-full border px-2.5 py-1 text-[10px] font-medium transition ${filter === item ? 'border-primary bg-primary/10 text-primary' : 'border-base-content/10 text-base-content/70 hover:bg-base-200'}`}>{item}</button>)}</div>
-    </div>
-    <nav aria-label="Conversations" className="max-h-[360px] flex-1 overflow-y-auto lg:max-h-[calc(100vh-190px)] max-[767px]:max-h-none">
-      {items.map((item) => <button key={item.id} type="button" onClick={() => onSelect(item)} className={`flex w-full gap-2.5 border-b border-base-content/5 px-3 py-3 text-left transition ${selectedId === item.id ? 'border-l-2 border-l-primary bg-primary/5' : 'border-l-2 border-l-transparent hover:bg-base-200'}`}>
-        <AppAvatar name={item.name} initials={item.initials} online={item.online} size="sm" className={item.color} />
-        <span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-1"><span className={`truncate text-[11px] ${item.unread ? 'font-bold text-base-content' : 'font-semibold text-base-content/90'}`}>{item.name}</span><span className="shrink-0 text-[9px] text-base-content/50">{item.time}</span></span>
-          <span className="block truncate text-[9px] text-base-content/60">{item.property} · {item.location}</span><span className="mt-0.5 block truncate text-[10px] text-base-content/70">{item.preview}</span></span>
-        {item.unread && <span aria-label="Unread" className="mt-7 size-1.5 shrink-0 rounded-full bg-primary" />}
-      </button>)}
-      {items.length === 0 && !empty && <p className="p-5 text-center text-xs text-base-content/60">No conversations found.</p>}
-      {items.length === 0 && empty && <div className="hidden min-h-[280px] place-items-center p-6 max-[767px]:grid"><AppEmptyState icon={<MessageCircle size={22} />} title="No messages yet" description="When you message an agent from a listing, the conversation appears here." action={<AppButton href="/listings" variant="primary" size="sm">Explore homes</AppButton>} /></div>}
-    </nav>
-  </aside>;
-}
-
-function ConversationHeader({ item, onBack }: { item: InboxItem; onBack: () => void }) {
-  return <header className="flex h-[54px] shrink-0 items-center justify-between border-b border-base-content/10 bg-base-100 px-3.5 sm:px-4">
-    <button type="button" aria-label="Back to conversations" onClick={onBack} className="mr-1 grid size-8 shrink-0 place-items-center rounded-full text-base-content hover:bg-base-200 md:hidden"><ArrowLeft size={18} /></button>
-    <div className="flex min-w-0 items-center gap-2.5"><AppAvatar name={item.name} initials={item.initials} online={item.online} size="sm" className={item.color} /><div className="min-w-0"><p className="flex items-center gap-1 truncate text-[11px] font-bold text-base-content">{item.name}<BadgeCheck size={12} className="shrink-0 text-primary" /></p><p className={`flex items-center gap-1 text-[9px] ${item.online ? 'text-success' : 'text-base-content/50'}`}>{item.online ? 'Online' : 'Offline'} · Addis Homes</p></div></div>
-    <div className="flex gap-1.5"><button type="button" aria-label="Call" className="grid size-7 place-items-center rounded-full border border-base-content/10 text-base-content/70 hover:bg-base-200"><Phone size={13} /></button><button type="button" aria-label="More conversation options" className="grid size-7 place-items-center rounded-full border border-base-content/10 text-base-content/70 hover:bg-base-200"><MoreHorizontal size={15} /></button></div>
-  </header>;
-}
-
-function PropertyContextCard({ title }: { title: string }) {
-  return <article className="mx-auto flex w-fit max-w-full items-center gap-2 rounded-lg border border-base-content/10 bg-base-100 p-1.5 pr-3 shadow-sm"><div className="relative size-7 overflow-hidden rounded-md bg-base-200"><Image src={PROPERTY_IMAGE} alt="" fill sizes="28px" unoptimized className="object-cover" /></div><p className="truncate text-[10px] text-base-content/80">About <strong className="font-semibold text-base-content">{title}</strong></p></article>;
-}
-
-function MessageBubble({ message }: { message: ChatMessage }) {
-  const buyer = message.sender === 'buyer';
-  return <div className={`flex ${buyer ? 'justify-end' : 'justify-start'}`}><article className={`max-w-[88%] rounded-xl px-3 py-2 ${buyer ? 'rounded-br-sm bg-primary text-primary-content' : 'rounded-bl-sm border border-base-content/10 bg-base-100 text-base-content/90'}`}><p className="text-[11px] leading-[1.55]">{message.text}</p><p className={`mt-1 flex items-center justify-end gap-1 text-[8px] ${buyer ? 'text-primary-content/80' : 'text-base-content/50'}`}>{message.time}{buyer && <CheckCheck size={10} />}</p></article></div>;
-}
-
-function ViewingRequest({ accepted, onAccept, onSuggest }: { accepted: boolean; onAccept: () => void; onSuggest: () => void }) {
-  return <article className="w-fit max-w-[92%] rounded-xl border-l-2 border-primary bg-base-100 p-3 shadow-sm ring-1 ring-base-content/10">
-    <p className="flex items-center gap-1.5 text-[10px] font-semibold text-primary"><CalendarDays size={12} />Viewing request</p>
-    <p className="mt-1 text-[11px] font-bold text-base-content">Saturday, 6 Dec · 10:00</p><p className="text-[9px] text-base-content/60">Bole Atlas, Building B, 7th floor</p>
-    {accepted ? <span className="mt-1.5 inline-flex items-center gap-1 rounded bg-success/10 px-2 py-1 text-[9px] font-semibold text-success"><Check size={10} />Accepted</span> : <div className="mt-2 flex gap-1.5"><AppButton size="sm" variant="primary" className="!h-7 !min-h-0 !px-2 text-[9px]" onClick={onAccept}>Accept</AppButton><AppButton size="sm" variant="secondary" className="!h-7 !min-h-0 !px-2 text-[9px]" onClick={onSuggest}>Suggest a time</AppButton></div>}
-  </article>;
-}
-
-function ContractMessage({ contract }: { contract: ContractSummary }) {
-  return <article className="w-fit max-w-[92%] rounded-xl border-l-2 border-warning bg-base-100 p-3 shadow-sm ring-1 ring-base-content/10">
-    <p className="flex items-center gap-1.5 text-[10px] font-semibold text-warning"><FileSignature size={12} />Contract · {contract.state === 'AWAITING_SIGNATURES' && !contract.buyerHasSigned ? 'awaiting your signature' : contract.state === 'DRAFT' ? 'being prepared' : 'ready to view'}</p>
-    <p className="mt-1 text-[11px] font-bold text-base-content">Sale price {formatMoney(contract.agreedPrice, contract.currency)}</p>
-    <Link href={`/contracts/${contract.id}`} className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2.5 py-1.5 text-[10px] font-semibold text-primary hover:bg-primary/15"><FileSignature size={12} />Review &amp; sign</Link>
-  </article>;
-}
-
-function Composer({ value, onChange, onSend }: { value: string; onChange: (value: string) => void; onSend: (event: FormEvent<HTMLFormElement>) => void }) {
-  return <div className="shrink-0 border-t border-base-content/10 bg-base-100 p-3 sm:px-4">
-    <div className="mb-2 flex gap-1.5 overflow-x-auto">{QUICK_REPLIES.map((reply) => <button key={reply} type="button" onClick={() => onChange(reply)} className="shrink-0 rounded-full border border-base-content/10 px-2.5 py-1 text-[9px] text-base-content/80 hover:border-primary/40 hover:bg-primary/10">{reply}</button>)}</div>
-    <form onSubmit={onSend} className="flex items-center gap-2 rounded-lg border border-base-content/15 bg-base-100 p-1.5 pl-2.5 focus-within:border-primary">
-      <button type="button" aria-label="Attach a file" className="text-base-content/60 hover:text-primary"><Paperclip size={15} /></button>
-      <AppInput variant="ghost" size="sm" value={value} onChange={(event) => onChange(event.target.value)} placeholder="Write a message…" aria-label="Write a message" className="!h-8 min-w-0 flex-1 !border-0 !outline-none !ring-0 !px-1 !shadow-none focus:!border-0 focus:!outline-none focus:!ring-0" />
-      <AppButton variant="primary" size="sm" className="!h-7 !min-h-0 !w-7 !px-0" aria-label="Send message"><Send size={13} /></AppButton>
-    </form>
-  </div>;
-}
-
-function DealProgressPanel({ item, contract, className = '' }: { item: InboxItem; contract: ContractSummary | null; className?: string }) {
-  const timeline = contract
-    ? getContractTimeline(contract)
-    : {
-        steps: DEAL_STEPS.map((label): StatusTimelineStep => ({ label })),
-        current: 2,
-        cancelled: false,
-      };
-  const status = contract
-    ? getContractView(contract)
-    : { statusLabel: 'Viewing completed', tone: 'blue' as const };
-
-  return <aside aria-label="Property and deal progress" className={`min-w-0 bg-base-100 p-3.5 ${className}`}>
-    <div className="relative h-[105px] overflow-hidden rounded-xl bg-base-200"><Image src={PROPERTY_IMAGE} alt={`Photo of ${item.property}`} fill sizes="(max-width: 1280px) 100vw, 230px" unoptimized className="object-cover" /></div>
-    <h2 className="mt-2 text-[11px] font-bold leading-snug text-base-content">{item.property}</h2><p className="text-[9px] text-base-content/60">{item.location}{contract ? ` · ${formatMoney(contract.agreedPrice, contract.currency)}` : ''}</p>
-    <Link href="/listings" className="mt-2 flex h-7 items-center justify-center rounded-lg border border-base-content/15 text-[10px] font-semibold text-base-content/90 hover:bg-base-200">View listing</Link>
-    <div className="my-3 border-t border-base-content/10" />
-    <div className="mt-3 flex items-center justify-between gap-2">
-      <h3 className="text-[10px] font-bold text-base-content">Deal progress</h3>
-      <AppBadge tone={status.tone} size="sm">{status.statusLabel}</AppBadge>
-    </div>
-    <AppStatusTimeline
-      steps={timeline.steps}
-      current={timeline.current}
-      cancelled={timeline.cancelled}
-      orientation="vertical"
-      aria-label="Deal progress timeline"
-      className="mt-3"
+  const emptyInbox = (
+    <AppEmptyState
+      icon={<MessageCircle size={22} />}
+      title="No messages yet"
+      description={
+        isAgent
+          ? 'When a buyer messages you about a listing, the conversation appears here.'
+          : 'When you message an agent from a listing, the conversation appears here.'
+      }
+      action={
+        isAgent ? undefined : (
+          <AppButton href="/listings" variant="primary" size="sm">
+            Explore homes
+          </AppButton>
+        )
+      }
+      className="w-full"
     />
-    {contract && <Link href={`/contracts/${contract.id}`} className="mt-2 flex min-h-8 items-center justify-center gap-1.5 rounded-lg bg-primary/10 px-2 text-[9px] font-semibold text-primary hover:bg-primary/15"><FileSignature size={12} />Open contract</Link>}
-  </aside>;
+  );
+
+  return (
+    <main
+      className={`mx-auto w-full max-w-[1500px] px-3 pb-3 sm:px-5 sm:pb-5 sm:pt-1 max-[767px]:p-0 ${
+        isOpen
+          ? 'max-[767px]:fixed max-[767px]:inset-0 max-[767px]:z-[60] max-[767px]:h-[100dvh] max-[767px]:bg-base-100'
+          : 'max-[767px]:h-[calc(100dvh-146px)] max-[767px]:min-h-[440px]'
+      }`}
+    >
+      <div className="grid h-[calc(100vh-8rem)] min-h-[560px] overflow-hidden rounded-2xl border border-base-content/10 bg-base-100 shadow-sm md:grid-cols-[280px_minmax(0,1fr)] max-[767px]:h-full max-[767px]:min-h-0 max-[767px]:rounded-none max-[767px]:border-x-0 max-[767px]:shadow-none">
+        <InboxPanel
+          className={isOpen ? 'max-[767px]:hidden' : ''}
+          conversations={chat.conversations}
+          selectedId={selected?.id ?? null}
+          onSelect={chat.select}
+          empty={emptyInbox}
+        />
+        {selected && thread ? (
+          <section
+            aria-label={`Conversation with ${selected.name}`}
+            className="flex min-h-0 min-w-0 flex-col md:border-l md:border-base-content/10"
+          >
+            <ConversationHeader
+              conversation={selected}
+              onBack={() => chat.select(null)}
+            />
+            {chat.status === 'offline' && (
+              <div
+                role="status"
+                className="flex items-center gap-2 border-b border-warning/30 bg-warning/10 px-4 py-2 text-xs text-base-content"
+              >
+                <WifiOff size={14} className="shrink-0" />
+                Live messages are paused. Reconnecting…
+              </div>
+            )}
+            <MessageList
+              key={selected.id}
+              thread={thread}
+              onLoadOlder={chat.loadOlder}
+              onRetryLoad={chat.retryLoad}
+              onRetry={chat.retry}
+              onDiscard={chat.discard}
+            />
+            <Composer
+              key={`composer-${selected.id}`}
+              quickReplies={isAgent ? [] : BUYER_QUICK_REPLIES}
+              onSend={chat.send}
+            />
+          </section>
+        ) : (
+          <section className="flex items-center justify-center border-l border-base-content/10 max-[767px]:hidden">
+            {chat.conversations.length === 0 ? (
+              emptyInbox
+            ) : (
+              <AppEmptyState
+                icon={<MessagesSquare size={22} />}
+                title="Select a conversation"
+                description="Pick a conversation on the left to read and reply."
+                className="w-full"
+              />
+            )}
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function InboxPanel({
+  conversations,
+  selectedId,
+  onSelect,
+  empty,
+  className,
+}: {
+  conversations: Conversation[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  empty: React.ReactNode;
+  className: string;
+}) {
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [search, setSearch] = useState('');
+  const unreadCount = conversations.filter((item) => item.unread > 0).length;
+  const needle = search.trim().toLowerCase();
+  const visible = conversations.filter(
+    (item) =>
+      (!unreadOnly || item.unread > 0 || item.id === selectedId) &&
+      `${item.name} ${item.listing?.title ?? ''}`
+        .toLowerCase()
+        .includes(needle),
+  );
+  const filters = [
+    { label: 'All', active: !unreadOnly, apply: () => setUnreadOnly(false) },
+    {
+      label: unreadCount > 0 ? `Unread (${unreadCount})` : 'Unread',
+      active: unreadOnly,
+      apply: () => setUnreadOnly(true),
+    },
+  ];
+
+  return (
+    <aside className={`flex min-h-0 min-w-0 flex-col ${className}`}>
+      <div className="border-b border-base-content/10 p-4">
+        <h1 className="text-base font-bold">Messages</h1>
+        <div className="relative mt-2">
+          <AppInput
+            block
+            size="sm"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search conversations"
+            aria-label="Search conversations"
+            className="!pl-8"
+          />
+          <Search
+            size={14}
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-base-content/50"
+          />
+        </div>
+        <div className="mt-2.5 flex gap-1.5">
+          {filters.map((filter) => (
+            <button
+              key={filter.label}
+              type="button"
+              onClick={filter.apply}
+              aria-pressed={filter.active}
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                filter.active
+                  ? 'border-primary bg-primary/10 text-primary'
+                  : 'border-base-content/10 text-base-content/70 hover:bg-base-200'
+              }`}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <nav aria-label="Conversations" className="flex-1 overflow-y-auto">
+        {visible.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onSelect(item.id)}
+            aria-current={selectedId === item.id || undefined}
+            className={`flex w-full gap-2.5 border-b border-l-2 border-b-base-content/5 px-3 py-3 text-left transition ${
+              selectedId === item.id
+                ? 'border-l-primary bg-primary/5'
+                : 'border-l-transparent hover:bg-base-200'
+            }`}
+          >
+            <AppAvatar name={item.name} initials={item.initials} size="sm" />
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center justify-between gap-2">
+                <span
+                  className={`truncate text-sm ${item.unread ? 'font-bold' : 'font-semibold'}`}
+                >
+                  {item.name}
+                </span>
+                <span className="shrink-0 text-[11px] text-base-content/60">
+                  {listTime(item.lastAt)}
+                </span>
+              </span>
+              <span className="block truncate text-xs text-base-content/60">
+                {item.listing?.title ?? 'Listing no longer available'}
+              </span>
+              <span className="mt-0.5 flex items-center justify-between gap-2 text-xs text-base-content/80">
+                <span className="truncate">
+                  {item.preview ?? 'No messages yet'}
+                </span>
+                {item.unread > 0 && (
+                  <span
+                    aria-label={`${item.unread} unread`}
+                    className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-content"
+                  >
+                    {item.unread}
+                  </span>
+                )}
+              </span>
+            </span>
+          </button>
+        ))}
+        {visible.length === 0 && conversations.length > 0 && (
+          <p className="p-5 text-center text-xs text-base-content/60">
+            No conversations found.
+          </p>
+        )}
+        {conversations.length === 0 && (
+          <div className="grid min-h-[280px] place-items-center p-6 md:hidden">
+            {empty}
+          </div>
+        )}
+      </nav>
+    </aside>
+  );
+}
+
+function ConversationHeader({
+  conversation,
+  onBack,
+}: {
+  conversation: Conversation;
+  onBack: () => void;
+}) {
+  const { name, initials, listing } = conversation;
+  return (
+    <header className="flex min-h-[60px] shrink-0 items-center gap-2.5 border-b border-base-content/10 px-4 py-2">
+      <button
+        type="button"
+        aria-label="Back to conversations"
+        onClick={onBack}
+        className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-base-200 md:hidden"
+      >
+        <ArrowLeft size={18} />
+      </button>
+      <AppAvatar name={name} initials={initials} size="sm" />
+      <div className="min-w-0">
+        <h2 className="truncate text-sm font-bold">{name}</h2>
+        {listing ? (
+          <Link
+            href={`/listings/${listing.id}`}
+            className="flex items-center gap-1 text-xs text-primary hover:underline"
+          >
+            <Home size={12} className="shrink-0" />
+            <span className="truncate">{listing.title}</span>
+          </Link>
+        ) : (
+          <p className="text-xs text-base-content/60">
+            Listing no longer available
+          </p>
+        )}
+      </div>
+    </header>
+  );
+}
+
+function MessageList({
+  thread,
+  onLoadOlder,
+  onRetryLoad,
+  onRetry,
+  onDiscard,
+}: {
+  thread: Thread;
+  onLoadOlder: () => Promise<void>;
+  onRetryLoad: () => void;
+  onRetry: (message: ChatMessage) => void;
+  onDiscard: (message: ChatMessage) => void;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  // Distance from the bottom, kept while older messages are added on top.
+  const keepFromBottom = useRef<number | null>(null);
+  const { messages } = thread;
+
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    element.scrollTop = element.scrollHeight - (keepFromBottom.current ?? 0);
+    keepFromBottom.current = null;
+  }, [messages.length]);
+
+  async function loadOlder() {
+    const element = box.current;
+    if (element) {
+      keepFromBottom.current = element.scrollHeight - element.scrollTop;
+    }
+    setLoadingOlder(true);
+    await onLoadOlder();
+    setLoadingOlder(false);
+  }
+
+  return (
+    <div
+      ref={box}
+      role="log"
+      aria-label="Messages"
+      className="flex-1 space-y-3 overflow-y-auto bg-base-200/60 px-4 py-4 sm:px-5"
+    >
+      {thread.state === 'loading' && (
+        <p className="py-10 text-center text-sm text-base-content/60">
+          Loading messages…
+        </p>
+      )}
+      {thread.state === 'error' && (
+        <div className="py-10 text-center text-sm">
+          <p>We couldn&apos;t load this conversation.</p>
+          <button
+            type="button"
+            onClick={onRetryLoad}
+            className="mt-2 font-semibold text-primary hover:underline"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+      {thread.state === 'ready' && messages.length === 0 && (
+        <p className="py-10 text-center text-sm text-base-content/60">
+          No messages yet. Write the first one below.
+        </p>
+      )}
+      {thread.hasOlder && (
+        <div className="text-center">
+          <button
+            type="button"
+            disabled={loadingOlder}
+            onClick={() => void loadOlder()}
+            className="text-xs font-semibold text-primary hover:underline disabled:opacity-60"
+          >
+            {loadingOlder ? 'Loading…' : 'Load earlier messages'}
+          </button>
+        </div>
+      )}
+      {messages.map((message, index) => {
+        const day = dayLabel(message.sentAt);
+        const previous = messages[index - 1];
+        return (
+          <div key={message.id} className="space-y-3">
+            {(!previous || dayLabel(previous.sentAt) !== day) && (
+              <p className="mx-auto w-fit rounded-md bg-base-300/60 px-2 py-1 text-[11px] font-medium text-base-content/70">
+                {day}
+              </p>
+            )}
+            <MessageBubble
+              message={message}
+              onRetry={() => onRetry(message)}
+              onDiscard={() => onDiscard(message)}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function MessageBubble({
+  message,
+  onRetry,
+  onDiscard,
+}: {
+  message: ChatMessage;
+  onRetry: () => void;
+  onDiscard: () => void;
+}) {
+  const { mine, status } = message;
+  const failed = status === 'failed';
+  const look = failed
+    ? 'rounded-br-sm border border-error/50 bg-error/10'
+    : mine
+      ? 'rounded-br-sm bg-primary text-primary-content'
+      : 'rounded-bl-sm border border-base-content/10 bg-base-100';
+  return (
+    <div className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
+      <article
+        className={`max-w-[85%] rounded-xl px-3 py-2 ${look} ${status === 'sending' ? 'opacity-70' : ''}`}
+      >
+        <p className="whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]">
+          {message.text}
+        </p>
+        {!failed && (
+          <p className="mt-1 flex items-center justify-end gap-1 text-[11px] opacity-80">
+            {status === 'sending' ? (
+              <>
+                Sending… <Clock size={11} aria-hidden="true" />
+              </>
+            ) : (
+              <>
+                {formatTime(message.sentAt)}
+                {mine &&
+                  (message.read ? (
+                    <CheckCheck size={13} aria-label="Read" />
+                  ) : (
+                    <Check size={13} aria-label="Sent" />
+                  ))}
+              </>
+            )}
+          </p>
+        )}
+      </article>
+      {failed && (
+        <div
+          role="alert"
+          className="mt-1 flex max-w-[85%] flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs text-error"
+        >
+          <span className="flex items-center gap-1">
+            <AlertCircle size={13} className="shrink-0" />
+            Not delivered. {message.error}
+          </span>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="font-semibold underline"
+          >
+            Try again
+          </button>
+          <button type="button" onClick={onDiscard} className="underline">
+            Delete
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Composer({
+  quickReplies,
+  onSend,
+}: {
+  quickReplies: string[];
+  onSend: (text: string) => void;
+}) {
+  const [draft, setDraft] = useState('');
+  const text = draft.trim();
+  const nearLimit = draft.length > MAX_MESSAGE_LENGTH - 200;
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!text) return;
+    onSend(text);
+    setDraft('');
+  }
+
+  return (
+    <div className="shrink-0 border-t border-base-content/10 p-3 sm:px-4">
+      {quickReplies.length > 0 && (
+        <div className="mb-2 flex gap-1.5 overflow-x-auto">
+          {quickReplies.map((reply) => (
+            <button
+              key={reply}
+              type="button"
+              onClick={() => setDraft(reply)}
+              className="shrink-0 rounded-full border border-base-content/10 px-3 py-1 text-xs text-base-content/80 hover:border-primary/40 hover:bg-primary/10"
+            >
+              {reply}
+            </button>
+          ))}
+        </div>
+      )}
+      <form
+        onSubmit={submit}
+        className="flex items-center gap-2 rounded-lg border border-base-content/15 p-1.5 focus-within:border-primary"
+      >
+        <input
+          value={draft}
+          maxLength={MAX_MESSAGE_LENGTH}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="Write a message…"
+          aria-label="Write a message"
+          className="h-9 min-w-0 flex-1 bg-transparent px-2 text-sm outline-none"
+        />
+        <button
+          type="submit"
+          disabled={!text}
+          aria-label="Send message"
+          className="btn btn-primary btn-sm size-9 rounded-lg p-0"
+        >
+          <Send size={15} />
+        </button>
+      </form>
+      {nearLimit && (
+        <p className="mt-1 text-right text-[11px] text-base-content/60">
+          {draft.length} / {MAX_MESSAGE_LENGTH}
+        </p>
+      )}
+    </div>
+  );
 }

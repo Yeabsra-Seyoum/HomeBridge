@@ -6,7 +6,7 @@ const RECENT = 'homebridge:recently-viewed';
 const TAB = 'homebridge:recommendation-tab';
 const EVENT = 'homebridge:discovery-change';
 const VISITED = 'homebridge:recommendations-visited';
-type Tab = 'matches' | 'newest' | 'price-drops' | 'recent';
+type Tab = 'matches' | 'newest' | 'recent';
 const EMPTY_IDS: string[] = [];
 let recentRaw: string | null | undefined;
 let recentValue = EMPTY_IDS;
@@ -59,7 +59,7 @@ export function useRecentlyViewed() {
 export function useDiscoveryTab(): [Tab, (tab: Tab) => void] {
   const tab = useSyncExternalStore(subscribe, (): Tab => {
     const value = localStorage.getItem(TAB);
-    return value === 'newest' || value === 'price-drops' || value === 'recent' ? value : 'matches';
+    return value === 'newest' || value === 'recent' ? value : 'matches';
   }, (): Tab => 'matches');
   return [tab, (next) => { try { localStorage.setItem(TAB, next); } catch {} window.dispatchEvent(new Event(EVENT)); }];
 }

@@ -8,7 +8,10 @@ export type PreferencesPageData = {
   budgetMin: number | null;
   budgetMax: number | null;
   locations: string[];
+  propertyTypes: string[];
   bedrooms: number | null;
+  sizeMin: number | null;
+  sizeMax: number | null;
 };
 
 export async function getSavedPreferences(): Promise<PreferencesPageData | null> {
@@ -24,6 +27,9 @@ export async function getSavedPreferences(): Promise<PreferencesPageData | null>
     budgetMin: data.budgetMin !== null ? Number(data.budgetMin) : null,
     budgetMax: data.budgetMax !== null ? Number(data.budgetMax) : null,
     locations: data.locations ?? [],
+    propertyTypes: data.propertyTypes ?? [],
     bedrooms: data.bedrooms,
+    sizeMin: data.sizeMin !== null ? Number(data.sizeMin) : null,
+    sizeMax: data.sizeMax !== null ? Number(data.sizeMax) : null,
   };
 }

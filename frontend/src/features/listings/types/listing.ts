@@ -33,19 +33,14 @@ export type ListingCardData = Pick<
 > & {
   companyName: string;
   paymentTerms?: string;
+  // Price divided by size, as the backend computes it (FR-021).
+  pricePerSqm: number;
+  finishingLevel: string;
 };
 // Extended detail data for the /listings/[id] page.
 export type ListingDetail = ListingCardData & {
   description: string;
-  features: string[];
-  floor?: number;
-  type: 'buy' | 'rent';
-  images: string[];
-  lat: number;
-  lng: number;
   agentId?: string;
   agentName: string;
   agentPhone: string;
-  agentAvatarUrl?: string;
-  agentCompanyId?: string;
 };

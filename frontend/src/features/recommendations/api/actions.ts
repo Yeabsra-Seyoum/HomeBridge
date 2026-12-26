@@ -1,16 +1,19 @@
 'use server';
-// Saves the buyer's preference answers through PUT /users/me/preferences.
-// Kept in a 'use server' module so the /preferences editor receives an action
-// reference rather than bundling server-only code into the browser.
+// The buyer's preferences (PUT /users/me/preferences) and relevance ratings
+// (POST /recommendations/:id/rating).
 import { backendFetch } from '@/features/auth/server/backend';
 import { getServerToken } from '@/lib/server/api';
 import type { BackendPreferences } from '@/types/backend';
 
 export type SavePreferencesInput = {
-  budgetMin?: number;
-  budgetMax?: number;
-  locations?: string[];
-  bedrooms?: number | null;
+  // null clears a value.
+  budgetMin: number | null;
+  budgetMax: number | null;
+  locations: string[];
+  propertyTypes: string[];
+  bedrooms: number | null;
+  sizeMin: number | null;
+  sizeMax: number | null;
 };
 
 export type SavePreferencesResult =
@@ -29,12 +32,7 @@ export async function saveBuyerPreferences(
     {
       method: 'PUT',
       token,
-      body: {
-        budgetMin: input.budgetMin,
-        budgetMax: input.budgetMax,
-        locations: input.locations ?? [],
-        bedrooms: input.bedrooms ?? null,
-      },
+      body: input,
     },
   );
   if (result.ok) return { ok: true };
@@ -42,5 +40,24 @@ export async function saveBuyerPreferences(
   return {
     ok: false,
     message: result.details?.[0] ?? 'We could not save your preferences.',
+  };
+}
+
+export async function rateRecommendation(
+  listingId: string,
+  relevant: boolean,
+): Promise<SavePreferencesResult> {
+  const token = await getServerToken();
+  const result = await backendFetch(
+    `recommendations/${encodeURIComponent(listingId)}/rating`,
+    { method: 'POST', token: token ?? undefined, body: { relevant } },
+  );
+  if (result.ok) return { ok: true };
+  return {
+    ok: false,
+    message:
+      result.status === 0
+        ? result.message
+        : 'We could not save your rating. Try again.',
   };
 }

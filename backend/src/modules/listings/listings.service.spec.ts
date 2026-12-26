@@ -177,6 +177,34 @@ describe('ListingsService', () => {
       expect(result.items[0].agent).not.toHaveProperty('userId');
     });
 
+    it('sorts by the derived price per m² and pages after sorting', async () => {
+      const { Decimal } = Prisma;
+      const row = (id: string, totalPrice: number, sizeM2: number) => ({
+        id,
+        totalPrice: new Decimal(totalPrice),
+        sizeM2: new Decimal(sizeM2),
+      });
+      // Per m²: a = 100, b = 50, c = 75. Total price alone would give a, c, b.
+      const rows = [
+        row('a', 1000, 10),
+        row('b', 5000, 100),
+        row('c', 1500, 20),
+      ];
+      mockPrisma.listing.findMany
+        .mockResolvedValueOnce(rows)
+        .mockResolvedValueOnce([makeListing(rows[2]), makeListing(rows[1])]);
+
+      const result = await service.findAll({
+        page: 1,
+        limit: 2,
+        sortBy: 'pricePerM2',
+        sortOrder: 'ASC' as never,
+      });
+
+      expect(result.items.map((item) => item.id)).toEqual(['b', 'c']);
+      expect(result.total).toBe(3);
+    });
+
     it('rejects minPrice greater than maxPrice', async () => {
       await expect(
         service.findAll({ minPrice: 10, maxPrice: 5 }),

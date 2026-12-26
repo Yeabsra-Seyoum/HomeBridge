@@ -10,7 +10,7 @@ const propertyTypes = [
   { label: 'Any type', value: '' },
   { label: 'Apartment', value: 'Apartment' },
   { label: 'Villa', value: 'Villa' },
-  { label: 'Studio', value: 'Studio' },
+  { label: 'Condominium', value: 'Condominium' },
 ];
 
 const budgets = [

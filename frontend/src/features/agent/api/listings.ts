@@ -2,8 +2,9 @@
 // (GET /listings/my/listings), mapped into the shared company-listing shape
 // the dashboard tables render.
 import type { BackendListing } from '@/types/backend';
+import { backendFetch } from '@/features/auth/server/backend';
 import { getServerToken, serverGetPage } from '@/lib/server/api';
-import { finishingLabel } from '@/features/company/api/company';
+import { finishingLabel } from '@/features/listings/types/options';
 import type { CompanyListing } from '@/features/company/types/company';
 
 const PLACEHOLDER_IMAGE =
@@ -43,4 +44,16 @@ export async function getMyAgentListings(): Promise<CompanyListing[]> {
       updatedAt: listing.updatedAt,
     };
   });
+}
+
+/** One of the agent's own listings, for the edit form. */
+export async function getMyListing(id: string): Promise<BackendListing | null> {
+  const token = await getServerToken();
+  const result = await backendFetch<BackendListing>(
+    `listings/${encodeURIComponent(id)}`,
+    { token: token ?? undefined },
+  );
+  if (result.ok) return result.data;
+  if (result.status === 400 || result.status === 404) return null;
+  throw new Error(`Listing could not be loaded (${result.status})`);
 }

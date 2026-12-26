@@ -1,17 +1,17 @@
 'use client';
 // Edits the signed-in buyer's saved preferences (PUT /users/me/preferences).
-// Budget range, up to five neighbourhoods and a bedroom count; saving also
-// refreshes the client-side preference store the For You page reads.
+// The fields are the ones listed in SRS 3.2.8.2.
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppBox } from '@/components/Blocks/Box';
 import { AppButton } from '@/components/Blocks/Button';
+import { Chip } from '@/components/Blocks/Chip';
 import { AppInput } from '@/components/Blocks/Input';
 import { AppSelect } from '@/components/Blocks/Selector';
 import { useToast } from '@/components/Blocks/ToastNotification';
 import { saveBuyerPreferences } from '../api/actions';
 import type { PreferencesPageData } from '../api/preferences';
-import { setPreferences } from '../lib/preferences-store';
+import { PROPERTY_TYPES } from '@/features/listings/types/options';
 
 const AREAS = [
   'Bole',
@@ -53,7 +53,24 @@ export default function PreferencesEditor({
       ? ''
       : String(initial.bedrooms),
   );
+  const [propertyTypes, setPropertyTypes] = useState<string[]>(
+    initial?.propertyTypes ?? [],
+  );
+  const [sizeMin, setSizeMin] = useState(
+    initial?.sizeMin ? String(initial.sizeMin) : '',
+  );
+  const [sizeMax, setSizeMax] = useState(
+    initial?.sizeMax ? String(initial.sizeMax) : '',
+  );
   const [saving, setSaving] = useState(false);
+
+  function toggleType(type: string) {
+    setPropertyTypes((current) =>
+      current.includes(type)
+        ? current.filter((item) => item !== type)
+        : [...current, type],
+    );
+  }
 
   function toggleArea(area: string) {
     setLocations((current) =>
@@ -82,24 +99,31 @@ export default function PreferencesEditor({
       showToast('The minimum budget cannot exceed the maximum.', 'error');
       return;
     }
+    const smallest = Number(sizeMin);
+    const largest = Number(sizeMax);
+    if (smallest < 0 || largest < 0) {
+      showToast('Enter a valid size.', 'error');
+      return;
+    }
+    if (sizeMin && sizeMax && smallest > largest) {
+      showToast('The minimum size cannot exceed the maximum.', 'error');
+      return;
+    }
     setSaving(true);
     const result = await saveBuyerPreferences({
-      budgetMin: budgetMin ? min : undefined,
-      budgetMax: budgetMax ? max : undefined,
+      budgetMin: budgetMin ? min : null,
+      budgetMax: budgetMax ? max : null,
       locations,
+      propertyTypes,
       bedrooms: bedrooms === '' ? null : Number(bedrooms),
+      sizeMin: sizeMin ? smallest : null,
+      sizeMax: sizeMax ? largest : null,
     });
     setSaving(false);
     if (!result.ok) {
       showToast(result.message, 'error');
       return;
     }
-    setPreferences({
-      minBudget: budgetMin ? min : undefined,
-      maxBudget: budgetMax ? max : undefined,
-      preferredArea: locations[0],
-      preferredAreas: locations,
-    });
     showToast('Preferences saved.', 'success');
     router.refresh();
   }
@@ -178,8 +202,40 @@ export default function PreferencesEditor({
             />
           </div>
         </AppBox>
+        <AppBox bordered radius="xl" padding={6} className="border-base-content/10 shadow-xs">
+          <h2 className="text-base font-bold">Property type</h2>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {PROPERTY_TYPES.map(({ value, label }) => (
+              <Chip
+                key={value}
+                label={label}
+                selected={propertyTypes.includes(value)}
+                onClick={() => toggleType(value)}
+              />
+            ))}
+          </div>
+        </AppBox>
+        <AppBox bordered radius="xl" padding={6} className="border-base-content/10 shadow-xs">
+          <h2 className="text-base font-bold">Size</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <AppInput
+              label="Minimum size (m²)"
+              type="number"
+              value={sizeMin}
+              onChange={(event) => setSizeMin(event.target.value)}
+              placeholder="80"
+            />
+            <AppInput
+              label="Maximum size (m²)"
+              type="number"
+              value={sizeMax}
+              onChange={(event) => setSizeMax(event.target.value)}
+              placeholder="200"
+            />
+          </div>
+        </AppBox>
         <div className="flex justify-end">
-          <AppButton variant="primary" size="md" disabled={saving}>
+          <AppButton type="submit" variant="primary" size="md" disabled={saving}>
             {saving ? 'Saving…' : 'Save preferences'}
           </AppButton>
         </div>

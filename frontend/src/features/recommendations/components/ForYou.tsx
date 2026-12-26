@@ -8,25 +8,33 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { AppEmptyState } from '@/components/Blocks/EmptyState';
 import { AppModal } from '@/components/Blocks/Modals';
 import PreferenceOnboarding from './PreferenceOnboarding';
-import { RecommendationGreeting, RecommendationSearch } from './RecommendationHeader';
+import { RecommendationGreeting } from './RecommendationHeader';
 import RecommendationSidebar, { RecommendationAccountPanel } from './RecommendationSidebar';
 import RecommendationFilters, { BUDGET_OPTIONS } from './RecommendationFilters';
-import type { ListingCardData } from '@/features/listings/types/listing';
-import { hasPreferences, rankListings } from '../lib/match';
-import { clearPreferences, setPreferences, useHasHydrated, usePreferences } from '../lib/preferences-store';
+import { propertyTypeLabel } from '@/features/listings/types/options';
+import type { RecommendationCardData } from '@/features/listings/api/mappers';
+import type { PreferencesPageData } from '../api/preferences';
+import { useHasHydrated } from '../lib/preferences-store';
 import { useDiscoveryTab, useFirstVisit, useRecentlyViewed } from '../lib/discovery-store';
 import type { Preferences } from '../types/preferences';
+import RelevanceRating from './RelevanceRating';
 
-const TABS = [['matches', 'Best matches'], ['newest', 'Newest'], ['price-drops', 'Price drops'], ['recent', 'Recently viewed']] as const;
+const TABS = [['matches', 'Best matches'], ['newest', 'Newest'], ['recent', 'Recently viewed']] as const;
+// SRS 3.2.8.5: below this number the page says that few homes matched.
+const MIN_RECOMMENDATIONS = 5;
 function uniqueSorted(values: string[]) { return [...new Set(values)].sort((a, b) => a.localeCompare(b)); }
 
-export default function ForYou({ listings }: { listings: ListingCardData[] }) {
+function isSet(saved: PreferencesPageData | null) {
+  return Boolean(saved && (saved.budgetMin || saved.budgetMax || saved.locations.length || saved.propertyTypes.length || saved.bedrooms !== null || saved.sizeMin || saved.sizeMax));
+}
+
+export default function ForYou({ recommendations, saved }: { recommendations: RecommendationCardData[]; saved: PreferencesPageData | null }) {
   const { user } = useAuth();
   const hydrated = useHasHydrated();
-  const savedPreferences = usePreferences();
+  // Narrow the list on this page only; the ranking uses the saved preferences.
+  const [filters, setFilters] = useState<Preferences>({});
   const [tab, setTab] = useDiscoveryTab();
   const recentIds = useRecentlyViewed();
-  const [query, setQuery] = useState('');
   const [mobileView, setMobileView] = useState<'list' | 'grid'>('list');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const firstVisit = useFirstVisit();
@@ -40,24 +48,23 @@ export default function ForYou({ listings }: { listings: ListingCardData[] }) {
       window.removeEventListener('resize', closeOnDesktop);
     };
   }, [mobileSidebarOpen]);
-  const areas = uniqueSorted(listings.map((item) => item.address));
-  const propertyTypes = uniqueSorted(listings.map((item) => item.propertyType));
+  const areas = uniqueSorted(recommendations.map((item) => item.address));
+  const propertyTypes = uniqueSorted(recommendations.map((item) => item.propertyType));
+  const personalised = isSet(saved);
   const preferences: Preferences = {
-    preferredArea: areas.find((area) => area === savedPreferences.preferredArea),
-    propertyType: propertyTypes.find((type) => type === savedPreferences.propertyType),
-    maxBudget: BUDGET_OPTIONS.find((amount) => amount === savedPreferences.maxBudget),
+    preferredArea: saved?.locations.join(', ') || undefined,
+    propertyType: saved?.propertyTypes.map(propertyTypeLabel).join(', ') || undefined,
+    maxBudget: saved?.budgetMax ?? undefined,
   };
-  const personalised = hasPreferences(preferences);
-  const ranked = rankListings(listings, preferences);
-  const needle = query.trim().toLocaleLowerCase();
-  const filtered = ranked.filter(({ listing }) => !needle || `${listing.title} ${listing.address} ${listing.city} ${listing.propertyType}`.toLocaleLowerCase().includes(needle));
-  let visible = filtered;
-  if (tab === 'recent') visible = filtered.filter(({ listing }) => recentIds.includes(listing.id)).sort((a, b) => recentIds.indexOf(a.listing.id) - recentIds.indexOf(b.listing.id));
-  if (tab === 'matches') visible = [...filtered].sort((a, b) => b.match.score - a.match.score || a.listing.price - b.listing.price);
-  // Candidate records currently have no verified date or previous-price fields.
-  // Keep these tabs honest until those fields are returned by the listings API.
-  const unavailableTab = tab === 'newest' || tab === 'price-drops';
-  function update(change: Partial<Preferences>) { setPreferences({ ...preferences, ...change }); }
+  const filtering = Object.values(filters).some(Boolean);
+  // The backend already sorted these, best match first.
+  let visible = recommendations.filter((listing) =>
+    (!filters.preferredArea || listing.address === filters.preferredArea) &&
+    (!filters.propertyType || listing.propertyType === filters.propertyType) &&
+    (!filters.maxBudget || listing.price <= filters.maxBudget));
+  if (tab === 'recent') visible = visible.filter(({ id }) => recentIds.includes(id)).sort((a, b) => recentIds.indexOf(a.id) - recentIds.indexOf(b.id));
+  if (tab === 'newest') visible = [...visible].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  const tooFew = recommendations.length > 0 && recommendations.length < MIN_RECOMMENDATIONS;
 
   return (
     <main className="mx-auto w-[calc(100%-32px)] max-w-[1500px] py-8 max-[520px]:w-[calc(100%-20px)] max-[520px]:py-5">
@@ -71,24 +78,26 @@ export default function ForYou({ listings }: { listings: ListingCardData[] }) {
           <header>
             <h1 className="sr-only">Homes picked for you</h1>
           </header>
-          <div className="mt-4 flex min-h-8 flex-wrap items-center gap-2" aria-label="Active filters">
+          <div className="mt-4 mb-3 flex min-h-8 flex-wrap items-center gap-2" aria-label="Your preferences">
             {preferences.preferredArea && <FilterChip>{preferences.preferredArea}</FilterChip>}
             {preferences.propertyType && <FilterChip>{preferences.propertyType}</FilterChip>}
             {preferences.maxBudget && <FilterChip>Up to ETB {preferences.maxBudget.toLocaleString()}</FilterChip>}
-            {!preferences.preferredArea && !preferences.propertyType && !preferences.maxBudget && <span className="text-xs text-base-content/55">No active filters</span>}
             <Link href="/preferences" className="ml-auto text-xs font-semibold text-primary hover:underline">Edit preferences</Link>
           </div>
         </>
       )}
 
-      <RecommendationFilters areas={areas} propertyTypes={propertyTypes} preferences={preferences} hydrated={hydrated} onChange={update} onClear={clearPreferences} />
+      <RecommendationFilters areas={areas} propertyTypes={propertyTypes} preferences={filters} hydrated={hydrated} onChange={(change) => setFilters((current) => ({ ...current, ...change }))} onClear={() => setFilters({})} />
 
       <nav aria-label="Property discovery" className="mt-6 flex gap-5 overflow-x-auto border-b border-base-content/10">
         {TABS.map(([id, label]) => <button key={id} type="button" onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined} className={`shrink-0 border-b-2 px-1 pb-3 text-sm font-semibold ${tab === id ? 'border-primary text-base-content' : 'border-transparent text-base-content/60 hover:text-base-content'}`}>{label}</button>)}
       </nav>
-      {!hydrated ? <CardGridSkeleton /> : unavailableTab ? (
-        <AppEmptyState title={tab === 'newest' ? 'Verified dates are not available yet' : 'No price change history yet'} description="We’ll show this collection when listing history is available." className="mt-8 rounded-xl border border-dashed border-base-content/20 bg-base-200/50" />
-      ) : visible.length ? (
+      {tooFew && tab === 'matches' && !filtering && (
+        <p role="status" className="mt-4 rounded-lg border border-base-content/10 bg-base-200/60 px-4 py-3 text-sm">
+          Fewer than five matches were found. These are all the homes available now.
+        </p>
+      )}
+      {!hydrated ? <CardGridSkeleton /> : visible.length ? (
         <>
           <div className="mt-4 flex justify-end gap-1 min-[768px]:hidden" role="group" aria-label="Listing layout">
             <button type="button" onClick={() => setMobileView('list')} aria-label="List view" aria-pressed={mobileView === 'list'} className={`grid size-9 place-items-center rounded-md ${mobileView === 'list' ? 'bg-primary text-primary-content' : 'text-base-content/60 hover:bg-base-200'}`}>
@@ -99,11 +108,21 @@ export default function ForYou({ listings }: { listings: ListingCardData[] }) {
             </button>
           </div>
           <section className={`mt-5 grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 ${mobileView === 'list' ? 'max-[767px]:grid-cols-1' : 'max-[767px]:grid-cols-2'}`} aria-label={TABS.find(([id]) => id === tab)?.[1]}>
-            {visible.map(({ listing, match }) => <ListingCard key={listing.id} listing={listing} match={personalised ? match : undefined} mobileList={mobileView === 'list'} mobileCompact />)}
+            {visible.map((listing) => (
+              <div key={listing.id} className="flex flex-col [&>article]:flex-1">
+                <ListingCard listing={listing} match={{ score: Math.min(100, listing.matchScore), reasons: listing.matchReasons }} mobileList={mobileView === 'list'} mobileCompact />
+                <RelevanceRating listingId={listing.id} title={listing.title} initial={listing.userRating} />
+              </div>
+            ))}
           </section>
         </>
       ) : (
-        <AppEmptyState title={tab === 'recent' ? 'No recently viewed homes' : query ? 'No homes found' : 'No homes match these filters'} description={tab === 'recent' ? 'Open a home’s details and it will appear here for your next visit.' : 'Try a different search or clear your preferences to see more verified homes.'} action={personalised ? <button type="button" className="btn btn-outline btn-sm rounded-lg" onClick={() => { setQuery(''); clearPreferences(); setTab('matches'); }}>Clear filters</button> : undefined} className="mt-8 rounded-xl border border-dashed border-base-content/20 bg-base-200/50" />
+        <AppEmptyState
+          title={filtering ? 'No homes match these filters' : tab === 'recent' ? 'No recently viewed homes' : 'No homes to recommend yet'}
+          description={filtering ? 'Clear the filters to see all your recommendations.' : tab === 'recent' ? 'Open a home’s details and it will appear here for your next visit.' : 'Recommendations appear here as soon as homes are published.'}
+          action={filtering ? <button type="button" className="btn btn-outline btn-sm rounded-lg" onClick={() => setFilters({})}>Clear filters</button> : undefined}
+          className="mt-8 rounded-xl border border-dashed border-base-content/20 bg-base-200/50"
+        />
       )}
       </div>
       <RecommendationSidebar preferences={preferences} user={user} />

@@ -15,7 +15,7 @@ export default function PreferenceOnboarding({ imageUrl = DEFAULT_HOME_IMAGE }: 
       <h2 className="mt-2 text-2xl font-extrabold tracking-tight">Tell us what you&apos;re looking for</h2>
       <p className="mt-2 max-w-xl text-sm leading-6 text-base-content/65">Answer 3 quick questions and we&apos;ll rank every verified home by how well it fits.</p>
       <div className="mt-5 flex flex-wrap gap-3">
-        <Link href="/settings?section=preferences" className="btn btn-primary rounded-lg">Start (30 seconds) <span aria-hidden="true">→</span></Link>
+        <Link href="/preferences" className="btn btn-primary rounded-lg">Start (30 seconds) <span aria-hidden="true">→</span></Link>
         <Link href="/listings" className="btn btn-outline rounded-lg">Browse all homes</Link>
       </div>
     </div>

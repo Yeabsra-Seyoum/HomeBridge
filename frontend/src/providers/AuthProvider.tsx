@@ -34,6 +34,9 @@ type AuthContextValue = SessionState & {
   // Reads the session again, e.g. right after login or sign-up.
   reload: () => Promise<SessionState>;
   logout: () => Promise<void>;
+  // The in-memory access token, for connections that can't use the API client
+  // (the chat socket). refresh: true replaces a token the backend rejected.
+  getAccessToken: (options?: { refresh?: boolean }) => Promise<string | null>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -128,6 +131,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await logoutAction();
   }, [store]);
 
+  const getAccessToken = useCallback(
+    (options?: { refresh?: boolean }) =>
+      store.getToken({ skipCache: options?.refresh }),
+    [store],
+  );
+
   const apiClient = useMemo(
     () =>
       createApiClient({
@@ -140,8 +149,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<AuthContextValue>(
-    () => ({ ...state, reload, logout }),
-    [state, reload, logout],
+    () => ({ ...state, reload, logout, getAccessToken }),
+    [state, reload, logout, getAccessToken],
   );
 
   return (

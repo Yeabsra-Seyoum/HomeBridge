@@ -2,6 +2,7 @@
 
 import { Chip } from '@/components/Blocks/Chip';
 import { formatETB } from '../utils/format';
+import { finishingLabel, propertyTypeLabel } from '../types/options';
 import type { ListingQueryDto } from '../types/query';
 
 interface ActiveFiltersProps {
@@ -51,8 +52,26 @@ export function ActiveFilters({
 
   if (query.ptype)
     chips.push({
-      label: query.ptype,
+      label: propertyTypeLabel(query.ptype),
       onRemove: () => onChange({ ptype: undefined }),
+    });
+
+  if (query.smin !== undefined)
+    chips.push({
+      label: `From ${query.smin} m²`,
+      onRemove: () => onChange({ smin: undefined }),
+    });
+
+  if (query.smax !== undefined)
+    chips.push({
+      label: `Up to ${query.smax} m²`,
+      onRemove: () => onChange({ smax: undefined }),
+    });
+
+  if (query.finish)
+    chips.push({
+      label: finishingLabel(query.finish),
+      onRemove: () => onChange({ finish: undefined }),
     });
 
   if (chips.length === 0) return null;

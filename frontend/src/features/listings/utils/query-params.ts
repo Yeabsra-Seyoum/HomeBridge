@@ -1,4 +1,5 @@
 import type { ReadonlyURLSearchParams } from 'next/navigation';
+import { parseFinishingLevel, parsePropertyType } from '../types/options.ts';
 import type { ListingQueryDto } from '../types/query';
 
 /** Clamp a number to [min, max], returning undefined if the input is not finite. */
@@ -34,8 +35,18 @@ export function paramsToQuery(params: ReadonlyURLSearchParams): ListingQueryDto 
   if (max !== undefined) q.max = max;
 
   // ?ptype=Apartment
-  const ptype = params.get('ptype');
+  const ptype = parsePropertyType(params.get('ptype'));
   if (ptype) q.ptype = ptype;
+
+  // ?smin=80 &smax=200 (m²)
+  const smin = clampNum(params.get('smin'), 0, 1_000_000);
+  if (smin !== undefined) q.smin = smin;
+  const smax = clampNum(params.get('smax'), 0, 1_000_000);
+  if (smax !== undefined) q.smax = smax;
+
+  // ?finish=FULLY_FINISHED
+  const finish = parseFinishingLevel(params.get('finish'));
+  if (finish) q.finish = finish;
 
   // ?must=parking,pool
   const must = params.get('must');
@@ -67,6 +78,9 @@ export function queryToParams(q: ListingQueryDto): URLSearchParams {
   if (q.min   !== undefined) p.set('min',  String(q.min));
   if (q.max   !== undefined) p.set('max',  String(q.max));
   if (q.ptype) p.set('ptype', q.ptype);
+  if (q.smin  !== undefined) p.set('smin', String(q.smin));
+  if (q.smax  !== undefined) p.set('smax', String(q.smax));
+  if (q.finish) p.set('finish', q.finish);
   if (q.must)  p.set('must',  q.must);
   if (q.sort && q.sort !== 'recommended') p.set('sort', q.sort);
   if (q.page && q.page > 1) p.set('page', String(q.page));

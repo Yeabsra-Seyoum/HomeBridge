@@ -1,11 +1,12 @@
 // Maps the backend ListingResponse into the shapes the existing UI renders.
-// Keeping the mapping here means pages and components keep their demo-era
-// props and do not need to learn the backend response format.
+// Keeping the mapping here means pages and components do not need to learn the
+// backend response format.
 import type {
   BackendListing,
   BackendRecommendation,
 } from '@/types/backend';
 import type { ListingCardData, ListingDetail } from '../types/listing';
+import { finishingLabel, propertyTypeLabel } from '../types/options';
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1200&q=80&auto=format&fit=crop';
@@ -31,7 +32,7 @@ export function toCardData(listing: BackendListing): ListingCardData {
     title: listing.title,
     price: Number(listing.totalPrice),
     currency: listing.currency,
-    propertyType: listing.propertyType,
+    propertyType: propertyTypeLabel(listing.propertyType),
     bedrooms: listing.bedrooms,
     bathrooms: listing.bathrooms,
     squareMeters: Number(listing.sizeM2),
@@ -40,6 +41,8 @@ export function toCardData(listing: BackendListing): ListingCardData {
     images: imagesOf(listing),
     companyName: listing.company?.legalName ?? 'HomeBridge partner',
     paymentTerms: listing.paymentTerms,
+    pricePerSqm: Number(listing.pricePerM2),
+    finishingLevel: finishingLabel(listing.finishingLevel),
   };
 }
 
@@ -47,27 +50,25 @@ export function toDetail(listing: BackendListing): ListingDetail {
   return {
     ...toCardData(listing),
     description: listing.description,
-    features: [],
-    type: 'buy',
-    images: imagesOf(listing),
-    lat: 9.005401,
-    lng: 38.763611,
     agentId: listing.agent?.id,
     agentName: listing.agent?.fullName ?? 'HomeBridge agent',
     agentPhone: listing.agent?.phone ?? '',
-    agentCompanyId: listing.company?.id,
   };
 }
 
-export function recommendationToCard(
-  recommendation: BackendRecommendation,
-): ListingCardData & {
+export type RecommendationCardData = ListingCardData & {
+  createdAt: string;
   matchScore: number;
   matchReasons: string[];
   userRating: boolean | null;
-} {
+};
+
+export function recommendationToCard(
+  recommendation: BackendRecommendation,
+): RecommendationCardData {
   return {
     ...toCardData(recommendation),
+    createdAt: recommendation.createdAt,
     matchScore: recommendation.score,
     matchReasons: recommendation.matchReasons ?? [],
     userRating: recommendation.userRating ?? null,

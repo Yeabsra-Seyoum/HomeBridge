@@ -1,32 +1,19 @@
 /**
  * listings.ts — the public /listings browse page data source.
  *
- * Maps the frontend ListingQueryDto onto the backend ListingQueryDto
- * (GET /listings) and adapts the paginated ListingResponse rows into the
- * ListingCardData the grid renders. This module is deliberately isomorphic —
- * ExploreClient re-fetches pages in the browser as filters change — so it uses
- * plain fetch against the public endpoint instead of the cookie-bearing
- * server-only client. Facets are derived from the returned rows because the
- * backend has no facet endpoint, and the bundled demo data keeps the grid
- * populated when the backend cannot be reached at all.
+ * Maps the frontend ListingQueryDto onto the backend's GET /listings query and
+ * adapts the rows into the ListingCardData the grid renders. It runs on the
+ * server for the first page and in the browser as filters change, so it only
+ * uses the public API. Facets are derived from the returned rows because the
+ * backend has no facet endpoint.
  */
 import type { BackendListing, BackendPaginated } from '@/types/backend';
+import { publicFetch } from '@/lib/public-api';
 import type { ListingCardData } from '../types/listing';
 import type { ListingQueryDto } from '../types/query';
-import { demoListings } from './demo-listings';
 import { toCardData } from './mappers';
 
 const PAGE_SIZE = 9;
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1200&q=80&auto=format&fit=crop';
-
-// The public listings endpoint needs no token; the same URL works from the
-// server and from the browser.
-const LISTINGS_API_URL = (
-  process.env.NEXT_PUBLIC_API_URL?.startsWith('http')
-    ? process.env.NEXT_PUBLIC_API_URL
-    : process.env.BACKEND_API_URL || ''
-) || 'http://localhost:4000/api/v1';
 
 export interface ListingsPage {
   items: ListingCardData[];
@@ -65,16 +52,14 @@ function buildFacets(listings: ListingCardData[]): ListingsPage['facets'] {
   };
 }
 
+const SORTS: Record<string, { sortBy: string; sortOrder: 'ASC' | 'DESC' }> = {
+  price_asc: { sortBy: 'totalPrice', sortOrder: 'ASC' },
+  price_desc: { sortBy: 'totalPrice', sortOrder: 'DESC' },
+  price_sqm: { sortBy: 'pricePerM2', sortOrder: 'ASC' },
+};
+
 /** Translate the frontend filter/sort vocabulary to the backend's. */
-function toBackendQuery(q: ListingQueryDto) {
-  const sortBy =
-    q.sort === 'price_asc' || q.sort === 'price_desc'
-      ? 'totalPrice'
-      : q.sort === 'price_sqm'
-        ? 'totalPrice'
-        : 'createdAt';
-  const sortOrder =
-    q.sort === 'price_asc' ? 'ASC' : q.sort === 'newest' ? 'DESC' : 'DESC';
+export function toBackendQuery(q: ListingQueryDto) {
   return {
     page: q.page ?? 1,
     limit: PAGE_SIZE,
@@ -82,109 +67,41 @@ function toBackendQuery(q: ListingQueryDto) {
     bedrooms: q.beds,
     minPrice: q.min,
     maxPrice: q.max,
-    propertyType: q.ptype
-      ? String(q.ptype).toUpperCase().replace(/[\s-]+/g, '_')
-      : undefined,
-    sortBy,
-    sortOrder,
+    minSize: q.smin,
+    maxSize: q.smax,
+    propertyType: q.ptype,
+    finishingLevel: q.finish,
+    ...(SORTS[q.sort ?? ''] ?? { sortBy: 'createdAt', sortOrder: 'DESC' }),
   };
 }
 
-/** Demo fallback keeps the grid populated when the backend is unreachable. */
-function demoPage(q: ListingQueryDto): ListingsPage {
-  let items = demoListings.slice();
-  if (q.area) {
-    const needle = q.area.toLowerCase();
-    items = items.filter(
-      (l) =>
-        l.address.toLowerCase().includes(needle) ||
-        l.title.toLowerCase().includes(needle) ||
-        l.city.toLowerCase().includes(needle),
-    );
-  }
-  if (q.beds !== undefined) items = items.filter((l) => l.bedrooms >= q.beds!);
-  if (q.min !== undefined) items = items.filter((l) => l.price >= q.min!);
-  if (q.max !== undefined) items = items.filter((l) => l.price <= q.max!);
-  if (q.ptype) {
-    items = items.filter(
-      (l) => l.propertyType.toLowerCase() === q.ptype!.toLowerCase(),
-    );
-  }
-  switch (q.sort ?? 'recommended') {
-    case 'price_asc':
-      items.sort((a, b) => a.price - b.price);
-      break;
-    case 'price_desc':
-      items.sort((a, b) => b.price - a.price);
-      break;
-    case 'price_sqm':
-      items.sort((a, b) => a.price / a.squareMeters - b.price / b.squareMeters);
-      break;
-    case 'newest':
-      items.reverse();
-      break;
-  }
-  const total = items.length;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const page = Math.min(Math.max(q.page ?? 1, 1), totalPages);
-  const start = (page - 1) * PAGE_SIZE;
-  return {
-    items: items.slice(start, start + PAGE_SIZE),
-    total,
-    page,
-    pageSize: PAGE_SIZE,
-    totalPages,
-    facets: buildFacets(demoListings),
-  };
-}
+export type ListingsResult =
+  | { ok: true; page: ListingsPage }
+  | { ok: false; message: string };
 
-/** GET /listings with the mapped query; null whenever the request fails. */
-async function fetchListingsPage(
-  q: ListingQueryDto,
-): Promise<BackendPaginated<BackendListing> | null> {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(toBackendQuery(q))) {
-    if (value === undefined) continue;
-    params.set(key, String(value));
-  }
-  try {
-    const response = await fetch(`${LISTINGS_API_URL}/listings?${params}`, {
-      headers: { Accept: 'application/json' },
-      cache: 'no-store',
-    });
-    if (!response.ok) return null;
-    const json = (await response.json()) as {
-      success?: boolean;
-      data?: BackendPaginated<BackendListing>;
-    };
-    return json?.data ?? null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Fetch a page of listings matching the given query.
- *
- * Returns the demo page when the backend is unreachable so the UI can show a
- * populated grid instead of an error state.
- */
+/** Fetch a page of listings matching the given query. */
 export async function getListingsPage(
   q: ListingQueryDto,
-): Promise<ListingsPage> {
-  const data = await fetchListingsPage(q);
-  if (!data) return demoPage(q);
-  const items = (data.items ?? []).map(toCardData);
-  for (const card of items) {
-    if (card.images.length === 0) card.images = [FALLBACK_IMAGE];
+): Promise<ListingsResult> {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(toBackendQuery(q))) {
+    if (value !== undefined) params.set(key, String(value));
   }
-  const totalPages = Math.max(1, data.totalPages ?? 1);
+  const result = await publicFetch<BackendPaginated<BackendListing>>(
+    `listings?${params}`,
+  );
+  if (!result.ok) return { ok: false, message: result.message };
+
+  const items = result.data.items.map(toCardData);
   return {
-    items,
-    total: data.total ?? items.length,
-    page: Math.min(data.page ?? 1, totalPages),
-    pageSize: data.limit ?? PAGE_SIZE,
-    totalPages,
-    facets: buildFacets(items),
+    ok: true,
+    page: {
+      items,
+      total: result.data.total,
+      page: result.data.page,
+      pageSize: result.data.limit,
+      totalPages: Math.max(1, result.data.totalPages),
+      facets: buildFacets(items),
+    },
   };
 }

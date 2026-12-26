@@ -3,17 +3,18 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import {
   X, Share2, Trash2, GitCompareArrows,
   Bed, Bath, Maximize2, MapPin, Building2,
 } from 'lucide-react';
-import { useApiClient } from '@/providers/AuthProvider';
+import { publicFetch } from '@/lib/public-api';
 import {
-  getComparedPropertyIds,
+  MAX_COMPARISONS,
   setComparedPropertyIds,
-  useComparisonCount,
+  useComparedPropertyIds,
 } from '@/lib/comparison-store';
-import { demoListings } from '@/features/listings/api/demo-listings';
+import { getListingCard, isMissing } from '@/features/listings/api/listing';
 import { toCardData } from '@/features/listings/api/mappers';
 import type { BackendListing } from '@/types/backend';
 import { formatETB, formatPricePerSqm } from '@/features/listings/utils/format';
@@ -21,86 +22,116 @@ import { bestValueIndex } from '../utils/best-value';
 import { useToast } from '@/components/Blocks/ToastNotification';
 import type { ListingCardData } from '@/features/listings/types/listing';
 
-const MAX_SLOTS = 4;
-
 interface CompareRow {
   label: string;
-  key: keyof ListingCardData | 'pricePerSqm';
+  key: keyof ListingCardData;
   direction?: 'low' | 'high';
   format: (l: ListingCardData) => string | number;
 }
 
+// The price rows keep the order used on cards and detail pages (FR-021).
 const ROWS: CompareRow[] = [
-  { label: 'Price',          key: 'price',         direction: 'low',  format: (l) => formatETB(l.price) },
-  { label: 'Price / m²',     key: 'pricePerSqm',   direction: 'low',  format: (l) => formatPricePerSqm(l.price, l.squareMeters) },
-  { label: 'Bedrooms',       key: 'bedrooms',      direction: 'high', format: (l) => l.bedrooms === 0 ? 'Studio' : l.bedrooms },
-  { label: 'Bathrooms',      key: 'bathrooms',     direction: 'high', format: (l) => l.bathrooms },
-  { label: 'Area (m²)',      key: 'squareMeters',  direction: 'high', format: (l) => `${l.squareMeters} m²` },
-  { label: 'Property type',  key: 'propertyType',  format: (l) => l.propertyType },
-  { label: 'Neighbourhood',  key: 'address',       format: (l) => `${l.address}, ${l.city}` },
-  { label: 'Company',        key: 'companyName',   format: (l) => l.companyName },
-  { label: 'Payment terms',  key: 'paymentTerms',  format: (l) => l.paymentTerms ?? '—' },
+  { label: 'Price',          key: 'price',          direction: 'low',  format: (l) => formatETB(l.price) },
+  { label: 'Size',           key: 'squareMeters',   direction: 'high', format: (l) => `${l.squareMeters} m²` },
+  { label: 'Price / m²',     key: 'pricePerSqm',    direction: 'low',  format: (l) => formatPricePerSqm(l.pricePerSqm) },
+  { label: 'Payment terms',  key: 'paymentTerms',   format: (l) => l.paymentTerms ?? '—' },
+  { label: 'Location',       key: 'address',        format: (l) => `${l.address}, ${l.city}` },
+  { label: 'Property type',  key: 'propertyType',   format: (l) => l.propertyType },
+  { label: 'Bedrooms',       key: 'bedrooms',       direction: 'high', format: (l) => l.bedrooms === 0 ? 'Studio' : l.bedrooms },
+  { label: 'Bathrooms',      key: 'bathrooms',      direction: 'high', format: (l) => l.bathrooms },
+  { label: 'Finishing level', key: 'finishingLevel', format: (l) => l.finishingLevel },
+  { label: 'Company',        key: 'companyName',    format: (l) => l.companyName },
 ];
 
+type Loaded =
+  | { ok: true; listings: ListingCardData[]; missing: string[] }
+  | { ok: false; message: string };
+
+async function loadOneByOne(ids: string[]): Promise<Loaded> {
+  const results = await Promise.all(ids.map((id) => getListingCard(id)));
+  const listings: ListingCardData[] = [];
+  const missing: string[] = [];
+  for (const [index, result] of results.entries()) {
+    if (result.ok) listings.push(result.data);
+    else if (isMissing(result)) missing.push(ids[index]);
+    else return { ok: false, message: result.message };
+  }
+  return { ok: true, listings, missing };
+}
+
+async function loadComparison(ids: string[]): Promise<Loaded> {
+  // POST /comparison needs at least two listings, and refuses the whole set
+  // when one is no longer published. Then find out which one it was.
+  if (ids.length < 2) return loadOneByOne(ids);
+  const result = await publicFetch<{ listings: BackendListing[] }>(
+    'comparison',
+    { method: 'POST', body: { listingIds: ids } },
+  );
+  if (result.ok) {
+    return {
+      ok: true,
+      listings: result.data.listings.map(toCardData),
+      missing: [],
+    };
+  }
+  return isMissing(result)
+    ? loadOneByOne(ids)
+    : { ok: false, message: result.message };
+}
+
 function rawValue(l: ListingCardData, key: CompareRow['key']): number | null {
-  if (key === 'pricePerSqm') return l.price / l.squareMeters;
-  const v = l[key as keyof ListingCardData];
+  const v = l[key];
   return typeof v === 'number' ? v : null;
 }
 
-export function CompareClient() {
-  const count = useComparisonCount();
+/** `sharedIds` come from a /compare?ids= link; otherwise the own list is shown. */
+export function CompareClient({ sharedIds }: { sharedIds: string[] }) {
+  const router = useRouter();
+  const ownIds = useComparedPropertyIds();
+  const shared = sharedIds.length > 0;
+  const ids = shared ? sharedIds : ownIds;
   const [onlyDiffs, setOnlyDiffs] = useState(false);
   const { showToast } = useToast();
-  const api = useApiClient();
 
-  const ids      = getComparedPropertyIds();
-  const [listings, setListings] = useState<ListingCardData[]>([]);
-
-  // POST /comparison returns the selected listings; with fewer than two
-  // picks or during a backend outage the bundled demo rows keep the table
-  // usable.
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const idsKey = ids.join(',');
   useEffect(() => {
+    if (!idsKey) return;
     let cancelled = false;
-    async function load() {
-      if (ids.length < 2) {
-        setListings(
-          ids
-            .map((id) => demoListings.find((l) => l.id === id))
-            .filter((l): l is ListingCardData => !!l),
-        );
-        return;
-      }
-      const response = await api.post<{ listings: BackendListing[] }>(
-        'comparison',
-        { listingIds: ids },
-      );
+    void loadComparison(idsKey.split(',')).then((result) => {
       if (cancelled) return;
-      if (response.success && Array.isArray(response.data?.listings)) {
-        setListings(response.data.listings.map(toCardData));
-      } else {
-        setListings(
-          ids
-            .map((id) => demoListings.find((l) => l.id === id))
-            .filter((l): l is ListingCardData => !!l),
-        );
+      setLoaded(result);
+      if (result.ok && result.missing.length > 0) {
+        showToast('A home that is no longer available was left out.', 'info');
+        if (!shared) {
+          setComparedPropertyIds(
+            idsKey.split(',').filter((id) => !result.missing.includes(id)),
+          );
+        }
       }
-    }
-    void load();
+    });
     return () => {
       cancelled = true;
     };
-    // ids is rebuilt on every render; the joined key covers its contents.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, idsKey]);
+  }, [idsKey, attempt, shared, showToast]);
+
+  // Removing a column shows at once, without waiting for the reload.
+  const listings = loaded?.ok
+    ? loaded.listings.filter((l) => ids.includes(l.id))
+    : [];
 
   function removeColumn(id: string) {
-    setComparedPropertyIds(ids.filter((i) => i !== id));
+    setComparedPropertyIds(ownIds.filter((i) => i !== id));
   }
 
   function clearAll() {
     setComparedPropertyIds([]);
+  }
+
+  function keepShared() {
+    setComparedPropertyIds(listings.map((l) => l.id));
+    router.replace('/compare');
   }
 
   function handleShare() {
@@ -111,18 +142,12 @@ export function CompareClient() {
       .catch(() => showToast('Could not copy link.', 'error'));
   }
 
-  // Filter rows where all values are the same (for "only differences" mode).
   const visibleRows = onlyDiffs
-    ? ROWS.filter((row) => {
-        if (!row.direction) return true; // non-numeric rows always shown in diff mode
-        const vals = listings.map((l) => rawValue(l, row.key));
-        const nums = vals.filter((v): v is number => v !== null);
-        return nums.length > 1 && new Set(nums).size > 1;
-      })
+    ? ROWS.filter((row) => new Set(listings.map(row.format)).size > 1)
     : ROWS;
 
   // ── Empty state ──
-  if (count === 0) {
+  if (ids.length === 0) {
     return (
       <div className="mx-auto flex w-[calc(100%-32px)] max-w-[1500px] flex-col items-center gap-6 py-20 text-center max-[520px]:w-[calc(100%-20px)]">
         <GitCompareArrows size={48} className="text-base-content/20" />
@@ -144,6 +169,22 @@ export function CompareClient() {
     );
   }
 
+  if (loaded && !loaded.ok) {
+    return (
+      <div role="alert" className="mx-auto flex max-w-lg flex-col items-center gap-4 px-6 py-20 text-center">
+        <h1 className="text-[22px] font-extrabold">We couldn&apos;t load this comparison</h1>
+        <p className="text-sm text-base-content/70">{loaded.message}</p>
+        <button
+          type="button"
+          onClick={() => setAttempt((n) => n + 1)}
+          className="btn btn-primary btn-sm rounded-xl"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+
   // ── Compare table ──
   return (
     <div className="mx-auto w-[calc(100%-32px)] max-w-[1500px] py-8 max-[520px]:w-[calc(100%-20px)]">
@@ -155,7 +196,10 @@ export function CompareClient() {
             Compare homes
           </h1>
           <p className="mt-1 text-sm text-base-content/50">
-            {count} of {MAX_SLOTS} slots used
+            {shared
+              ? 'Someone shared this comparison with you.'
+              : `${ids.length} of ${MAX_COMPARISONS} slots used`}
+            {!shared && ids.length === 1 && ' · Add at least one more home to compare.'}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -175,6 +219,23 @@ export function CompareClient() {
           >
             <Share2 size={13} /> Share
           </button>
+          {shared ? (
+            <>
+              <button
+                type="button"
+                onClick={keepShared}
+                disabled={listings.length === 0}
+                className="btn btn-primary btn-sm rounded-lg"
+              >
+                {ownIds.length > 0 ? 'Replace my comparison with this' : 'Keep this comparison'}
+              </button>
+              {ownIds.length > 0 && (
+                <Link href="/compare" className="btn btn-ghost btn-sm rounded-lg border border-base-content/15">
+                  Open mine
+                </Link>
+              )}
+            </>
+          ) : (
           <button
             type="button"
             onClick={clearAll}
@@ -182,6 +243,7 @@ export function CompareClient() {
           >
             <Trash2 size={13} /> Clear all
           </button>
+          )}
         </div>
       </div>
 
@@ -202,6 +264,7 @@ export function CompareClient() {
                 >
                   <div className="relative flex flex-col gap-2">
                     {/* Remove button */}
+                    {!shared && (
                     <button
                       type="button"
                       onClick={() => removeColumn(l.id)}
@@ -210,6 +273,7 @@ export function CompareClient() {
                     >
                       <X size={14} />
                     </button>
+                    )}
 
                     {/* Thumbnail */}
                     {l.images[0] && (
@@ -245,7 +309,7 @@ export function CompareClient() {
               ))}
 
               {/* Empty slots */}
-              {Array.from({ length: MAX_SLOTS - listings.length }).map((_, i) => (
+              {Array.from({ length: MAX_COMPARISONS - listings.length }).map((_, i) => (
                 <th
                   key={`empty-${i}`}
                   className="border-b border-l border-base-content/10 bg-base-200/30 p-4 align-top"
@@ -310,7 +374,7 @@ export function CompareClient() {
                   })}
 
                   {/* Empty slot cells */}
-                  {Array.from({ length: MAX_SLOTS - listings.length }).map((_, i) => (
+                  {Array.from({ length: MAX_COMPARISONS - listings.length }).map((_, i) => (
                     <td key={`empty-${i}`} className="border-l border-base-content/10 bg-base-200/20 p-4" />
                   ))}
                 </tr>

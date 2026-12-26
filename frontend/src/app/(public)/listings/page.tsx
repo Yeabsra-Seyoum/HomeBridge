@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import type { SearchParams } from 'next/dist/server/request/search-params';
 import { getListingsPage } from '@/features/listings/api/listings';
-import { queryToParams, paramsToQuery } from '@/features/listings/utils/query-params';
+import { paramsToQuery } from '@/features/listings/utils/query-params';
 import { ExploreClient } from '@/features/listings/components/ExploreClient';
 import { SkeletonCard } from '@/components/Blocks/Skeleton';
 
@@ -24,8 +24,7 @@ function resolvedParamsToQuery(raw: Record<string, string | string[] | undefined
 async function ExploreLoader({ searchParams }: { searchParams: SearchParams }) {
   const resolved = await Promise.resolve(searchParams) as Record<string, string | string[] | undefined>;
   const query = resolvedParamsToQuery(resolved);
-  const data = await getListingsPage(query);
-  return <ExploreClient initialData={data} />;
+  return <ExploreClient initial={await getListingsPage(query)} />;
 }
 
 function LoadingGrid() {

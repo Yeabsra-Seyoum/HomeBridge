@@ -6,7 +6,8 @@ import ListingCard from './ListingCard';
 export default function FeaturedListings({
   listings,
 }: {
-  listings: ListingCardData[];
+  // null: they could not be loaded.
+  listings: ListingCardData[] | null;
 }) {
   return (
     <section
@@ -38,7 +39,7 @@ export default function FeaturedListings({
         </Link>
       </div>
 
-      {listings.length > 0 ? (
+      {listings && listings.length > 0 ? (
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {listings.map((listing) => (
             <ListingCard key={listing.id} listing={listing} />
@@ -46,7 +47,9 @@ export default function FeaturedListings({
         </div>
       ) : (
         <div className="card mt-8 border border-dashed border-base-content/20 bg-base-200 p-10 text-center text-base-content/70">
-          No verified homes yet. Check back soon.
+          {listings
+            ? 'No verified homes yet. Check back soon.'
+            : 'We couldn’t load homes right now. Try again in a moment.'}
         </div>
       )}
     </section>

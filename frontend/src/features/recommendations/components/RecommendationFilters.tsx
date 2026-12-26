@@ -14,7 +14,7 @@ export default function RecommendationFilters({
   onChange: (change: Partial<Preferences>) => void;
   onClear: () => void;
 }) {
-  return <form aria-label="Your preferences" className="card mb-5 border border-base-content/10 bg-base-100" onSubmit={(event) => event.preventDefault()}>
+  return <form aria-label="Filter recommendations" className="card mb-5 border border-base-content/10 bg-base-100" onSubmit={(event) => event.preventDefault()}>
     <div className="card-body grid gap-x-4 gap-y-2 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
       <AppSelect label="Area" block value={preferences.preferredArea ?? ''} disabled={!hydrated} onChange={(event) => onChange({ preferredArea: event.target.value || undefined })}>
         <option value="">Any area</option>{areas.map((area) => <option key={area} value={area}>{area}</option>)}

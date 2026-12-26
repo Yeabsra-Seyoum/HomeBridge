@@ -4,8 +4,7 @@
  * Maps the frontend ListingQueryDto onto the backend's GET /listings query and
  * adapts the rows into the ListingCardData the grid renders. It runs on the
  * server for the first page and in the browser as filters change, so it only
- * uses the public API. Facets are derived from the returned rows because the
- * backend has no facet endpoint.
+ * uses the public API.
  */
 import type { BackendListing, BackendPaginated } from '@/types/backend';
 import { publicFetch } from '@/lib/public-api';
@@ -21,35 +20,24 @@ export interface ListingsPage {
   page: number;
   pageSize: number;
   totalPages: number;
-  /** Per-neighbourhood counts for the filter rail facets. */
-  facets: {
-    neighbourhoods: Array<{ name: string; count: number }>;
-    propertyTypes: Array<{ name: string; count: number }>;
-    bedroomCounts: Array<{ beds: number; count: number }>;
-  };
 }
 
-/** Build neighbourhood→count facets from a set of listing cards. */
-function buildFacets(listings: ListingCardData[]): ListingsPage['facets'] {
-  const nbMap = new Map<string, number>();
-  const ptMap = new Map<string, number>();
-  const bedMap = new Map<number, number>();
-  for (const l of listings) {
-    nbMap.set(l.address, (nbMap.get(l.address) ?? 0) + 1);
-    ptMap.set(l.propertyType, (ptMap.get(l.propertyType) ?? 0) + 1);
-    bedMap.set(l.bedrooms, (bedMap.get(l.bedrooms) ?? 0) + 1);
+export type AreaCount = { name: string; count: number };
+
+/** Areas with published homes, biggest first, for the filter panel. */
+export async function getAreas(): Promise<AreaCount[]> {
+  // The backend has no area endpoint; 100 is the most it returns at once
+  const result = await publicFetch<BackendPaginated<BackendListing>>(
+    'listings?limit=100',
+  );
+  if (!result.ok) return [];
+  const counts = new Map<string, number>();
+  for (const { subCity } of result.data.items) {
+    if (subCity) counts.set(subCity, (counts.get(subCity) ?? 0) + 1);
   }
-  return {
-    neighbourhoods: [...nbMap.entries()]
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count),
-    propertyTypes: [...ptMap.entries()]
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count),
-    bedroomCounts: [...bedMap.entries()]
-      .map(([beds, count]) => ({ beds, count }))
-      .sort((a, b) => a.beds - b.beds),
-  };
+  return [...counts]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
 const SORTS: Record<string, { sortBy: string; sortOrder: 'ASC' | 'DESC' }> = {
@@ -101,7 +89,6 @@ export async function getListingsPage(
       page: result.data.page,
       pageSize: result.data.limit,
       totalPages: Math.max(1, result.data.totalPages),
-      facets: buildFacets(items),
     },
   };
 }

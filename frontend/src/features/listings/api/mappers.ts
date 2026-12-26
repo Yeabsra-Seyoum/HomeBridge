@@ -37,6 +37,7 @@ export function toCardData(listing: BackendListing): ListingCardData {
     bathrooms: listing.bathrooms,
     squareMeters: Number(listing.sizeM2),
     address: listing.areaOrAddress,
+    subCity: listing.subCity || listing.areaOrAddress,
     city: listing.city,
     images: imagesOf(listing),
     companyName: listing.company?.legalName ?? 'HomeBridge partner',

@@ -20,7 +20,11 @@ import {
   useIsComparisonFull,
 } from '@/lib/comparison-store';
 import { useListingQuery } from '../hooks/useListingQuery';
-import { getListingsPage, type ListingsResult } from '../api/listings';
+import {
+  getListingsPage,
+  type AreaCount,
+  type ListingsResult,
+} from '../api/listings';
 import { SORT_OPTIONS } from '../types/query';
 import { useAuthContext } from '@/providers/AuthProvider';
 
@@ -82,8 +86,10 @@ function ListingSearch({
 
 export function ExploreClient({
   initial,
+  areas,
 }: {
   initial: ListingsResult;
+  areas: AreaCount[];
 }) {
   const { query, setQuery } = useListingQuery();
   // The last page that loaded stays visible when a later request fails.
@@ -225,7 +231,7 @@ export function ExploreClient({
         {/* Desktop FilterRail — sticky 272px */}
         <div className="hidden shrink-0 md:block" style={{ width: 272 }}>
           <div className="sticky top-[100px]">
-            <FilterRail query={query} facets={data?.facets} onChange={setQuery} />
+            <FilterRail query={query} areas={areas} onChange={setQuery} />
           </div>
         </div>
 
@@ -325,7 +331,7 @@ export function ExploreClient({
                 <X size={18} />
               </button>
             </div>
-            <FilterRail query={query} facets={data?.facets} onChange={setQuery} />
+            <FilterRail query={query} areas={areas} onChange={setQuery} />
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(false)}

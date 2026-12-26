@@ -1,15 +1,37 @@
 # HomeBridge Frontend
 
-Next.js, TypeScript, Tailwind CSS, and the App Router frontend for HomeBridge.
+The HomeBridge website: Next.js (App Router), TypeScript, Tailwind CSS and daisyUI.
 
-## Getting started
+To set up the whole project, follow the [main README](../README.md). The website needs the backend to be running.
 
-1. Install dependencies with `npm install`.
-2. Start the NestJS API from `backend/` and make sure its database is configured.
-3. Copy `frontend/.env.example` to `frontend/.env.local`. Set `BACKEND_API_URL` to the API base URL if it is not `http://localhost:4000/api/v1`.
-4. Set `NEXT_PUBLIC_API_URL` to the same base URL when you want other frontend API calls to use the real backend. Leave it empty to use the local mock API for those calls; authentication always uses the NestJS backend.
-5. Start the frontend with `npm run dev` from `frontend/`.
+## Settings
 
-Buyer sign-up and login call `POST /auth/register/buyer` and `POST /auth/login`. The backend issues access and refresh tokens, which the frontend stores in secure, httpOnly cookies and rotates through `POST /auth/refresh` as needed. The session profile comes from `GET /auth/me`.
+Copy `.env.example` to `.env.local`.
 
-The application uses `src/app` for routes, `src/features` for feature-owned code, and `src/components` for shared UI. Route pages are intentionally empty placeholders until feature work begins.
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | Address of the API, for example `http://localhost:4000/api/v1`. Always set it: when it is empty, the admin pages and the home quiz show mock data. |
+| `BACKEND_API_URL` | Only needed when the website's server reaches the API at a different address than the browser does. |
+
+`NEXT_PUBLIC_API_URL` is built into the website, so run `npm run build` again after you change it.
+
+## Scripts
+
+| Script | Description |
+|---|---|
+| `npm run dev` | Start the website for development on <http://localhost:3000> |
+| `npm run build` | Create the production build |
+| `npm start` | Run the production build |
+| `npm run lint` | Check the code with ESLint |
+| `npm test` | Run the unit tests (Node.js 22.18 or newer) |
+
+## Structure
+
+- `src/app`: pages and routes
+- `src/features`: the code of each feature (listings, messages, recommendations, ...)
+- `src/components`: shared interface parts
+- `src/lib`, `src/providers`: shared helpers and app-wide state
+
+## Signing in
+
+The backend creates the access and refresh tokens. The website keeps them in httpOnly cookies and renews them when needed.

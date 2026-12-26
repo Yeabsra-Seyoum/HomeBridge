@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   NotFoundException,
   UnauthorizedException,
@@ -122,6 +123,25 @@ describe('AuthService', () => {
           companyId: '550e8400-e29b-41d4-a716-446655440000',
         }),
       ).rejects.toThrow(NotFoundException);
+    });
+
+    it('throws BadRequestException when companyId is not APPROVED', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(null);
+      mockPrisma.company.findUnique.mockResolvedValue({
+        id: '550e8400-e29b-41d4-a716-446655440000',
+        legalName: 'Pending Prime',
+        verificationState: 'PENDING',
+      });
+
+      await expect(
+        service.registerAgent({
+          fullName: 'Agent One',
+          email: 'agent@homebridge.et',
+          password: 'StrongPassword123!',
+          phone: '+251911000000',
+          companyId: '550e8400-e29b-41d4-a716-446655440000',
+        }),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('creates AGENT user + Agent profile with companyId and returns tokens', async () => {

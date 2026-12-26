@@ -16,6 +16,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { ListingsModule } from './modules/listings/listings.module';
 import { CompaniesModule } from './modules/companies/companies.module';
+import { AgentsModule } from './modules/agents/agents.module';
 import { ContractsModule } from './modules/contracts/contracts.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { ChatModule } from './modules/chat/chat.module';
@@ -42,6 +43,7 @@ import { MediaModule } from './modules/media/media.module';
     AuthModule,
     UsersModule,
     CompaniesModule,
+    AgentsModule,
     ListingsModule,
     ContractsModule,
     PaymentsModule,

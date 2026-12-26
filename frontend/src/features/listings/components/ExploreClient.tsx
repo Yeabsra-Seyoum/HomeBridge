@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import {
   SlidersHorizontal,
   RefreshCw,
@@ -20,7 +20,7 @@ import {
   useIsComparisonFull,
 } from '@/lib/comparison-store';
 import { useListingQuery } from '../hooks/useListingQuery';
-import { getListingsPage, type ListingsPage } from '../api/listings';
+import { getListingsPage, type ListingsResult } from '../api/listings';
 import { SORT_OPTIONS } from '../types/query';
 import { useAuthContext } from '@/providers/AuthProvider';
 
@@ -81,13 +81,14 @@ function ListingSearch({
 }
 
 export function ExploreClient({
-  initialData,
+  initial,
 }: {
-  initialData: ListingsPage;
+  initial: ListingsResult;
 }) {
   const { query, setQuery } = useListingQuery();
-  const [data, setData]           = useState<ListingsPage>(initialData);
-  const [error, setError]         = useState(false);
+  // The last page that loaded stays visible when a later request fails.
+  const [data, setData]   = useState(initial.ok ? initial.page : null);
+  const [error, setError] = useState(initial.ok ? null : initial.message);
   const [isPending, startTransition] = useTransition();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const comparisonFull = useIsComparisonFull();
@@ -95,27 +96,37 @@ export function ExploreClient({
   const { status } = useAuthContext();
   const isGuest = status === 'guest';
 
-  // Re-fetch whenever the URL query changes (driven by setQuery).
-  useEffect(() => {
+  // Only the answer to the newest request counts.
+  const latestRequest = useRef(0);
+  function load() {
+    const request = ++latestRequest.current;
     startTransition(async () => {
-      try {
-        const fresh = await getListingsPage(query);
-        setData(fresh);
-        setError(false);
-      } catch {
-        setError(true);
-        // Keep stale data visible.
-      }
+      const result = await getListingsPage(query);
+      if (request !== latestRequest.current) return;
+      if (result.ok) setData(result.page);
+      setError(result.ok ? null : result.message);
     });
+  }
+
+  // Re-fetch when the URL query changes. The server already loaded the first.
+  const isFirstRender = useRef(true);
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    load();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     query.type, query.area, query.beds, query.min, query.max,
-    query.ptype, query.sort, query.page, query.view,
+    query.ptype, query.smin, query.smax, query.finish,
+    query.sort, query.page,
   ]);
 
   function clearAllFilters() {
     setQuery({ type: undefined, area: undefined, beds: undefined,
-               min: undefined, max: undefined, ptype: undefined });
+               min: undefined, max: undefined, ptype: undefined,
+               smin: undefined, smax: undefined, finish: undefined });
   }
 
   function handleCompareToggle(id: string) {
@@ -140,7 +151,7 @@ export function ExploreClient({
             {isPending ? (
               <span className="inline-block h-4 w-48 animate-pulse rounded bg-base-300" aria-hidden />
             ) : (
-              <>Showing <strong>{data.total}</strong> verified {data.total === 1 ? 'home' : 'homes'} in Addis Ababa</>
+              data && <>Showing <strong>{data.total}</strong> verified {data.total === 1 ? 'home' : 'homes'} in Addis Ababa</>
             )}
           </p>
         </div>
@@ -180,19 +191,12 @@ export function ExploreClient({
 
       {/* ── Error banner ── */}
       {error && (
-        <div className="mb-4 flex items-center gap-3 rounded-xl border border-error/30 bg-error/8 px-4 py-3 text-sm text-error">
+        <div role="alert" className="mb-4 flex items-center gap-3 rounded-xl border border-error/30 bg-error/8 px-4 py-3 text-sm text-error">
           <RefreshCw size={15} />
-          Couldn&apos;t refresh results.
+          {error}
           <button
             type="button"
-            onClick={() => {
-              setError(false);
-              startTransition(async () => {
-                try {
-                  setData(await getListingsPage(query));
-                } catch { setError(true); }
-              });
-            }}
+            onClick={load}
             className="ml-auto font-semibold underline-offset-2 hover:underline"
           >
             Retry
@@ -221,7 +225,7 @@ export function ExploreClient({
         {/* Desktop FilterRail — sticky 272px */}
         <div className="hidden shrink-0 md:block" style={{ width: 272 }}>
           <div className="sticky top-[100px]">
-            <FilterRail query={query} facets={data.facets} onChange={setQuery} />
+            <FilterRail query={query} facets={data?.facets} onChange={setQuery} />
           </div>
         </div>
 
@@ -231,7 +235,7 @@ export function ExploreClient({
           <div className="mb-5">
             <ActiveFilters
               query={query}
-              total={data.total}
+              total={data?.total ?? 0}
               onChange={setQuery}
               onClearAll={clearAllFilters}
             />
@@ -244,14 +248,14 @@ export function ExploreClient({
                 <SkeletonCard key={i} />
               ))}
             </div>
-          ) : data.items.length === 0 ? (
+          ) : !data ? null : data.items.length === 0 ? (
             /* ── Empty state ── */
             <div className="flex flex-col items-center gap-5 rounded-2xl border border-dashed border-base-content/15 bg-base-200/40 py-16 text-center">
               <Search size={36} className="text-base-content/25" />
               <div>
-                <p className="font-semibold text-base-content">No properties match your filters</p>
+                <p className="font-semibold text-base-content">No listings found</p>
                 <p className="mt-1 text-sm text-base-content/55">
-                  There are {data.total} homes in Addis Ababa. Try broadening your search.
+                  No published home matches all of these filters. Try removing one.
                 </p>
               </div>
               <button
@@ -276,7 +280,7 @@ export function ExploreClient({
           )}
 
           {/* ── Pagination ── */}
-          {data.totalPages > 1 && !isPending && (
+          {data && data.totalPages > 1 && !isPending && (
             <div className="mt-10 flex items-center justify-center gap-2">
               <button
                 type="button"
@@ -321,13 +325,13 @@ export function ExploreClient({
                 <X size={18} />
               </button>
             </div>
-            <FilterRail query={query} facets={data.facets} onChange={setQuery} />
+            <FilterRail query={query} facets={data?.facets} onChange={setQuery} />
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(false)}
               className="btn btn-primary btn-block mt-6 rounded-xl"
             >
-              Show {data.total} results
+              Show {data?.total ?? 0} results
             </button>
           </div>
         </div>

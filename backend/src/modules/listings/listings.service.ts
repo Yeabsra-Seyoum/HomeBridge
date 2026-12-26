@@ -118,6 +118,9 @@ export class ListingsService {
       }),
     };
 
+    if (sortBy === 'pricePerM2') {
+      return this.paginateByPricePerM2(where, page, limit, sortOrder);
+    }
     return this.paginate(where, page, limit, sortBy, sortOrder);
   }
 
@@ -493,6 +496,48 @@ export class ListingsService {
     return createPaginatedResponse(
       items.map((listing) => this.toResponse(listing)),
       total,
+      page,
+      limit,
+    );
+  }
+
+  /**
+   * Price per m² is derived, not stored (FR-021), so the database can't order
+   * by it. This ranks the matching ids first and then loads only one page.
+   */
+  private async paginateByPricePerM2(
+    where: Prisma.ListingWhereInput,
+    page: number,
+    limit: number,
+    sortOrder: string,
+  ): Promise<PaginatedResult<ListingResponse>> {
+    const matches = await this.prisma.listing.findMany({
+      where,
+      select: { id: true, totalPrice: true, sizeM2: true },
+    });
+
+    const direction = sortOrder === 'ASC' ? 1 : -1;
+    const pageIds = matches
+      .map(({ id, totalPrice, sizeM2 }) => ({
+        id,
+        rate: totalPrice.toNumber() / sizeM2.toNumber(),
+      }))
+      .sort((a, b) => (a.rate - b.rate) * direction || (a.id < b.id ? -1 : 1))
+      .slice((page - 1) * limit, page * limit)
+      .map(({ id }) => id);
+
+    const listings = await this.prisma.listing.findMany({
+      where: { id: { in: pageIds } },
+      include: LISTING_INCLUDE,
+    });
+    const byId = new Map(listings.map((listing) => [listing.id, listing]));
+
+    return createPaginatedResponse(
+      pageIds.flatMap((id) => {
+        const listing = byId.get(id);
+        return listing ? [this.toResponse(listing)] : [];
+      }),
+      matches.length,
       page,
       limit,
     );

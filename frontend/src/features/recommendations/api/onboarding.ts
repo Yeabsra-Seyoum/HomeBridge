@@ -1,4 +1,5 @@
 import type { ApiClient } from '@/lib/api-client';
+import { recommendationToCard } from '@/features/listings/api/mappers';
 import type { ListingCardData } from '@/features/listings/types/listing';
 import type {
   BackendPaginated,
@@ -135,23 +136,7 @@ function toRecommendationQuery(
 function toMatchedListing(
   recommendation: BackendRecommendation,
 ): MatchedListing {
-  return {
-    id: recommendation.id,
-    title: recommendation.title,
-    price: Number(recommendation.totalPrice),
-    currency: recommendation.currency,
-    propertyType: recommendation.propertyType,
-    bedrooms: recommendation.bedrooms,
-    bathrooms: recommendation.bathrooms,
-    squareMeters: Number(recommendation.sizeM2),
-    address: recommendation.areaOrAddress,
-    city: recommendation.city,
-    images: [],
-    companyName: recommendation.company?.legalName ?? 'HomeBridge partner',
-    paymentTerms: recommendation.paymentTerms,
-    matchScore: recommendation.score,
-    verified: true,
-  };
+  return { ...recommendationToCard(recommendation), verified: true };
 }
 
 export const getListingCount = (

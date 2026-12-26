@@ -3,6 +3,7 @@
 // (GET /listings/my/listings) and the agent roster awaiting decisions
 // (GET /companies/me/agents). Rows are mapped into the shapes the existing
 // dashboard views render.
+import { finishingLabel } from '@/features/listings/types/options';
 import type {
   BackendCompanyAgent,
   BackendListing,
@@ -22,17 +23,6 @@ export type CompanyWorkspace = {
   agents: CompanyAgent[];
   listings: CompanyListing[];
 };
-
-const FINISHING_LABELS: Record<string, string> = {
-  RAW: 'Raw',
-  SEMI_FINISHED: 'Semi-Finished',
-  FULLY_FINISHED: 'Fully Finished',
-  LUXURY: 'Luxury',
-};
-
-export function finishingLabel(value: string): string {
-  return FINISHING_LABELS[value] ?? value;
-}
 
 const PLACEHOLDER_IMAGE =
   'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600&q=80&auto=format&fit=crop';

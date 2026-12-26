@@ -42,6 +42,7 @@ export const conversationRoom = (conversationId: string) =>
  *   typing      { conversationId, isTyping }  (must have joined the room)
  *
  * Server events:
+ *   ready        { userId }   -> authenticated; the socket can now send
  *   newMessage   message      -> both participants, on every device
  *   messageRead  { conversationId, readerId, updated } -> both participants
  *   userTyping   { conversationId, userId, isTyping }  -> others in the room
@@ -77,6 +78,8 @@ export class ChatGateway implements OnGatewayConnection {
       // Personal room: receives new messages and read receipts for every
       // conversation, so unread badges update without joining each room
       await client.join(userRoom(user.id));
+      // "connect" fires in the browser before the token has been checked
+      client.emit('ready', { userId: user.id });
     } catch (error) {
       const message =
         error instanceof UnauthorizedException

@@ -2,27 +2,19 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Heart, Undo2 } from 'lucide-react';
-import { Chip } from '@/components/Blocks/Chip';
 import { useToast } from '@/components/Blocks/ToastNotification';
-import {
-  removeSavedProperty,
-  setSavedPropertyIds,
-} from '@/lib/saved-store';
+import { setSaved } from '@/lib/saved-store';
 import {
   toggleComparedProperty,
   useIsCompared,
   useIsComparisonFull,
 } from '@/lib/comparison-store';
-import { saveListing, unsaveListing } from '../api/actions';
 import type { ListingCardData } from '../types/listing';
 import { formatETB, formatPricePerSqm } from '../utils/format';
 import {
-  Bed, Bath, Maximize2, MapPin, BarChart3, Bell, BellOff,
+  Bed, Bath, Maximize2, MapPin, BarChart3,
 } from 'lucide-react';
-
-type FilterTab = 'all' | 'rent' | 'buy' | 'dropped';
 
 function SavedCard({
   listing,
@@ -33,8 +25,6 @@ function SavedCard({
 }) {
   const compared       = useIsCompared(listing.id);
   const comparisonFull = useIsComparisonFull();
-  const [alertOn, setAlertOn] = useState(false);
-  const [note,    setNote]    = useState('');
   const { showToast } = useToast();
 
   function handleCompare() {
@@ -83,7 +73,7 @@ function SavedCard({
         <p className="text-[17px] font-bold text-base-content">
           {formatETB(listing.price)}
           <span className="ml-1 text-sm font-normal text-base-content/50">
-            · {formatPricePerSqm(listing.price, listing.squareMeters)}
+            · {formatPricePerSqm(listing.pricePerSqm)}
           </span>
         </p>
 
@@ -92,16 +82,6 @@ function SavedCard({
           <span className="flex items-center gap-1"><Bath size={12} />{listing.bathrooms} baths</span>
           <span className="flex items-center gap-1"><Maximize2 size={11} />{listing.squareMeters} m²</span>
         </div>
-
-        {/* Private note */}
-        <textarea
-          rows={1}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          onBlur={() => { /* stub: persist note to API or localStorage */ }}
-          placeholder="Add a private note…"
-          className="mt-1 w-full resize-none rounded-lg border border-base-content/10 bg-base-200/40 px-3 py-2 text-xs text-base-content/70 placeholder:text-base-content/30 focus:border-primary focus:outline-none"
-        />
 
         {/* Actions */}
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
@@ -124,21 +104,6 @@ function SavedCard({
             <BarChart3 size={12} />
             {compared ? '✓ Comparing' : 'Compare'}
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setAlertOn((a) => !a);
-              showToast(
-                alertOn ? 'Price alert turned off.' : 'You\'ll be notified of price changes.',
-                'info',
-              );
-            }}
-            aria-pressed={alertOn}
-            className="btn btn-sm rounded-lg border border-base-content/15 text-xs font-medium hover:border-primary/40 hover:text-primary"
-          >
-            {alertOn ? <BellOff size={12} /> : <Bell size={12} />}
-            {alertOn ? 'Alert on' : 'Alert off'}
-          </button>
         </div>
       </div>
     </div>
@@ -146,61 +111,38 @@ function SavedCard({
 }
 
 export function SavedClient({ listings }: { listings: ListingCardData[] }) {
-  const router = useRouter();
   const { showToast } = useToast();
-  const [activeTab, setActiveTab] = useState<FilterTab>('all');
-  const [removedId, setRemovedId]   = useState<string | null>(null);
-  const [removedList, setRemovedList] = useState<string[]>([]);
+  // Removed homes stay in `listings`, so an undo puts them back in place.
+  const [removedIds, setRemovedIds] = useState<string[]>([]);
+  const [undoId, setUndoId] = useState<string | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Listing rows come from GET /listings/saved/all; mirror them into the
-  // saved store so the hearts on browse cards match the backend.
-  useEffect(() => {
-    setSavedPropertyIds(listings.map((listing) => listing.id));
-  }, [listings]);
+  const displayed = listings.filter((l) => !removedIds.includes(l.id));
 
-  const savedListings = listings;
-
-  // Filter tabs
-  const tabs: Array<{ id: FilterTab; label: string; count: number }> = [
-    { id: 'all',     label: 'All',          count: savedListings.length },
-    { id: 'rent',    label: 'For rent',     count: 0 },  // every HomeBridge listing is for sale
-    { id: 'buy',     label: 'For sale',     count: savedListings.length },
-    { id: 'dropped', label: 'Price dropped', count: 0 },
-  ];
-
-  const displayed = activeTab === 'all' || activeTab === 'buy'
-    ? savedListings
-    : [];
+  const hide = (id: string) => setRemovedIds((prev) => [...prev, id]);
+  const show = (id: string) =>
+    setRemovedIds((prev) => prev.filter((item) => item !== id));
 
   async function handleRemove(id: string) {
-    // Soft-remove: hide with fade, offer 5-s undo
-    setRemovedList((prev) => [...prev, id]);
-    removeSavedProperty(id);
-    const result = await unsaveListing(id);
-    if (!result.ok) showToast(result.message, 'error');
-    else router.refresh();
-
+    hide(id);
+    const result = await setSaved(id, false);
+    if (!result.ok) {
+      show(id);
+      showToast(result.message, 'error');
+      return;
+    }
     if (undoTimer.current) clearTimeout(undoTimer.current);
-    setRemovedId(id);
-    showToast(
-      'Removed from saved.',
-      'info',
-      5000,
-    );
-
-    undoTimer.current = setTimeout(() => {
-      setRemovedId(null);
-    }, 5000);
+    setUndoId(id);
+    undoTimer.current = setTimeout(() => setUndoId(null), 5000);
   }
 
   async function handleUndo() {
-    if (!removedId) return;
-    const result = await saveListing(removedId);
-    if (result.ok) router.refresh();
-    setRemovedList((prev) => prev.filter((id) => id !== removedId));
-    setRemovedId(null);
-    if (undoTimer.current) clearTimeout(undoTimer.current);
+    if (!undoId) return;
+    const id = undoId;
+    setUndoId(null);
+    const result = await setSaved(id, true);
+    if (result.ok) show(id);
+    else showToast(result.message, 'error');
   }
 
   useEffect(() => () => { if (undoTimer.current) clearTimeout(undoTimer.current); }, []);
@@ -211,23 +153,10 @@ export function SavedClient({ listings }: { listings: ListingCardData[] }) {
       <h1 className="mb-1 text-[clamp(22px,3vw,30px)] font-extrabold tracking-tight text-base-content">
         Saved homes
       </h1>
-      <p className="mb-6 text-sm text-base-content/50">{savedListings.length} saved propert{savedListings.length !== 1 ? 'ies' : 'y'}</p>
-
-      {/* Filter chips */}
-      <div className="mb-6 flex flex-wrap gap-2">
-        {tabs.map(({ id, label, count }) => (
-          <Chip
-            key={id}
-            label={label}
-            count={count}
-            selected={activeTab === id}
-            onClick={() => setActiveTab(id)}
-          />
-        ))}
-      </div>
+      <p className="mb-6 text-sm text-base-content/50">{displayed.length} saved propert{displayed.length !== 1 ? 'ies' : 'y'}</p>
 
       {/* Undo banner */}
-      {removedId && (
+      {undoId && (
         <div className="mb-4 flex items-center gap-3 rounded-xl border border-base-content/10 bg-base-200 px-4 py-3 text-sm">
           Property removed.
           <button
@@ -256,17 +185,13 @@ export function SavedClient({ listings }: { listings: ListingCardData[] }) {
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          {displayed
-            .filter((l) => !removedList.includes(l.id))
-            .map((listing) => (
-              <div
-                key={listing.id}
-                className="transition-opacity duration-200"
-                style={{ opacity: removedId === listing.id ? 0 : 1 }}
-              >
-                <SavedCard listing={listing} onRemove={() => handleRemove(listing.id)} />
-              </div>
-            ))}
+          {displayed.map((listing) => (
+            <SavedCard
+              key={listing.id}
+              listing={listing}
+              onRemove={() => handleRemove(listing.id)}
+            />
+          ))}
         </div>
       )}
     </div>

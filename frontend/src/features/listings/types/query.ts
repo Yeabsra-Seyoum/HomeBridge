@@ -13,8 +13,14 @@ export interface ListingQueryDto {
   min?: number;
   /** Maximum price in ETB */
   max?: number;
-  /** Property type: "Apartment" | "Villa" | "Studio" | "Office" | "Land" */
+  /** A PROPERTY_TYPES value, e.g. "APARTMENT" */
   ptype?: string;
+  /** Minimum size in m² */
+  smin?: number;
+  /** Maximum size in m² */
+  smax?: number;
+  /** A FINISHING_LEVELS value, e.g. "FULLY_FINISHED" */
+  finish?: string;
   /** Must-have amenities, comma-separated */
   must?: string;
   /** Sort: "recommended" | "newest" | "price_asc" | "price_desc" | "price_sqm" */
@@ -30,7 +36,7 @@ export const SORT_OPTIONS = [
   { value: 'newest',      label: 'Newest' },
   { value: 'price_asc',   label: 'Price: low to high' },
   { value: 'price_desc',  label: 'Price: high to low' },
-  { value: 'price_sqm',   label: 'Price per m²' },
+  { value: 'price_sqm',   label: 'Price per m²: low to high' },
 ] as const;
 
 export type SortOption = (typeof SORT_OPTIONS)[number]['value'];

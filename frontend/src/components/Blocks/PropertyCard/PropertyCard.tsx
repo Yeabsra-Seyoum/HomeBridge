@@ -9,7 +9,6 @@ import {
   MapPin,
   Bed,
   Bath,
-  Maximize2,
   BarChart3,
   Building2,
   Heart,
@@ -139,9 +138,14 @@ export function PropertyCard({
           </span>
         </p>
 
-        {listing.pricePerSqm && (
-          <p className={`-mt-2 text-xs text-base-content/60 ${mobileCompact ? 'max-[767px]:hidden' : ''}`}>
-            {listing.pricePerSqm} / m²
+        {/* The same price facts, in the same order, as the detail page and
+            the comparison (FR-021). */}
+        <p className={`-mt-2 text-xs text-base-content/60 ${mobileCompact ? 'max-[767px]:mt-0 max-[767px]:text-[10px]' : ''}`}>
+          {listing.sqm} m²{listing.pricePerSqm && ` · ${listing.pricePerSqm}`}
+        </p>
+        {listing.paymentTerms && (
+          <p className={`-mt-2 line-clamp-2 text-xs text-base-content/70 ${mobileCompact ? 'max-[767px]:mt-0 max-[767px]:line-clamp-1 max-[767px]:text-[10px]' : ''}`}>
+            {listing.paymentTerms}
           </p>
         )}
 
@@ -158,22 +162,14 @@ export function PropertyCard({
             {listing.baths} Baths
           </span>
 
-          <span className="flex items-center gap-1.5">
-            <Maximize2 size={12} strokeWidth={1.75} />
-            {listing.sqm} m²
-          </span>
-
         </div>
 
-        {(listing.companyName || listing.paymentTerms) && (
+        {listing.companyName && (
           <div className={`flex flex-col gap-1 text-xs text-base-content/70 ${mobileCompact ? 'max-[767px]:hidden' : ''}`}>
-            {listing.companyName && (
-              <span className="flex items-center gap-1.5">
-                <Building2 size={13} strokeWidth={1.75} />
-                {listing.companyName}
-              </span>
-            )}
-            {listing.paymentTerms && <span>{listing.paymentTerms}</span>}
+            <span className="flex items-center gap-1.5">
+              <Building2 size={13} strokeWidth={1.75} />
+              {listing.companyName}
+            </span>
           </div>
         )}
 

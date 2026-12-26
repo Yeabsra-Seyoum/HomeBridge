@@ -11,12 +11,9 @@ import {
 } from '@/lib/comparison-store';
 import type { ListingMatch } from '@/features/recommendations/types/preferences';
 import type { ListingCardData } from '../types/listing';
-import {
-  useSavedPropertyIds,
-  toggleSavedProperty,
-} from '@/lib/saved-store';
-import { useAuthContext, useApiClient } from '@/providers/AuthProvider';
-import { recordListingView } from '@/features/recommendations/lib/discovery-store';
+import { setSaved, useSavedIds } from '@/lib/saved-store';
+import { useAuthContext } from '@/providers/AuthProvider';
+import { formatPricePerSqm } from '../utils/format';
 import { useToast } from '@/components/Blocks/ToastNotification';
 
 const numberFormat = new Intl.NumberFormat('en-US');
@@ -43,9 +40,9 @@ export default function ListingCard({
   const router = useRouter();
   const compared = useIsCompared(listing.id);
   const comparisonFull = useIsComparisonFull();
-  const savedIds = useSavedPropertyIds();
   const { status, user } = useAuthContext();
-  const api = useApiClient();
+  const isBuyer = user?.role === 'BUYER';
+  const saved = useSavedIds(isBuyer ? user.id : null).includes(listing.id);
   const { showToast } = useToast();
   const image = listing.images.find((imageUrl) => imageUrl);
 
@@ -58,18 +55,10 @@ export default function ListingCard({
       return;
     }
 
-    const wasSaved = savedIds.includes(listing.id);
-    // Optimistic local update so the heart reacts instantly.
-    toggleSavedProperty(listing.id, `/listings/${listing.id}`, true);
-    if (user?.role !== 'BUYER') return;
-    const response = wasSaved
-      ? await api.del(`listings/${listing.id}/save`)
-      : await api.post(`listings/${listing.id}/save`);
-    if (!response.success) {
-      // Revert on failure so the UI matches the backend.
-      toggleSavedProperty(listing.id, undefined, true);
-    }
+    const result = await setSaved(listing.id, !saved);
+    if (!result.ok) showToast(result.message, 'error');
   }
+
   return (
     <PropertyCard
       listing={{
@@ -78,10 +67,7 @@ export default function ListingCard({
         neighborhood: `${listing.address}, ${listing.city}`,
         price: formatMoney(listing.price, listing.currency),
         priceLabel: '',
-        pricePerSqm: formatMoney(
-          listing.price / listing.squareMeters,
-          listing.currency,
-        ),
+        pricePerSqm: formatPricePerSqm(listing.pricePerSqm),
         beds: listing.bedrooms,
         baths: listing.bathrooms,
         sqm: listing.squareMeters,
@@ -96,8 +82,12 @@ export default function ListingCard({
         disabled: comparisonFull && !compared,
         onToggle: onCompareToggle ?? (() => toggleComparedProperty(listing.id)),
       }}
-      favorite={{ saved: savedIds.includes(listing.id), onToggle: handleFavoriteToggle }}
-      onViewDetails={() => recordListingView(listing.id)}
+      // Saving is for buyers; guests are asked to sign in first.
+      favorite={
+        isBuyer || status !== 'authed'
+          ? { saved, onToggle: handleFavoriteToggle }
+          : undefined
+      }
       badge={
         match && match.score >= 60 && (
           <span title={match.reasons.join(' · ') || undefined} className={`absolute top-3 right-14 z-10 rounded-md px-2 py-1 text-[11px] font-semibold ${match.score >= 90 ? 'bg-slate-950 text-white' : 'bg-white/95 text-slate-800'}`}>

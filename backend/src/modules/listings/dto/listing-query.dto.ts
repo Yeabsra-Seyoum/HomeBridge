@@ -28,6 +28,14 @@ export type ListingSortField = (typeof LISTING_SORT_FIELDS)[number];
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
 
+/** The public search can also sort by the derived price per m². */
+export const LISTING_SEARCH_SORT_FIELDS = [
+  ...LISTING_SORT_FIELDS,
+  'pricePerM2',
+] as const;
+export type ListingSearchSortField =
+  (typeof LISTING_SEARCH_SORT_FIELDS)[number];
+
 /** Query for the public search (GET /listings). */
 export class ListingQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ example: 'Addis Ababa' })
@@ -98,10 +106,13 @@ export class ListingQueryDto extends PaginationQueryDto {
   @MaxLength(100)
   search?: string;
 
-  @ApiPropertyOptional({ enum: LISTING_SORT_FIELDS, default: 'createdAt' })
+  @ApiPropertyOptional({
+    enum: LISTING_SEARCH_SORT_FIELDS,
+    default: 'createdAt',
+  })
   @IsOptional()
-  @IsIn(LISTING_SORT_FIELDS)
-  sortBy?: ListingSortField = 'createdAt';
+  @IsIn(LISTING_SEARCH_SORT_FIELDS)
+  sortBy?: ListingSearchSortField = 'createdAt';
 }
 
 /** Query for an author's own listings (GET /listings/my/listings). */

@@ -1,6 +1,6 @@
 // Home page hero statistics, derived from public backend endpoints:
 // approved listing and company totals, plus the most listed sub-cities.
-// Falls back to the bundled demo numbers when the backend is unreachable.
+// null means they could not be loaded; the page then shows no numbers.
 import type {
   BackendListing,
   BackendPaginated,
@@ -20,18 +20,6 @@ export type ListingStats = {
   popularAreas: AreaStat[];
 };
 
-const demoStats: ListingStats = {
-  verifiedHomes: 1240,
-  approvedCompanies: 86,
-  neighbourhoods: 24,
-  popularAreas: [
-    { slug: 'bole', name: 'Bole', verifiedHomes: 412 },
-    { slug: 'cmc', name: 'CMC', verifiedHomes: 188 },
-    { slug: 'sarbet', name: 'Sarbet', verifiedHomes: 141 },
-    { slug: 'ayat', name: 'Ayat', verifiedHomes: 97 },
-  ],
-};
-
 function slugify(name: string) {
   return name
     .toLowerCase()
@@ -39,7 +27,7 @@ function slugify(name: string) {
     .replace(/^-|-$/g, '');
 }
 
-export async function getListingStats(): Promise<ListingStats> {
+export async function getListingStats(): Promise<ListingStats | null> {
   const [listings, companies, areaPage] = await Promise.all([
     serverGet<BackendPaginated<BackendListing>>('listings', {
       page: 1,
@@ -56,7 +44,7 @@ export async function getListingStats(): Promise<ListingStats> {
       sortOrder: 'DESC',
     }),
   ]);
-  if (!listings) return demoStats;
+  if (!listings) return null;
   const homes = listings.total ?? 0;
   const areaCounts = new Map<string, number>();
   for (const listing of areaPage?.items ?? []) {
@@ -76,12 +64,6 @@ export async function getListingStats(): Promise<ListingStats> {
     verifiedHomes: homes,
     approvedCompanies: companies?.total ?? 0,
     neighbourhoods: areaCounts.size,
-    popularAreas:
-      popularAreas.length > 0
-        ? popularAreas
-        : demoStats.popularAreas.map((area) => ({
-            ...area,
-            verifiedHomes: Math.min(area.verifiedHomes, homes),
-          })),
+    popularAreas,
   };
 }

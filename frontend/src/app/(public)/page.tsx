@@ -23,7 +23,7 @@ export default async function HomePage() {
         <HowItWorks />
       </FadeUp>
       <FadeUp>
-        <AreaTiles areas={stats.popularAreas} />
+        <AreaTiles areas={stats?.popularAreas ?? []} />
       </FadeUp>
       <FadeUp>
         <CtaBand />

@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  Bed, Bath, Maximize2, MapPin, Building2, Phone,
-  MessageCircle, Calendar, Share2, BadgeCheck, CheckCircle2,
+  Bed, Bath, Maximize2, MapPin, Phone,
+  MessageCircle, Calendar, Share2, BadgeCheck, Hammer,
 } from 'lucide-react';
 import { PhotoMosaic } from './PhotoMosaic';
 import { BookViewingModal } from './BookViewingModal';
@@ -18,6 +18,8 @@ import { useToast } from '@/components/Blocks/ToastNotification';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { startConversationWithAgent } from '@/features/messages/api/actions';
+import { recordListingView } from '@/features/recommendations/lib/discovery-store';
+import { recordView } from '../api/actions';
 import type { ListingDetail } from '../types/listing';
 import type { ListingCardData } from '../types/listing';
 import { formatETB, formatPricePerSqm } from '../utils/format';
@@ -27,7 +29,7 @@ interface Props {
   similar: ListingCardData[];
 }
 
-const SECTION_TABS = ['Overview', 'Amenities', 'Location', 'Payment terms'] as const;
+const SECTION_TABS = ['Overview', 'Location', 'Payment terms'] as const;
 type Tab = (typeof SECTION_TABS)[number];
 
 export function ListingDetailClient({ listing, similar }: Props) {
@@ -38,6 +40,18 @@ export function ListingDetailClient({ listing, similar }: Props) {
   const { showToast }  = useToast();
   const router = useRouter();
   const { status, user } = useAuth();
+  const isBuyer = user?.role === 'BUYER';
+
+  // One view per visit to the page, for logged-in buyers (FR-019). The ref
+  // stops a re-run of the effect from recording the same visit twice.
+  const viewRecorded = useRef(false);
+  useEffect(() => recordListingView(listing.id), [listing.id]);
+  useEffect(() => {
+    if (!isBuyer || viewRecorded.current) return;
+    viewRecorded.current = true;
+    void recordView(listing.id).catch(() => {});
+  }, [isBuyer, listing.id]);
+
   async function handleMessageAgent() {
     if (status !== 'authed') {
       router.push(`/login?next=/listings/${listing.id}`);
@@ -49,7 +63,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
     }
     const result = await startConversationWithAgent(listing.agentId, listing.id);
     if (result.ok) {
-      router.push('/messages');
+      router.push(`/messages?c=${result.conversationId}`);
       return;
     }
     showToast(result.message, 'error');
@@ -128,8 +142,11 @@ export function ListingDetailClient({ listing, similar }: Props) {
                 {formatETB(listing.price)}
               </p>
               <p className="text-sm text-base-content/55">
-                {formatPricePerSqm(listing.price, listing.squareMeters)}
+                {listing.squareMeters} m² · {formatPricePerSqm(listing.pricePerSqm)}
               </p>
+              {listing.paymentTerms && (
+                <p className="mt-1 text-sm text-base-content/70">{listing.paymentTerms}</p>
+              )}
             </div>
 
             {/* Key facts strip */}
@@ -138,7 +155,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
                 { icon: Bed,       label: `${listing.bedrooms} bed${listing.bedrooms !== 1 ? 's' : ''}` },
                 { icon: Bath,      label: `${listing.bathrooms} bath${listing.bathrooms !== 1 ? 's' : ''}` },
                 { icon: Maximize2, label: `${listing.squareMeters} m²` },
-                { icon: Building2, label: `Floor ${listing.floor ?? '—'}` },
+                { icon: Hammer,    label: listing.finishingLevel },
               ].map(({ icon: Ico, label }) => (
                 <span key={label} className="flex items-center gap-2 text-sm font-medium text-base-content">
                   <Ico size={16} strokeWidth={1.75} className="text-primary" />
@@ -168,19 +185,9 @@ export function ListingDetailClient({ listing, similar }: Props) {
             {/* Tab content */}
             <div className="mt-6">
               {activeTab === 'Overview' && (
-                <p className="max-w-2xl leading-relaxed text-base-content/70">
+                <p className="max-w-2xl leading-relaxed whitespace-pre-line text-base-content/70">
                   {listing.description}
                 </p>
-              )}
-              {activeTab === 'Amenities' && (
-                <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                  {listing.features.map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-sm text-base-content/80">
-                      <CheckCircle2 size={15} className="shrink-0 text-success" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
               )}
               {activeTab === 'Location' && (
                 <div className="flex flex-col gap-3">
@@ -211,6 +218,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
                 <p className="font-semibold text-base-content">{listing.agentName}</p>
                 <p className="text-sm text-base-content/50">{listing.companyName}</p>
               </div>
+              {listing.agentPhone && (
               <a
                 href={`tel:${listing.agentPhone}`}
                 className="ml-auto flex items-center gap-2 rounded-lg border border-base-content/15 px-3 py-2 text-sm font-medium hover:border-primary/40 hover:text-primary transition-colors"
@@ -218,6 +226,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
                 <Phone size={14} />
                 {listing.agentPhone}
               </a>
+              )}
             </div>
 
             {/* Similar listings */}
@@ -242,7 +251,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
               <p className="text-[22px] font-extrabold text-base-content">
                 {formatETB(listing.price)}
               </p>
-              <p className="text-xs text-base-content/50">{formatPricePerSqm(listing.price, listing.squareMeters)}</p>
+              <p className="text-xs text-base-content/50">{formatPricePerSqm(listing.pricePerSqm)}</p>
 
               <button
                 type="button"

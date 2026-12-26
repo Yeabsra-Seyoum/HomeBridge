@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getListingById, getSimilarListings } from '@/features/listings/api/listing';
+import { getListingPageData } from '@/features/listings/api/listing';
 import { ListingDetailClient } from '@/features/listings/components/ListingDetailClient';
 
 interface Props {
@@ -7,13 +7,10 @@ interface Props {
 }
 
 export default async function ListingDetailPage({ params }: Props) {
-  const { id }  = await params;
-  const [listing, similar] = await Promise.all([
-    getListingById(id),
-    getSimilarListings(id),
-  ]);
+  const { id } = await params;
+  const data = await getListingPageData(id);
+  if (!data) notFound();
 
-  if (!listing) notFound();
-
-  return <ListingDetailClient listing={listing} similar={similar} />;
+  // The key gives every listing its own state and its own recorded view.
+  return <ListingDetailClient key={id} {...data} />;
 }

@@ -4,7 +4,8 @@ import { useSyncExternalStore } from 'react';
 
 const STORAGE_KEY = 'homebridge:compared-properties';
 const CHANGE_EVENT = 'homebridge:comparison-change';
-const MAX_COMPARISONS = 4;
+export const MAX_COMPARISONS = 4;
+const NONE: string[] = [];
 
 export function getComparedPropertyIds(): string[] {
   if (typeof window === 'undefined') return [];
@@ -45,6 +46,19 @@ function subscribe(onStoreChange: () => void) {
     window.removeEventListener('storage', onStoreChange);
     window.removeEventListener(CHANGE_EVENT, onStoreChange);
   };
+}
+
+// The list is parsed from storage on every read, so keep the last array while
+// its contents are the same; React needs a stable value.
+let lastIds = NONE;
+function getIdsSnapshot() {
+  const ids = getComparedPropertyIds();
+  if (ids.join() !== lastIds.join()) lastIds = ids;
+  return lastIds;
+}
+
+export function useComparedPropertyIds(): string[] {
+  return useSyncExternalStore(subscribe, getIdsSnapshot, () => NONE);
 }
 
 function getSnapshot() {

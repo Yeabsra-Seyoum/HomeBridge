@@ -23,10 +23,10 @@ const quickAreas = [
   'Ayat',
 ];
 
-export default function Hero({ stats }: { stats: ListingStats }) {
-  const trustNumbers = [
+export default function Hero({ stats }: { stats: ListingStats | null }) {
+  const trustNumbers = stats && [
     {
-      value: `${numberFormat.format(stats.verifiedHomes)}+`,
+      value: numberFormat.format(stats.verifiedHomes),
       label: 'verified homes',
     },
     {
@@ -101,7 +101,7 @@ export default function Hero({ stats }: { stats: ListingStats }) {
           ))}
         </nav>
 
-        <dl className="mt-10 grid w-full max-w-2xl grid-cols-3 gap-4 max-[520px]:mt-8">
+        {trustNumbers && <dl className="mt-10 grid w-full max-w-2xl grid-cols-3 gap-4 max-[520px]:mt-8">
           {trustNumbers.map((item) => (
             <div
               key={item.label}
@@ -113,7 +113,7 @@ export default function Hero({ stats }: { stats: ListingStats }) {
               </dd>
             </div>
           ))}
-        </dl>
+        </dl>}
       </div>
     </section>
   );

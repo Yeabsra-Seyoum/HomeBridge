@@ -1,10 +1,9 @@
 'use client';
 
-// The signed-in agent's listings across every state, with submit-for-review
-// and delete wired to the listings endpoints. Only draft and rejected listings
-// can be changed (SRS OQ-07); there is no edit form here yet.
+// The signed-in agent's listings across every state, with edit, submit for
+// review and delete. Only draft and rejected listings can be changed (SRS
+// OQ-07).
 import Image from 'next/image';
-import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AppButton } from '@/components/Blocks/Button';
@@ -171,14 +170,23 @@ export function AgentListingsView({ listings }: { listings: CompanyListing[] }) 
       render: (row) => (
         <div className="flex items-center justify-end gap-2">
           {row.state === 'DRAFT' || row.state === 'REJECTED' ? (
-            <AppButton
-              variant="secondary"
-              size="sm"
-              disabled={mutating}
-              onClick={() => void handleSubmitForReview(row)}
-            >
-              Send for review
-            </AppButton>
+            <>
+              <AppButton
+                variant="secondary"
+                size="sm"
+                href={`/agent/listings/${row.id}/edit`}
+              >
+                Edit
+              </AppButton>
+              <AppButton
+                variant="secondary"
+                size="sm"
+                disabled={mutating}
+                onClick={() => void handleSubmitForReview(row)}
+              >
+                Send for review
+              </AppButton>
+            </>
           ) : null}
           <AppButton
             variant="secondary"
@@ -277,11 +285,8 @@ export function AgentListingsView({ listings }: { listings: CompanyListing[] }) 
       )}
 
       <p className="text-xs text-base-content/55">
-        Need a change to a live listing?{' '}
-        <Link href="/agent/listings/new" className="font-semibold text-primary hover:underline">
-          Publish an updated listing
-        </Link>{' '}
-        and HomeBridge support will review price or payment-term edits.
+        You can edit drafts and rejected listings. Listings that are live or
+        waiting for review can&apos;t be changed.
       </p>
     </div>
   );

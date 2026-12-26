@@ -52,14 +52,14 @@ test('destination: safe next wins', () => {
   );
 });
 
-test('destination: new buyer goes to onboarding, returning buyer to For You', () => {
+test('destination: new buyer goes to onboarding, returning buyer to listings', () => {
   assert.equal(
     destinationAfterAuth({ role: 'BUYER', onboardingComplete: false }, null),
     '/onboarding',
   );
   assert.equal(
     destinationAfterAuth({ role: 'BUYER', onboardingComplete: true }, null),
-    '/recommendations',
+    '/listings',
   );
 });
 
@@ -70,13 +70,13 @@ test('destination: other roles go to their own home and never to onboarding', ()
   );
   assert.equal(
     destinationAfterAuth({ role: 'COMPANY', onboardingComplete: false }, null),
-    '/company/listings',
+    '/company',
   );
   assert.equal(
     destinationAfterAuth(
       { role: 'ADMIN', onboardingComplete: false },
       'https://evil.com',
     ),
-    '/admin/listings',
+    '/admin',
   );
 });

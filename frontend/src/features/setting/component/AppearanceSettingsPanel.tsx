@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { AppBox } from '@/components/Blocks/Box';
 
@@ -9,24 +9,33 @@ function systemTheme(): 'light' | 'dark' {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-export default function AppearanceSettingsPanel() {
-  const [preference, setPreference] = useState<ThemePreference>('system');
-  useEffect(() => {
+const THEME_EVENT = 'homebridge:theme-change';
+function readPreference(): ThemePreference {
+  try {
     const saved = localStorage.getItem('homebridge-theme');
-    const next: ThemePreference = saved === 'light' || saved === 'dark' ? saved : 'system';
-    setPreference(next);
-    document.documentElement.dataset.theme = next === 'system' ? systemTheme() : next;
-  }, []);
+    return saved === 'light' || saved === 'dark' ? saved : 'system';
+  } catch { return 'system'; }
+}
+function applyTheme(preference: ThemePreference) {
+  document.documentElement.dataset.theme = preference === 'system' ? systemTheme() : preference;
+}
+function subscribe(onChange: () => void) {
+  window.addEventListener('storage', onChange);
+  window.addEventListener(THEME_EVENT, onChange);
+  return () => { window.removeEventListener('storage', onChange); window.removeEventListener(THEME_EVENT, onChange); };
+}
+
+export default function AppearanceSettingsPanel() {
+  const preference = useSyncExternalStore(subscribe, readPreference, (): ThemePreference => 'system');
+  useEffect(() => { applyTheme(readPreference()); }, []);
 
   function selectTheme(next: ThemePreference) {
-    setPreference(next);
-    const effective = next === 'system' ? systemTheme() : next;
-    document.documentElement.dataset.theme = effective;
+    applyTheme(next);
     try {
       if (next === 'system') localStorage.removeItem('homebridge-theme');
       else localStorage.setItem('homebridge-theme', next);
     } catch {}
-    window.dispatchEvent(new Event('homebridge:theme-change'));
+    window.dispatchEvent(new Event(THEME_EVENT));
   }
 
   const options: { value: ThemePreference; title: string; note: string; Icon: typeof Sun; preview: string }[] = [

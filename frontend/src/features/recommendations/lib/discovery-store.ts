@@ -1,10 +1,11 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 const RECENT = 'homebridge:recently-viewed';
 const TAB = 'homebridge:recommendation-tab';
 const EVENT = 'homebridge:discovery-change';
+const VISITED = 'homebridge:recommendations-visited';
 type Tab = 'matches' | 'newest' | 'price-drops' | 'recent';
 const EMPTY_IDS: string[] = [];
 let recentRaw: string | null | undefined;
@@ -37,6 +38,20 @@ export function recordListingView(id: string) {
     recentValue = next;
   } catch {}
   window.dispatchEvent(new Event(EVENT));
+}
+// Read once per page load, so marking the visit doesn't flip the greeting
+// while the buyer is still on the page.
+let firstVisit: boolean | undefined;
+function readFirstVisit() {
+  if (firstVisit === undefined) {
+    try { firstVisit = !localStorage.getItem(VISITED); } catch { firstVisit = false; }
+  }
+  return firstVisit;
+}
+export function useFirstVisit() {
+  const value = useSyncExternalStore(subscribe, readFirstVisit, () => false);
+  useEffect(() => { try { localStorage.setItem(VISITED, '1'); } catch {} }, []);
+  return value;
 }
 export function useRecentlyViewed() {
   return useSyncExternalStore(subscribe, readIds, () => EMPTY_IDS);

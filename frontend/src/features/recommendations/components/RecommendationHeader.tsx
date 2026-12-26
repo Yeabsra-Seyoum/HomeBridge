@@ -1,19 +1,21 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { AppInput } from '@/components/Blocks/Input/AppInput';
 import { AppButton } from '@/components/Blocks/Button/AppButton';
 import { ChevronRight, SlidersHorizontal } from 'lucide-react';
+import { useHasHydrated } from '../lib/preferences-store';
+
+function timeGreeting(firstName?: string) {
+  const hour = new Date().getHours();
+  const period = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const name = firstName?.trim();
+  return name ? `${period}, ${name}` : period;
+}
 
 export function RecommendationGreeting({ firstVisit, personalised, firstName, onOpenSidebar, sidebarOpen }: { firstVisit: boolean; personalised: boolean; firstName?: string; onOpenSidebar: () => void; sidebarOpen: boolean }) {
-  const [greeting, setGreeting] = useState('Welcome to HomeBridge');
-  useEffect(() => {
-    if (firstVisit) { setGreeting('Welcome to HomeBridge'); return; }
-    const hour = new Date().getHours();
-    const period = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-    const name = firstName?.trim();
-    setGreeting(name ? `${period}, ${name}` : period);
-  }, [firstVisit, firstName]);
+  // The time of day is only known in the browser.
+  const hydrated = useHasHydrated();
+  const greeting = firstVisit || !hydrated ? 'Welcome to HomeBridge' : timeGreeting(firstName);
   return <header className="mb-3">
     <h1 className="text-2xl font-extrabold tracking-tight max-[767px]:text-xl">
       <span className="max-[767px]:hidden">{greeting}</span>

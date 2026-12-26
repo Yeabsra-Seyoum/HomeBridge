@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { AppBox } from '@/components/Blocks/Box';
 import { AppSwitch } from '@/components/Blocks/Switch';
+import { useHasHydrated } from '@/features/recommendations/lib/preferences-store';
 
 const STORAGE_KEY = 'homebridge:notification-settings';
 const ROWS = [
@@ -34,9 +35,15 @@ function readSettings(): SettingsMap {
   } catch { return DEFAULTS; }
 }
 
+// The server renders the defaults; after hydration the form remounts with the
+// settings saved on this device.
 export default function NotificationSettingsPanel() {
-  const [settings, setSettings] = useState<SettingsMap>(DEFAULTS);
-  useEffect(() => { setSettings(readSettings()); }, []);
+  const hydrated = useHasHydrated();
+  return <NotificationSettingsForm key={hydrated ? 'saved' : 'defaults'} initial={hydrated ? readSettings() : DEFAULTS} />;
+}
+
+function NotificationSettingsForm({ initial }: { initial: SettingsMap }) {
+  const [settings, setSettings] = useState<SettingsMap>(initial);
   function update(id: string, channel: Channel, checked: boolean) {
     setSettings((current) => {
       const next = { ...current, [id]: { ...current[id], [channel]: checked } };

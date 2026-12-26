@@ -44,7 +44,6 @@ export function useListingQuery(): {
       }
     },
     // params is a stable object from Next; router is stable.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [params, router],
   );
 

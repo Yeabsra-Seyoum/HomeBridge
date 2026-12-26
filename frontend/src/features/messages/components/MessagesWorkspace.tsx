@@ -18,7 +18,6 @@ import { getContractTimeline, getContractView } from '@/features/contracts/utils
 import { formatMoney } from '@/lib/format';
 
 const PROPERTY_IMAGE = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=900&q=80&auto=format&fit=crop';
-const SELECTED_CONVERSATION_KEY = 'homebridge.messages.selectedConversation';
 const EMPTY_MESSAGES_BY_CONVERSATION: Record<string, ChatMessage[]> = {};
 type InboxFilter = 'All' | 'Unread 2' | 'Archived';
 export type MessageConversation = { id: string; name: string; initials: string; color: string; online: boolean; property: string; location: string; preview: string; time: string; unread?: boolean; archived?: boolean };
@@ -30,11 +29,6 @@ const PREVIEW_CONVERSATIONS: MessageConversation[] = [
   { id: 'yonas', name: 'Yonas Girma', initials: 'YG', color: 'bg-secondary', online: false, property: 'Villa', location: 'CMC', preview: 'Thanks for visiting!', time: 'Mon' },
   { id: 'hana', name: 'Hana Tadesse', initials: 'HT', color: 'bg-error', online: false, property: '2-Bed', location: 'Sarbet', preview: 'You: What about parking?', time: 'Sun' },
   { id: 'bereket', name: 'Bereket Kassa', initials: 'BK', color: 'bg-info', online: false, property: 'Condo', location: 'Ayat', preview: 'The price includes...', time: '2 Dec', archived: true },
-];
-const PREVIEW_MESSAGES: ChatMessage[] = [
-  { id: 1, sender: 'buyer', text: 'Hi Dawit! Is the Bole apartment still available? Can I visit this weekend?', time: '09:12' },
-  { id: 2, sender: 'agent', text: "Hello Selam, yes it is. I've sent you a viewing slot for Saturday.", time: '09:20' },
-  { id: 3, sender: 'agent', text: "Great meeting you today. As agreed, I've prepared the contract below.", time: '14:05' },
 ];
 const QUICK_REPLIES = ['Is the price negotiable?', 'Can I see more photos?', 'Book another viewing'];
 const DEAL_STEPS = ['Message sent', 'Viewing completed', 'Contract signed', 'Deposit paid', 'Keys handed over'];
@@ -61,17 +55,11 @@ export default function MessagesWorkspace({
   const [filter, setFilter] = useState<InboxFilter>('All');
   const [search, setSearch] = useState('');
   const [draft, setDraft] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>(
+    initialConversationId ? (messagesByConversation[initialConversationId] ?? []) : [],
+  );
   const [viewingAccepted, setViewingAccepted] = useState(false);
   const selected = conversationData.find((item) => item.id === selectedId) ?? null;
-  useEffect(() => {
-    const savedId = initialConversationId ?? window.sessionStorage.getItem(SELECTED_CONVERSATION_KEY);
-    const savedConversation = conversationData.find((item) => item.id === savedId);
-    if (!savedConversation) return;
-    setSelectedId(savedConversation.id);
-    setMessages(messagesByConversation[savedConversation.id] ?? (savedConversation.id === 'dawit' ? PREVIEW_MESSAGES : []));
-    window.sessionStorage.setItem(SELECTED_CONVERSATION_KEY, savedConversation.id);
-  }, [conversationData, initialConversationId, messagesByConversation]);
   useEffect(() => {
     const mobile = window.matchMedia('(max-width: 767px)');
     const syncMobileChatLayout = () => {
@@ -91,7 +79,6 @@ export default function MessagesWorkspace({
 
   function selectConversation(item: InboxItem) {
     setSelectedId(item.id);
-    window.sessionStorage.setItem(SELECTED_CONVERSATION_KEY, item.id);
     const cached = messagesByConversation[item.id];
     if (cached) {
       setMessages(cached);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Grid2X2, List } from 'lucide-react';
 import ListingCard from '@/features/listings/components/ListingCard';
@@ -14,7 +14,7 @@ import RecommendationFilters, { BUDGET_OPTIONS } from './RecommendationFilters';
 import type { ListingCardData } from '@/features/listings/types/listing';
 import { hasPreferences, rankListings } from '../lib/match';
 import { clearPreferences, setPreferences, useHasHydrated, usePreferences } from '../lib/preferences-store';
-import { useDiscoveryTab, useRecentlyViewed } from '../lib/discovery-store';
+import { useDiscoveryTab, useFirstVisit, useRecentlyViewed } from '../lib/discovery-store';
 import type { Preferences } from '../types/preferences';
 
 const TABS = [['matches', 'Best matches'], ['newest', 'Newest'], ['price-drops', 'Price drops'], ['recent', 'Recently viewed']] as const;
@@ -29,12 +29,7 @@ export default function ForYou({ listings }: { listings: ListingCardData[] }) {
   const [query, setQuery] = useState('');
   const [mobileView, setMobileView] = useState<'list' | 'grid'>('list');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [firstVisit, setFirstVisit] = useState(false);
-  useEffect(() => {
-    const key = 'homebridge:recommendations-visited';
-    setFirstVisit(!localStorage.getItem(key));
-    localStorage.setItem(key, '1');
-  }, []);
+  const firstVisit = useFirstVisit();
   useEffect(() => {
     if (!mobileSidebarOpen) return;
     const closeOnDesktop = () => {
@@ -54,10 +49,8 @@ export default function ForYou({ listings }: { listings: ListingCardData[] }) {
   };
   const personalised = hasPreferences(preferences);
   const ranked = rankListings(listings, preferences);
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase();
-    return ranked.filter(({ listing }) => !needle || `${listing.title} ${listing.address} ${listing.city} ${listing.propertyType}`.toLocaleLowerCase().includes(needle));
-  }, [ranked, query]);
+  const needle = query.trim().toLocaleLowerCase();
+  const filtered = ranked.filter(({ listing }) => !needle || `${listing.title} ${listing.address} ${listing.city} ${listing.propertyType}`.toLocaleLowerCase().includes(needle));
   let visible = filtered;
   if (tab === 'recent') visible = filtered.filter(({ listing }) => recentIds.includes(listing.id)).sort((a, b) => recentIds.indexOf(a.listing.id) - recentIds.indexOf(b.listing.id));
   if (tab === 'matches') visible = [...filtered].sort((a, b) => b.match.score - a.match.score || a.listing.price - b.listing.price);

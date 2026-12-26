@@ -10,7 +10,7 @@ import { contractReference } from '../utils/contract-view';
 // Small photo of the home, or a house icon when the listing has no photo.
 export function ContractThumb({ imageUrl }: { imageUrl?: string }) {
   return (
-    <span className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-base-200 text-base-content/40">
+    <span className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-base-200 text-base-content/60">
       {imageUrl ? (
         <Image
           src={imageUrl}
@@ -59,7 +59,7 @@ export function ContractNextStep({
 
   if (!step.href) {
     return (
-      <span className="text-sm whitespace-nowrap text-base-content/55">
+      <span className="text-sm whitespace-nowrap text-base-content/60">
         {step.label}
       </span>
     );

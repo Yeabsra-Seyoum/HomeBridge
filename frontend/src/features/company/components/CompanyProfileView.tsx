@@ -87,7 +87,7 @@ export function CompanyProfileView({ profile }: { profile: CompanyProfile }) {
 
         <dl className="mt-5 grid gap-5 sm:grid-cols-2">
           <div>
-            <dt className="text-xs font-medium text-base-content/55">
+            <dt className="text-xs font-medium text-base-content/60">
               Legal company name
             </dt>
             <dd className="mt-1 text-sm font-semibold text-base-content">
@@ -95,7 +95,7 @@ export function CompanyProfileView({ profile }: { profile: CompanyProfile }) {
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium text-base-content/55">
+            <dt className="text-xs font-medium text-base-content/60">
               Registration number
             </dt>
             <dd className="mt-1 font-mono text-sm font-semibold text-base-content">
@@ -103,7 +103,7 @@ export function CompanyProfileView({ profile }: { profile: CompanyProfile }) {
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium text-base-content/55">
+            <dt className="text-xs font-medium text-base-content/60">
               Verification status
             </dt>
             <dd className="mt-1.5">
@@ -111,7 +111,7 @@ export function CompanyProfileView({ profile }: { profile: CompanyProfile }) {
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium text-base-content/55">
+            <dt className="text-xs font-medium text-base-content/60">
               {profile.verificationState === 'APPROVED'
                 ? 'Approved on'
                 : 'Submitted on'}
@@ -136,7 +136,7 @@ export function CompanyProfileView({ profile }: { profile: CompanyProfile }) {
               <p className="truncate text-sm font-semibold text-base-content">
                 {profile.proofDocumentName}
               </p>
-              <p className="text-xs text-base-content/55">
+              <p className="text-xs text-base-content/60">
                 Proof-of-registration document · {profile.proofDocumentSize}
               </p>
             </div>
@@ -249,7 +249,7 @@ export function CompanyProfileView({ profile }: { profile: CompanyProfile }) {
                   }}
                   aria-invalid={Boolean(errors.contactPhone) || undefined}
                   placeholder="11 662 4890"
-                  className="min-w-0 flex-1 bg-transparent text-sm text-base-content outline-none placeholder:text-base-content/40"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-base-content outline-none placeholder:text-base-content/60"
                 />
               </div>
               {errors.contactPhone && (
@@ -264,7 +264,7 @@ export function CompanyProfileView({ profile }: { profile: CompanyProfile }) {
               className="flex items-center gap-1.5 text-sm font-medium text-base-content"
             >
               Account login email
-              <Icon name="lock" size={12} className="text-base-content/45" />
+              <Icon name="lock" size={12} className="text-base-content/60" />
             </label>
             <input
               id="company-login-email"
@@ -314,7 +314,7 @@ export function CompanyProfileView({ profile }: { profile: CompanyProfile }) {
                 <p className="text-sm font-semibold text-base-content">
                   {profile.proofDocumentName}
                 </p>
-                <p className="text-xs text-base-content/55">
+                <p className="text-xs text-base-content/60">
                   Stored securely via private file reference (NFR-SEC-005) ·{' '}
                   {profile.proofDocumentSize}
                 </p>
@@ -341,7 +341,7 @@ export function CompanyProfileView({ profile }: { profile: CompanyProfile }) {
             >
               Open document
             </a>
-            <p className="mt-3 text-xs text-base-content/55">
+            <p className="mt-3 text-xs text-base-content/60">
               Only you and the HomeBridge admins can open it.
             </p>
           </div>

@@ -158,7 +158,7 @@ export function AdminCompaniesView({ companies }: { companies: AdminCompanyRow[]
           <Icon
             name="search"
             size={15}
-            className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/45"
+            className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/60"
           />
           <AppInput
             type="search"
@@ -205,23 +205,23 @@ export function AdminCompaniesView({ companies }: { companies: AdminCompanyRow[]
                 </p>
                 <dl className="mt-3 grid gap-2 text-xs text-base-content/75">
                   <div className="flex justify-between gap-3">
-                    <dt className="text-base-content/55">Owner</dt>
+                    <dt className="text-base-content/60">Owner</dt>
                     <dd className="truncate text-right">{company.ownerName}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-base-content/55">Contact</dt>
+                    <dt className="text-base-content/60">Contact</dt>
                     <dd className="truncate text-right">{company.contactEmail}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-base-content/55">Phone</dt>
+                    <dt className="text-base-content/60">Phone</dt>
                     <dd className="truncate text-right">{company.contactPhone}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-base-content/55">Address</dt>
+                    <dt className="text-base-content/60">Address</dt>
                     <dd className="text-right">{company.address}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-base-content/55">Proof of registration</dt>
+                    <dt className="text-base-content/60">Proof of registration</dt>
                     <dd className="text-right">
                       {company.proofDocumentId ? (
                         <a
@@ -238,13 +238,13 @@ export function AdminCompaniesView({ companies }: { companies: AdminCompanyRow[]
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-base-content/55">Agents · Listings</dt>
+                    <dt className="text-base-content/60">Agents · Listings</dt>
                     <dd className="text-right">
                       {company.agentsCount} · {company.listingsCount}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-base-content/55">
+                    <dt className="text-base-content/60">
                       {company.verificationState === 'APPROVED' ? 'Approved' : 'Registered'}
                     </dt>
                     <dd className="text-right">

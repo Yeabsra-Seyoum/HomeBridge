@@ -42,7 +42,7 @@ export function AuthShell({
           {children}
         </section>
         {footnote && (
-          <p className="mt-5 text-center text-xs text-base-content/55">
+          <p className="mt-5 text-center text-xs text-base-content/60">
             {footnote}
           </p>
         )}

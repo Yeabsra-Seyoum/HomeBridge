@@ -323,7 +323,7 @@ export function CompanyRegisterForm() {
                 <Icon
                   name="mail"
                   size={17}
-                  className="shrink-0 text-base-content/45"
+                  className="shrink-0 text-base-content/60"
                 />
               }
               placeholder="name@company.et"
@@ -411,7 +411,7 @@ export function CompanyRegisterForm() {
               <Icon
                 name="map-pin"
                 size={17}
-                className="shrink-0 text-base-content/45"
+                className="shrink-0 text-base-content/60"
               />
             }
             placeholder="e.g. Bole Medhanialem, House No. 204, Addis Ababa"
@@ -431,7 +431,7 @@ export function CompanyRegisterForm() {
                 <Icon
                   name="mail"
                   size={17}
-                  className="shrink-0 text-base-content/45"
+                  className="shrink-0 text-base-content/60"
                 />
               }
               placeholder="info@abyssiniaprime.et"
@@ -676,7 +676,7 @@ export function ProofPicker({
             <span className="font-semibold text-primary">Choose a file</span>{' '}
             or drag and drop
           </p>
-          <p className="mt-1 text-xs text-base-content/55">
+          <p className="mt-1 text-xs text-base-content/60">
             PDF, JPG, or PNG up to 10 MB
           </p>
         </div>

@@ -48,7 +48,7 @@ export function AdminAuditLogView({ entries }: { entries: AdminAuditRow[] }) {
       render: (row) => (
         <div className="min-w-[160px]">
           <p className="truncate text-sm font-semibold text-base-content">{row.actorName}</p>
-          <p className="truncate text-xs text-base-content/55">{row.actorEmail}</p>
+          <p className="truncate text-xs text-base-content/60">{row.actorEmail}</p>
         </div>
       ),
     },
@@ -72,7 +72,7 @@ export function AdminAuditLogView({ entries }: { entries: AdminAuditRow[] }) {
       render: (row) => (
         <div className="min-w-[180px] text-sm text-base-content/85">
           <p>{row.entityType}</p>
-          <p className="truncate font-mono text-xs text-base-content/50">{row.entityId}</p>
+          <p className="truncate font-mono text-xs text-base-content/60">{row.entityId}</p>
         </div>
       ),
     },
@@ -92,7 +92,7 @@ export function AdminAuditLogView({ entries }: { entries: AdminAuditRow[] }) {
         <Icon
           name="search"
           size={15}
-          className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/45"
+          className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/60"
         />
         <AppInput
           type="search"

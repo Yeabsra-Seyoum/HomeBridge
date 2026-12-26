@@ -151,7 +151,7 @@ export default function RoleBenefitsSection() {
 
         </div>
 
-        <p className="mt-6 text-center text-[12px] text-base-content/40">
+        <p className="mt-6 text-center text-[12px] text-base-content/60">
           No credit card required · Cancel or delete your account anytime
         </p>
 

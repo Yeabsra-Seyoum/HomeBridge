@@ -20,10 +20,10 @@ import { Icon } from '../../ui/Icon';
 import type { PropertyCardProps } from './types';
 
 const compareButtonClass =
-  '!h-9 !min-h-0 !flex-1 !gap-1.5  !border-base-content/15 !bg-transparent !px-3 !text-[13px] !font-medium !text-base-content/70 !shadow-none hover:!border-[#1877e8]/40 hover:!bg-[#1877e8]/8 hover:!text-[#1877e8]';
+  '!h-9 !min-h-0 !flex-1 !gap-1.5  !border-base-content/15 !bg-transparent !px-3 !text-[13px] !font-medium !text-base-content/70 !shadow-none hover:!border-primary/40 hover:!bg-primary/8 hover:!text-primary';
 
 const compareAddedClass =
-  '!h-9 !min-h-0 !flex-1 !gap-1.5 !border-[#1877e8] !bg-[#1877e8]/10 !px-3 !text-[13px] !font-semibold !text-[#1877e8] !shadow-none';
+  '!h-9 !min-h-0 !flex-1 !gap-1.5 !border-primary !bg-primary/10 !px-3 !text-[13px] !font-semibold !text-primary !shadow-none';
 
 export function PropertyCard({
   listing,
@@ -58,8 +58,8 @@ export function PropertyCard({
     <article
       onMouseEnter={() => setIsCardHovered(true)}
       onMouseLeave={() => setIsCardHovered(false)}
-      className={`group flex flex-col overflow-hidden rounded-xl border bg-base-100 transition-colors duration-200 hover:border-[#1877e8]/50 hover:bg-base-200/40 ${mobileList ? 'max-[767px]:flex-row' : ''} ${mobileCompact ? 'max-[767px]:rounded-lg' : ''} ${
-        compare?.added ? 'border-[#1877e8]' : 'border-base-content/10'
+      className={`group flex flex-col overflow-hidden rounded-xl border bg-base-100 transition-colors duration-200 hover:border-primary/50 hover:bg-base-200/40 ${mobileList ? 'max-[767px]:flex-row' : ''} ${mobileCompact ? 'max-[767px]:rounded-lg' : ''} ${
+        compare?.added ? 'border-primary' : 'border-base-content/10'
       }`}
     >
 
@@ -95,7 +95,7 @@ export function PropertyCard({
 
   {/* Verified Badge */}
   {listing.verified && (
-    <span className={`absolute left-3 top-3 z-10 flex items-center gap-1 rounded-md border border-[#1877e8]/20 bg-[#1877e8]/10 px-2 py-1 text-[11px] font-semibold text-[#1877e8] backdrop-blur-sm ${mobileCompact ? 'max-[767px]:left-1.5 max-[767px]:top-1.5 max-[767px]:px-1 max-[767px]:py-0.5 max-[767px]:text-[9px]' : ''}`}>
+    <span className={`absolute left-3 top-3 z-10 flex items-center gap-1 rounded-md border border-primary/20 bg-base-100/90 px-2 py-1 text-[11px] font-semibold text-primary backdrop-blur-sm ${mobileCompact ? 'max-[767px]:left-1.5 max-[767px]:top-1.5 max-[767px]:px-1 max-[767px]:py-0.5 max-[767px]:text-[9px]' : ''}`}>
       <BadgeCheck size={12} strokeWidth={2.25} />
       Verified
     </span>
@@ -120,20 +120,20 @@ export function PropertyCard({
       <div className={`flex min-w-0 flex-1 flex-col gap-3 p-5 ${mobileCompact ? 'max-[767px]:gap-1.5 max-[767px]:p-2' : ''} ${mobileList ? 'max-[767px]:gap-2 max-[767px]:p-2' : ''}`}>
 
         {/* Location */}
-        <div className={`flex min-w-0 items-center gap-1.5 text-xs text-base-content/50 ${mobileCompact ? 'max-[767px]:text-[10px]' : ''}`}>
+        <div className={`flex min-w-0 items-center gap-1.5 text-xs text-base-content/60 ${mobileCompact ? 'max-[767px]:text-[10px]' : ''}`}>
           <MapPin size={12} strokeWidth={2} />
           <span className={mobileList ? 'truncate' : ''}>{listing.neighborhood}</span>
         </div>
 
         {/* Title */}
-        <h3 className={`text-[15px] font-semibold leading-snug text-[#1877e8] transition-colors duration-200 ${mobileCompact ? 'max-[767px]:line-clamp-2 max-[767px]:text-xs' : ''} ${mobileList ? 'max-[767px]:line-clamp-2' : ''}`}>
+        <h3 className={`text-[15px] font-semibold leading-snug text-primary transition-colors duration-200 ${mobileCompact ? 'max-[767px]:line-clamp-2 max-[767px]:text-xs' : ''} ${mobileList ? 'max-[767px]:line-clamp-2' : ''}`}>
           {listing.title}
         </h3>
 
         {/* Price */}
         <p className={`text-lg font-bold tracking-tight text-base-content ${mobileCompact ? 'max-[767px]:text-sm' : ''}`}>
           {listing.price}{' '}
-          <span className="text-sm font-normal text-base-content/50">
+          <span className="text-sm font-normal text-base-content/60">
             {listing.priceLabel}
           </span>
         </p>
@@ -204,7 +204,7 @@ export function PropertyCard({
             href={`/listings/${listing.id}`}
             variant="primary"
             size="md"
-            className={`!h-9 !min-h-0 flex-1 !border-[#1877e8] !bg-[#1877e8] !text-[13px] !font-semibold !text-white !shadow-none hover:!border-[#1267ca] hover:!bg-[#1267ca] ${mobileActionClass}`}
+            className={`!h-9 !min-h-0 flex-1 !border-primary !bg-primary !text-[13px] !font-semibold !text-white !shadow-none hover:!border-brand-900 hover:!bg-brand-900 ${mobileActionClass}`}
             onClick={onViewDetails}
           >
             View Details

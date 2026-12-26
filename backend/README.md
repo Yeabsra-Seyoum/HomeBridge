@@ -104,7 +104,7 @@ cp .env.example .env
 |---|---|---|
 | `PORT` | API server listen port | `4000` |
 | `API_PREFIX` | Global route prefix | `api/v1` |
-| `CORS_ORIGIN` | Allowed website address(es), separated by commas | `http://localhost:3000` |
+| `CORS_ORIGIN` | Website address(es) that may use the API and the chat, separated by commas | `http://localhost:3000` |
 | `DATABASE_URL` | Database the API and the seed use | Local PostgreSQL |
 | `DIRECT_URL` | Database the migrations use | Same as `DATABASE_URL` |
 | `JWT_SECRET`, `JWT_REFRESH_SECRET` | Keys that sign the tokens. **Change both for any shared or public server.** | Example values |

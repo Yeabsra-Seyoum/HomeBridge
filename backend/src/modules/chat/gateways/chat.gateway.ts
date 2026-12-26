@@ -59,7 +59,8 @@ export const conversationRoom = (conversationId: string) =>
     transform: true,
   }),
 )
-@WebSocketGateway({ namespace: 'chat', cors: { origin: '*' } })
+// ChatIoAdapter limits which websites may connect
+@WebSocketGateway({ namespace: 'chat' })
 export class ChatGateway implements OnGatewayConnection {
   @WebSocketServer()
   server: Server;

@@ -145,7 +145,7 @@ export function CompanyListingsView({ listings }: { listings: CompanyListing[] }
             <p className="truncate font-semibold text-base-content">
               {row.title}
             </p>
-            <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-base-content/55">
+            <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-base-content/60">
               <Icon name="map-pin" size={11} className="shrink-0" />
               {row.neighborhood}, {row.city} · {row.sizeM2} m²
             </p>
@@ -170,7 +170,7 @@ export function CompanyListingsView({ listings }: { listings: CompanyListing[] }
           <p className="font-semibold tabular-nums text-base-content">
             {formatMoney(row.totalPrice, row.currency)}
           </p>
-          <p className="text-xs tabular-nums text-base-content/55">
+          <p className="text-xs tabular-nums text-base-content/60">
             {pricePerSqmLabel(row.totalPrice, row.sizeM2)}
           </p>
         </div>
@@ -247,7 +247,7 @@ export function CompanyListingsView({ listings }: { listings: CompanyListing[] }
             <Icon
               name="search"
               size={14}
-              className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/45"
+              className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/60"
             />
             <AppInput
               id="company-listings-search"
@@ -371,13 +371,13 @@ export function CompanyListingsView({ listings }: { listings: CompanyListing[] }
 
             <dl className="grid grid-cols-2 gap-3 rounded-xl border border-base-content/10 bg-base-200/40 p-4 text-sm sm:grid-cols-4">
               <div>
-                <dt className="text-xs text-base-content/55">Total price</dt>
+                <dt className="text-xs text-base-content/60">Total price</dt>
                 <dd className="mt-0.5 font-bold tabular-nums">
                   {formatMoney(selectedListing.totalPrice, selectedListing.currency)}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-base-content/55">Price / m²</dt>
+                <dt className="text-xs text-base-content/60">Price / m²</dt>
                 <dd className="mt-0.5 font-semibold tabular-nums">
                   {pricePerSqmLabel(
                     selectedListing.totalPrice,
@@ -386,13 +386,13 @@ export function CompanyListingsView({ listings }: { listings: CompanyListing[] }
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-base-content/55">Size</dt>
+                <dt className="text-xs text-base-content/60">Size</dt>
                 <dd className="mt-0.5 font-semibold">
                   {selectedListing.sizeM2} m²
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-base-content/55">Finishing</dt>
+                <dt className="text-xs text-base-content/60">Finishing</dt>
                 <dd className="mt-0.5 font-semibold">
                   {selectedListing.finishingLevel}
                 </dd>

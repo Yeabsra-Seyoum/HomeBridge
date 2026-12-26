@@ -198,7 +198,7 @@ export function RoleSidebar({
                   <span
                     aria-hidden="true"
                     className={`relative grid size-5 shrink-0 place-items-center ${
-                      active ? 'text-primary' : 'text-base-content/55'
+                      active ? 'text-primary' : 'text-base-content/60'
                     }`}
                   >
                     {item.icon}
@@ -219,7 +219,7 @@ export function RoleSidebar({
                           className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${
                             active
                               ? 'bg-primary text-primary-content'
-                              : 'bg-amber-500/15 text-amber-700 [[data-theme=dark]_&]:text-amber-400'
+                              : 'bg-amber-500/15 text-amber-800 [[data-theme=dark]_&]:text-amber-400'
                           }`}
                         >
                           {item.badge}
@@ -254,7 +254,7 @@ export function RoleSidebar({
               : 'gap-3 px-3'
           }`}
         >
-          <span className="grid size-5 shrink-0 place-items-center text-base-content/55">
+          <span className="grid size-5 shrink-0 place-items-center text-base-content/60">
             <Icon name="logout" size={17} />
           </span>
           {!collapsed && <span>{signOutLabel}</span>}

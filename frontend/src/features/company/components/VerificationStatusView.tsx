@@ -58,7 +58,7 @@ export function VerificationStatusView({
 function Header({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div className="border-b border-base-content/10 pb-4">
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-base-content/50">
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-base-content/60">
         {eyebrow}
       </p>
       <h1 className="mt-1 text-xl font-extrabold tracking-tight text-base-content">
@@ -109,7 +109,7 @@ function CompanyStatus({ status }: { status: VerificationStatus }) {
             <Icon name="alert-triangle" size={16} className="shrink-0" />
             Reason from HomeBridge Admin
           </p>
-          <p className="mt-1.5 text-xs leading-relaxed text-error/90">
+          <p className="mt-1.5 text-xs leading-relaxed text-error">
             {status.decisionReason || 'No reason was given.'}
           </p>
         </div>
@@ -162,19 +162,19 @@ function CompanyStatus({ status }: { status: VerificationStatus }) {
 
       <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-base-content/10 pt-4 text-xs sm:grid-cols-3">
         <div>
-          <dt className="text-base-content/55">Registration number</dt>
+          <dt className="text-base-content/60">Registration number</dt>
           <dd className="mt-1 break-all font-mono font-semibold text-base-content">
             {company?.registrationNumber ?? 'Not set'}
           </dd>
         </div>
         <div>
-          <dt className="text-base-content/55">Reviewed on</dt>
+          <dt className="text-base-content/60">Reviewed on</dt>
           <dd className="mt-1 font-semibold text-base-content">
             {status.decidedAt ? formatDate(status.decidedAt) : 'Not reviewed yet'}
           </dd>
         </div>
         <div className="col-span-2 sm:col-span-1">
-          <dt className="text-base-content/55">Proof document</dt>
+          <dt className="text-base-content/60">Proof document</dt>
           <dd className="mt-1 flex min-w-0 items-center gap-1 font-semibold text-base-content">
             <Icon name="file-text" size={12} className="shrink-0 text-primary" />
             {proof?.url ? (
@@ -239,7 +239,7 @@ function AgentStatus({ status }: { status: VerificationStatus }) {
             <Icon name="alert-triangle" size={16} className="shrink-0" />
             Reason from {companyName}
           </p>
-          <p className="mt-1.5 text-xs leading-relaxed text-error/90">
+          <p className="mt-1.5 text-xs leading-relaxed text-error">
             {status.decisionReason || 'No reason was given.'}
           </p>
         </div>
@@ -249,7 +249,7 @@ function AgentStatus({ status }: { status: VerificationStatus }) {
         <RestrictedNotice body="Creating listings and chatting with buyers stay locked until your company confirms you." />
       )}
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-base-content/10 pt-4 text-xs text-base-content/55">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-base-content/10 pt-4 text-xs text-base-content/60">
         <span>
           {status.decidedAt ? (
             <>
@@ -304,7 +304,7 @@ function SuccessBox({
 function RestrictedNotice({ body }: { body: string }) {
   return (
     <div className="mt-3.5 flex items-start gap-3 rounded-xl border border-base-content/10 bg-base-200/70 p-4">
-      <Icon name="lock" size={16} className="mt-0.5 shrink-0 text-base-content/55" />
+      <Icon name="lock" size={16} className="mt-0.5 shrink-0 text-base-content/60" />
       <div>
         <p className="text-xs font-bold text-base-content">
           Dashboard access is restricted

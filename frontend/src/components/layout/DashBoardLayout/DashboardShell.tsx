@@ -121,7 +121,7 @@ export function DashboardShell({
                   {identity.title}
                 </span>
                 {identity.subtitle && (
-                  <span className="truncate text-xs text-base-content/50">
+                  <span className="truncate text-xs text-base-content/60">
                     · {identity.subtitle}
                   </span>
                 )}

@@ -63,7 +63,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
           {Icon && (
             <Icon
               size={17}
-              className="shrink-0 text-base-content/45"
+              className="shrink-0 text-base-content/60"
               aria-hidden
             />
           )}
@@ -73,7 +73,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
             id={id}
             aria-invalid={showInvalid || undefined}
             aria-describedby={message ? messageId : undefined}
-            className="min-w-0 grow bg-transparent outline-none placeholder:text-base-content/40"
+            className="min-w-0 grow bg-transparent outline-none placeholder:text-base-content/60"
             {...inputProps}
           />
           {trailing}
@@ -107,7 +107,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
         trailing={
           <button
             type="button"
-            className="-mr-1 grid size-8 shrink-0 place-items-center rounded-md text-base-content/50 hover:text-base-content focus-visible:outline-2 focus-visible:outline-primary"
+            className="-mr-1 grid size-8 shrink-0 place-items-center rounded-md text-base-content/60 hover:text-base-content focus-visible:outline-2 focus-visible:outline-primary"
             onClick={() => setVisible((value) => !value)}
             aria-label={visible ? 'Hide password' : 'Show password'}
             aria-pressed={visible}

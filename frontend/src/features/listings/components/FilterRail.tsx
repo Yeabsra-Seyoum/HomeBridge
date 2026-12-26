@@ -31,7 +31,7 @@ export function FilterRail({ query, areas, onChange }: FilterRailProps) {
     <aside className="flex flex-col gap-6">
       {/* ── Price range ── */}
       <section>
-        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-base-content/50">
+        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-base-content/60">
           Total price (ETB)
         </p>
         <RangeInputs
@@ -45,7 +45,7 @@ export function FilterRail({ query, areas, onChange }: FilterRailProps) {
 
       {/* ── Size ── */}
       <section>
-        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-base-content/50">
+        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-base-content/60">
           Size (m²)
         </p>
         <RangeInputs
@@ -59,7 +59,7 @@ export function FilterRail({ query, areas, onChange }: FilterRailProps) {
 
       {/* ── Bedrooms ── */}
       <section>
-        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-base-content/50">
+        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-base-content/60">
           Bedrooms
         </p>
         <div className="flex flex-wrap gap-2">
@@ -78,7 +78,7 @@ export function FilterRail({ query, areas, onChange }: FilterRailProps) {
 
       {/* ── Neighbourhood ── */}
       <section>
-        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-base-content/50">
+        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-base-content/60">
           Neighbourhood
         </p>
         <div className="flex flex-col gap-1.5">
@@ -95,7 +95,7 @@ export function FilterRail({ query, areas, onChange }: FilterRailProps) {
                 />
                 {name}
               </span>
-              <span className="text-xs text-base-content/40">{count}</span>
+              <span className="text-xs text-base-content/60">{count}</span>
             </label>
           ))}
         </div>
@@ -116,7 +116,7 @@ export function FilterRail({ query, areas, onChange }: FilterRailProps) {
 
       {/* ── Property type ── */}
       <section>
-        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-base-content/50">
+        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-base-content/60">
           Property type
         </p>
         <div className="flex flex-wrap gap-2">
@@ -136,7 +136,7 @@ export function FilterRail({ query, areas, onChange }: FilterRailProps) {
 
       {/* ── Finishing level ── */}
       <section>
-        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-base-content/50">
+        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-base-content/60">
           Finishing level
         </p>
         <div className="flex flex-wrap gap-2">
@@ -175,7 +175,7 @@ function RangeInputs({
     <>
       <div className="flex items-center gap-2">
         <NumberInput label={`Minimum ${name}`} placeholder="Min" value={min} invalid={invalid} onChange={onMin} />
-        <span className="shrink-0 text-xs text-base-content/40">–</span>
+        <span className="shrink-0 text-xs text-base-content/60">–</span>
         <NumberInput label={`Maximum ${name}`} placeholder="Max" value={max} invalid={invalid} onChange={onMax} />
       </div>
       {invalid && (

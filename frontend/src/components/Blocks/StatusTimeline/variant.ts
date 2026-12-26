@@ -44,7 +44,7 @@ export const statusTimelineCircleClasses: Record<
 > = {
   done: 'border-primary bg-primary text-primary-content',
   current: 'border-primary bg-base-100 text-primary ring-4 ring-primary/15',
-  upcoming: 'border-base-content/20 bg-base-100 text-base-content/50',
+  upcoming: 'border-base-content/20 bg-base-100 text-base-content/60',
   cancelled: 'border-error bg-error text-error-content',
 };
 
@@ -54,7 +54,7 @@ export const statusTimelineLabelClasses: Record<
 > = {
   done: 'font-semibold text-base-content',
   current: 'font-semibold text-primary',
-  upcoming: 'text-base-content/55',
+  upcoming: 'text-base-content/60',
   cancelled: 'font-semibold text-error',
 };
 

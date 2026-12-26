@@ -30,6 +30,7 @@ export function testDatabaseUrl(): string {
 Object.assign(process.env, {
   DATABASE_URL: testDatabaseUrl(),
   DIRECT_URL: testDatabaseUrl(),
+  CORS_ORIGIN: 'https://homebridge.example, https://second.example/',
   JWT_SECRET: 'test-access-secret',
   JWT_REFRESH_SECRET: 'test-refresh-secret',
   MINIO_ACCESS_KEY: '',

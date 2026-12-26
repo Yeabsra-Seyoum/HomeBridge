@@ -98,7 +98,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
       <div className="mx-auto w-[calc(100%-32px)] max-w-[1500px] py-8 max-[520px]:w-[calc(100%-20px)]">
 
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-sm text-base-content/50">
+        <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-sm text-base-content/60">
           <Link href="/listings" className="hover:text-primary">Properties</Link>
           <span>/</span>
           <span className="text-base-content">{listing.address}</span>
@@ -120,7 +120,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
                   <span className="rounded-md border border-success/30 bg-success/10 px-2.5 py-1 text-[12px] font-semibold text-success">
                     <span className="flex items-center gap-1"><BadgeCheck size={12} />Verified</span>
                   </span>
-                  <span className="text-sm text-base-content/50">{listing.propertyType} · {listing.address}, {listing.city}</span>
+                  <span className="text-sm text-base-content/60">{listing.propertyType} · {listing.address}, {listing.city}</span>
                 </div>
                 <h1 className="mt-2 text-[clamp(22px,3vw,32px)] font-extrabold leading-tight tracking-tight text-base-content">
                   {listing.title}
@@ -141,7 +141,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
               <p className="text-[28px] font-extrabold tracking-tight text-base-content">
                 {formatETB(listing.price)}
               </p>
-              <p className="text-sm text-base-content/55">
+              <p className="text-sm text-base-content/60">
                 {listing.squareMeters} m² · {formatPricePerSqm(listing.pricePerSqm)}
               </p>
               {listing.paymentTerms && (
@@ -174,7 +174,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
                   className={`px-4 py-2.5 text-sm font-medium transition-colors ${
                     activeTab === tab
                       ? 'border-b-2 border-primary text-primary'
-                      : 'text-base-content/55 hover:text-base-content'
+                      : 'text-base-content/60 hover:text-base-content'
                   }`}
                 >
                   {tab}
@@ -196,7 +196,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
                     {listing.address}, {listing.city} — approximate location shown
                   </p>
                   {/* Privacy circle placeholder — replace with real Leaflet map */}
-                  <div className="flex h-56 items-center justify-center rounded-xl border border-base-content/10 bg-base-200 text-sm text-base-content/40">
+                  <div className="flex h-56 items-center justify-center rounded-xl border border-base-content/10 bg-base-200 text-sm text-base-content/60">
                     Map (approximate · 500m radius) — confirm a viewing to see the exact address
                   </div>
                 </div>
@@ -204,7 +204,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
               {activeTab === 'Payment terms' && (
                 <div className="flex flex-col gap-3 text-sm text-base-content/70">
                   <p>{listing.paymentTerms ?? 'Contact agent for payment terms.'}</p>
-                  <p className="text-base-content/50">Payments are processed through HomeBridge&apos;s secure milestone tracking system.</p>
+                  <p className="text-base-content/60">Payments are processed through HomeBridge&apos;s secure milestone tracking system.</p>
                 </div>
               )}
             </div>
@@ -216,7 +216,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
               </div>
               <div className="min-w-0">
                 <p className="font-semibold text-base-content">{listing.agentName}</p>
-                <p className="text-sm text-base-content/50">{listing.companyName}</p>
+                <p className="text-sm text-base-content/60">{listing.companyName}</p>
               </div>
               {listing.agentPhone && (
               <a
@@ -251,7 +251,7 @@ export function ListingDetailClient({ listing, similar }: Props) {
               <p className="text-[22px] font-extrabold text-base-content">
                 {formatETB(listing.price)}
               </p>
-              <p className="text-xs text-base-content/50">{formatPricePerSqm(listing.pricePerSqm)}</p>
+              <p className="text-xs text-base-content/60">{formatPricePerSqm(listing.pricePerSqm)}</p>
 
               <button
                 type="button"

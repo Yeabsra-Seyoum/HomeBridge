@@ -34,7 +34,7 @@ export function AreasStep({
   return (
     <div className="grid gap-4">
       <label className="input h-11 w-full gap-2 rounded-field border-base-300 focus-within:border-primary focus-within:outline-none focus-within:ring-4 focus-within:ring-primary/15">
-        <Search size={16} className="text-base-content/45" aria-hidden />
+        <Search size={16} className="text-base-content/60" aria-hidden />
         <span className="sr-only">Search a neighbourhood</span>
         <input
           type="search"
@@ -71,7 +71,7 @@ export function AreasStep({
               {byArea && (
                 <span
                   className={
-                    selected ? 'text-primary/70' : 'text-base-content/45'
+                    selected ? 'text-primary' : 'text-base-content/60'
                   }
                 >
                   {byArea[area] ?? 0}

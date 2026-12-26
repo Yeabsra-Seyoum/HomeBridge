@@ -52,14 +52,14 @@ export function CompanyOverview({
       label: 'Pending Review',
       count: pendingReviewCount,
       href: '/company/listings?status=PENDING_REVIEW',
-      tone: 'bg-amber-500/15 text-amber-700 [[data-theme=dark]_&]:text-amber-400',
+      tone: 'bg-amber-500/15 text-amber-800 [[data-theme=dark]_&]:text-amber-400',
       icon: 'clock',
     },
     {
       label: 'Approved',
       count: approvedCount,
       href: '/company/listings?status=APPROVED',
-      tone: 'bg-green-600/12 text-green-700 [[data-theme=dark]_&]:text-green-400',
+      tone: 'bg-green-600/12 text-green-800 [[data-theme=dark]_&]:text-green-400',
       icon: 'check-circle',
     },
     {
@@ -108,7 +108,7 @@ export function CompanyOverview({
             <span className="text-sm font-medium text-base-content/70">
               Pending Agents
             </span>
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-amber-500/15 text-amber-700 [[data-theme=dark]_&]:text-amber-400">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-amber-500/15 text-amber-800 [[data-theme=dark]_&]:text-amber-400">
               <Icon name="user-plus" size={18} />
             </span>
           </div>
@@ -137,7 +137,7 @@ export function CompanyOverview({
             <span className="text-sm font-medium text-base-content/70">
               Approved Agents
             </span>
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-green-600/12 text-green-700 [[data-theme=dark]_&]:text-green-400">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-green-600/12 text-green-800 [[data-theme=dark]_&]:text-green-400">
               <Icon name="user-check" size={18} />
             </span>
           </div>
@@ -236,7 +236,7 @@ export function CompanyOverview({
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-700 [[data-theme=dark]_&]:text-amber-400">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-800 [[data-theme=dark]_&]:text-amber-400">
                 <Icon name="users" size={19} />
               </span>
               <div>

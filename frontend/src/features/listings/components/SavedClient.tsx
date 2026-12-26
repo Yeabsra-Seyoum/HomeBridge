@@ -52,7 +52,7 @@ function SavedCard({
       <div className="flex flex-1 flex-col gap-2 min-w-0">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="flex items-center gap-1.5 text-xs text-base-content/50">
+            <p className="flex items-center gap-1.5 text-xs text-base-content/60">
               <MapPin size={11} />
               {listing.address}, {listing.city}
             </p>
@@ -72,12 +72,12 @@ function SavedCard({
 
         <p className="text-[17px] font-bold text-base-content">
           {formatETB(listing.price)}
-          <span className="ml-1 text-sm font-normal text-base-content/50">
+          <span className="ml-1 text-sm font-normal text-base-content/60">
             · {formatPricePerSqm(listing.pricePerSqm)}
           </span>
         </p>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-base-content/55">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-base-content/60">
           <span className="flex items-center gap-1"><Bed size={12} />{listing.bedrooms} beds</span>
           <span className="flex items-center gap-1"><Bath size={12} />{listing.bathrooms} baths</span>
           <span className="flex items-center gap-1"><Maximize2 size={11} />{listing.squareMeters} m²</span>
@@ -153,7 +153,7 @@ export function SavedClient({ listings }: { listings: ListingCardData[] }) {
       <h1 className="mb-1 text-[clamp(22px,3vw,30px)] font-extrabold tracking-tight text-base-content">
         Saved homes
       </h1>
-      <p className="mb-6 text-sm text-base-content/50">{displayed.length} saved propert{displayed.length !== 1 ? 'ies' : 'y'}</p>
+      <p className="mb-6 text-sm text-base-content/60">{displayed.length} saved propert{displayed.length !== 1 ? 'ies' : 'y'}</p>
 
       {/* Undo banner */}
       {undoId && (
@@ -175,7 +175,7 @@ export function SavedClient({ listings }: { listings: ListingCardData[] }) {
           <Heart size={36} className="text-base-content/20" />
           <div>
             <p className="font-semibold text-base-content">No saved homes yet</p>
-            <p className="mt-1 text-sm text-base-content/50">
+            <p className="mt-1 text-sm text-base-content/60">
               Tap the heart icon on any listing to save it here.
             </p>
           </div>

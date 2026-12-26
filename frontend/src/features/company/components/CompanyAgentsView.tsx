@@ -172,7 +172,7 @@ export function CompanyAgentsView({
                 <span>{label}</span>
                 <span
                   className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${id === 'PENDING' && count > 0
-                    ? 'bg-amber-500/20 text-amber-700 [[data-theme=dark]_&]:text-amber-400'
+                    ? 'bg-amber-500/20 text-amber-800 [[data-theme=dark]_&]:text-amber-400'
                     : selected
                       ? 'bg-primary/20 text-primary'
                       : 'bg-base-content/10 text-base-content/60'
@@ -189,7 +189,7 @@ export function CompanyAgentsView({
           <Icon
             name="search"
             size={15}
-            className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/45"
+            className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-base-content/60"
           />
           <AppInput
             type="search"
@@ -263,12 +263,12 @@ export function CompanyAgentsView({
 
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-base-content/75">
                   <span className="flex items-center gap-1.5 font-medium">
-                    <Icon name="phone" size={13} className="text-base-content/50" />
+                    <Icon name="phone" size={13} className="text-base-content/60" />
                     {agent.phone}
                   </span>
                   {agent.verificationState === 'APPROVED' && (
                     <span className="flex items-center gap-1.5 text-base-content/60">
-                      <Icon name="building" size={13} className="text-base-content/45" />
+                      <Icon name="building" size={13} className="text-base-content/60" />
                       {agent.listingsCount}{' '}
                       {agent.listingsCount === 1 ? 'listing' : 'listings'}
                     </span>
@@ -300,7 +300,7 @@ export function CompanyAgentsView({
               )}
 
               {agent.verificationState === 'APPROVED' && (
-                <div className="flex items-center justify-between border-t border-base-content/10 pt-3 text-xs text-base-content/55">
+                <div className="flex items-center justify-between border-t border-base-content/10 pt-3 text-xs text-base-content/60">
                   <span>Approved on {formatDate(agent.decidedAt)}</span>
                   <span className="font-medium text-success">
                     Active representative
@@ -316,7 +316,7 @@ export function CompanyAgentsView({
                       {agent.decisionReason}
                     </div>
                   )}
-                  <p className="text-[11px] text-base-content/50">
+                  <p className="text-[11px] text-base-content/60">
                     Rejected on {formatDate(agent.decidedAt)}
                   </p>
                 </div>

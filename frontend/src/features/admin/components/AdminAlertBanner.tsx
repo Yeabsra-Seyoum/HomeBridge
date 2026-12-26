@@ -27,7 +27,7 @@ export function AdminAlertBanner({
         />
         <div className="min-w-0">
           <p className="font-semibold text-error">{title}</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-error/90">
+          <p className="mt-0.5 text-xs leading-relaxed text-error">
             {message}
           </p>
         </div>

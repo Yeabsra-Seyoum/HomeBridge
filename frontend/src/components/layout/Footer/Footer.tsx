@@ -33,7 +33,7 @@ export default function Footer() {
               aria-label="HomeBridge home"
             >
               <span>Home</span>
-              <span className="text-[#1877e8]">Bridge</span>
+              <span className="text-primary">Bridge</span>
             </Link>
             <p className="max-w-[300px] text-sm leading-relaxed text-base-content/70">
               Verified real estate, 3D tours, and transparent closing in Ethiopia.
@@ -82,7 +82,7 @@ function FooterColumn({
 }) {
   return (
     <div className="flex flex-col gap-5">
-      <h3 className="text-xs font-semibold uppercase tracking-widest text-base-content/50">
+      <h3 className="text-xs font-semibold uppercase tracking-widest text-base-content/60">
         {title}
       </h3>
       <ul className="flex flex-col gap-3">

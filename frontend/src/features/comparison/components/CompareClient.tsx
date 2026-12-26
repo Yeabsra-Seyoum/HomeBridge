@@ -153,7 +153,7 @@ export function CompareClient({ sharedIds }: { sharedIds: string[] }) {
         <GitCompareArrows size={48} className="text-base-content/20" />
         <div>
           <h1 className="text-[22px] font-extrabold text-base-content">Nothing to compare yet</h1>
-          <p className="mt-2 text-sm text-base-content/55">
+          <p className="mt-2 text-sm text-base-content/60">
             Add up to 4 homes from the listings or your saved homes.
           </p>
         </div>
@@ -195,7 +195,7 @@ export function CompareClient({ sharedIds }: { sharedIds: string[] }) {
           <h1 className="text-[clamp(20px,3vw,28px)] font-extrabold tracking-tight text-base-content">
             Compare homes
           </h1>
-          <p className="mt-1 text-sm text-base-content/50">
+          <p className="mt-1 text-sm text-base-content/60">
             {shared
               ? 'Someone shared this comparison with you.'
               : `${ids.length} of ${MAX_COMPARISONS} slots used`}
@@ -239,7 +239,7 @@ export function CompareClient({ sharedIds }: { sharedIds: string[] }) {
           <button
             type="button"
             onClick={clearAll}
-            className="btn btn-ghost btn-sm gap-1.5 rounded-lg border border-base-content/15 text-error/70 hover:border-error/30 hover:bg-error/5 hover:text-error"
+            className="btn btn-ghost btn-sm gap-1.5 rounded-lg border border-base-content/15 text-error hover:border-error/30 hover:bg-error/5 hover:text-error"
           >
             <Trash2 size={13} /> Clear all
           </button>
@@ -254,7 +254,7 @@ export function CompareClient({ sharedIds }: { sharedIds: string[] }) {
           <thead>
             <tr>
               {/* Row label column */}
-              <th className="w-36 border-b border-base-content/10 bg-base-200/60 p-4 text-left text-[11px] font-semibold uppercase tracking-widest text-base-content/40" />
+              <th className="w-36 border-b border-base-content/10 bg-base-200/60 p-4 text-left text-[11px] font-semibold uppercase tracking-widest text-base-content/60" />
 
               {/* Property columns */}
               {listings.map((l) => (
@@ -293,7 +293,7 @@ export function CompareClient({ sharedIds }: { sharedIds: string[] }) {
                       <p className="pr-5 text-[13px] font-semibold leading-snug text-base-content">
                         {l.title}
                       </p>
-                      <p className="mt-0.5 flex items-center gap-1 text-[11px] text-base-content/50">
+                      <p className="mt-0.5 flex items-center gap-1 text-[11px] text-base-content/60">
                         <MapPin size={10} />{l.address}
                       </p>
                     </div>
@@ -322,7 +322,7 @@ export function CompareClient({ sharedIds }: { sharedIds: string[] }) {
                       <Link href="/listings" className="text-[12px] font-semibold text-primary hover:underline">
                         Browse listings
                       </Link>
-                      <Link href="/saved" className="text-[12px] text-base-content/40 hover:text-primary">
+                      <Link href="/saved" className="text-[12px] text-base-content/60 hover:text-primary">
                         or saved homes
                       </Link>
                     </div>
@@ -343,7 +343,7 @@ export function CompareClient({ sharedIds }: { sharedIds: string[] }) {
               return (
                 <tr key={row.label} className="border-b border-base-content/8 last:border-0">
                   {/* Row label */}
-                  <td className="bg-base-200/40 p-4 text-[12px] font-semibold uppercase tracking-wide text-base-content/50">
+                  <td className="bg-base-200/40 p-4 text-[12px] font-semibold uppercase tracking-wide text-base-content/60">
                     {row.label}
                   </td>
 

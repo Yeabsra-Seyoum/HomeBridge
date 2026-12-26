@@ -241,7 +241,7 @@ export default function PaymentsHistory({
                   >
                     {item.label}
                     <span
-                      className={`text-xs tabular-nums ${selected ? 'opacity-90' : 'text-base-content/55'}`}
+                      className={`text-xs tabular-nums ${selected ? 'opacity-90' : 'text-base-content/60'}`}
                     >
                       {count}
                     </span>

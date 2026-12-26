@@ -22,8 +22,13 @@ backend/
 ├── tsconfig.json             # TypeScript configuration and path aliases
 ├── tsconfig.build.json       # Production build configuration
 │
+├── prisma/
+│   ├── schema.prisma         # Database schema
+│   └── migrations/           # Schema migrations (the only way to change the database)
+│
 ├── src/
 │   ├── main.ts               # Application entrypoint & global bootstrap
+│   ├── app.setup.ts          # Prefix, CORS, validation and error format (shared with the API tests)
 │   ├── app.module.ts         # Root application module
 │   ├── app.controller.ts     # Root health / status controller
 │   ├── app.service.ts        # Root service
@@ -49,8 +54,7 @@ backend/
 │   ├── database/             # Database layer
 │   │   ├── database.module.ts# Global database connection provider
 │   │   ├── entities/         # Shared base entities (BaseEntity)
-│   │   ├── migrations/       # Schema migration scripts
-│   │   └── seeds/            # Initial database seed fixtures
+│   │   └── seeds/            # Demo data (npm run seed)
 │   │
 │   └── modules/              # Domain feature modules (matching HomeBridge frontend)
 │       ├── admin/            # Audit logs, administrative actions, system metrics
@@ -67,7 +71,9 @@ backend/
 │       └── verification/     # KYC, agent licenses, and company document verification
 │
 └── test/                     # Testing suite
-    ├── app.e2e-spec.ts       # End-to-end integration tests
+    ├── acceptance.e2e-spec.ts # SRS rules checked through the real API
+    ├── seed.e2e-spec.ts      # The demo data can be added again safely
+    ├── support/              # Test database and app setup
     └── jest-e2e.json         # Jest E2E test configuration
 ```
 
@@ -75,21 +81,20 @@ backend/
 
 ## 🚀 Getting Started
 
+To run the whole project for the first time, follow the [main README](../README.md). It also lists the demo accounts.
+
 ### Prerequisites
-- **Node.js**: `v20.x` or `v22.x`
-- **npm**: `v10.x` or higher (or `pnpm` / `yarn`)
-- **Docker & Docker Compose** (optional, for running local PostgreSQL & Redis)
+- **Node.js**: 24, or 22.18 or newer
+- **Docker**, or your own PostgreSQL 16 and MinIO
 
 ### 1. Installation
 
 ```bash
 cd backend
-npm install
+npm ci
 ```
 
 ### 2. Environment Configuration
-
-Copy the example environment file and adjust values as needed:
 
 ```bash
 cp .env.example .env
@@ -99,14 +104,31 @@ cp .env.example .env
 |---|---|---|
 | `PORT` | API server listen port | `4000` |
 | `API_PREFIX` | Global route prefix | `api/v1` |
-| `CORS_ORIGIN` | Allowed client origin(s) | `http://localhost:3000` |
-| `DB_HOST` | Database host | `localhost` |
-| `DB_PORT` | Database port | `5432` |
-| `DB_DATABASE` | Database name | `homebridge_dev` |
-| `JWT_SECRET` | Secret key for access token signing | Change in production |
-| `JWT_EXPIRATION_TIME`| Access token TTL | `1d` |
-| `JWT_REFRESH_SECRET`| Secret key for refresh token signing | Change in production |
-| `JWT_REFRESH_EXPIRATION_TIME`| Refresh token TTL | `7d` |
+| `CORS_ORIGIN` | Allowed website address(es), separated by commas | `http://localhost:3000` |
+| `DATABASE_URL` | Database the API and the seed use | Local PostgreSQL |
+| `DIRECT_URL` | Database the migrations use | Same as `DATABASE_URL` |
+| `JWT_SECRET`, `JWT_REFRESH_SECRET` | Keys that sign the tokens. **Change both for any shared or public server.** | Example values |
+| `JWT_EXPIRATION_TIME`, `JWT_REFRESH_EXPIRATION_TIME` | How long the tokens last | `1d`, `7d` |
+| `MINIO_*` | Private storage for proof documents. Without it, company sign-up fails. | Matches `docker-compose.yml` |
+| `CLOUDINARY_*` | Public storage for listing photos. Without it, photo uploads fail. | Empty |
+| `SEED_PASSWORD` | Password of all demo accounts | Empty |
+| `E2E_DATABASE_URL` | Database for the API tests. **They erase it on every run.** | `homebridge_test` |
+| `PAYMENT_WEBHOOK_SECRET` | Checks that payment messages are real | Example value |
+
+### Database
+
+```bash
+npx prisma migrate deploy   # apply all migrations
+npm run seed                # add the demo data
+```
+
+Change the database only through migrations: edit `prisma/schema.prisma`, then run `npx prisma migrate dev --name <what_changed>` on your **local** database and `npx prisma generate`, and commit the new folder and the generated client.
+
+The seed stops if the database is not on your computer. To add the demo data to a shared database such as Supabase, tell the team first, apply the migrations, and run:
+
+```bash
+npm run seed -- --remote
+```
 
 ### 3. Start the Development Server
 
@@ -122,16 +144,16 @@ The application will start on:
 
 ## 🐳 Docker Setup
 
-To quickly spin up the backend along with PostgreSQL and Redis containers:
+To run the API, PostgreSQL, Redis and MinIO in containers, with the migrations applied:
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 To stop containers:
 
 ```bash
-docker-compose down
+docker compose down
 ```
 
 ---
@@ -146,11 +168,24 @@ docker-compose down
 | `npm run start:prod` | Run compiled production build from `dist/` |
 | `npm run build` | Compile TypeScript into production bundle |
 | `npm run lint` | Run ESLint and automatically fix lint issues |
+| `npm run lint:check` | Run ESLint without changing files (used on GitHub) |
+| `npm run seed` | Add the demo data |
 | `npm run format` | Run Prettier across codebase |
 | `npm test` | Run unit tests with Jest |
 | `npm run test:watch` | Run unit tests in watch mode |
 | `npm run test:cov` | Generate test coverage report |
-| `npm run test:e2e` | Run end-to-end tests |
+| `npm run test:e2e` | Run the API tests on `E2E_DATABASE_URL` |
+
+### API tests
+
+They need their own database. Create it once, for example:
+
+```bash
+docker compose exec postgres createdb -U postgres homebridge_test
+npm run test:e2e
+```
+
+For safety they only accept a database on your computer whose name ends in `_test`.
 
 ---
 
@@ -203,6 +238,6 @@ Paginated endpoints accept standard query parameters (`page`, `limit`, `sortBy`,
 - **Role-Based Access Control**:
   - `BUYER`: Search, browse, compare, message agents, initiate purchase contracts.
   - `AGENT`: Manage personal listings, submit contracts, chat with prospective buyers.
-  - `COMPANY_ADMIN`: Manage agency profile, team agents, and agency listings.
-  - `SYSTEM_ADMIN`: Platform oversight, verification reviews, system metrics, audit logs.
+  - `COMPANY`: Manage agency profile, team agents, and agency listings.
+  - `ADMIN`: Platform oversight, verification reviews, system metrics, audit logs.
 - Public endpoints are decorated with `@Public()`, bypassing the default authentication requirement.

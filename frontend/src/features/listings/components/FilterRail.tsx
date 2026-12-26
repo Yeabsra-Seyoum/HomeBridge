@@ -5,11 +5,11 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Chip } from '@/components/Blocks/Chip';
 import { FINISHING_LEVELS, PROPERTY_TYPES } from '../types/options';
 import type { ListingQueryDto } from '../types/query';
-import type { ListingsPage } from '../api/listings';
+import type { AreaCount } from '../api/listings';
 
 interface FilterRailProps {
   query: ListingQueryDto;
-  facets?: ListingsPage['facets'];
+  areas: AreaCount[];
   onChange: (patch: Partial<ListingQueryDto>) => void;
 }
 
@@ -21,12 +21,11 @@ const BED_OPTIONS    = [
   { label: '4+',     value: 4 },
 ];
 
-export function FilterRail({ query, facets, onChange }: FilterRailProps) {
+export function FilterRail({ query, areas, onChange }: FilterRailProps) {
   const [showAllNeighbourhoods, setShowAllNeighbourhoods] = useState(false);
-  const neighbourhoods = facets?.neighbourhoods ?? [];
   const visibleNbs = showAllNeighbourhoods
-    ? neighbourhoods
-    : neighbourhoods.slice(0, 6);
+    ? areas
+    : areas.slice(0, 6);
 
   return (
     <aside className="flex flex-col gap-6">
@@ -117,7 +116,7 @@ export function FilterRail({ query, facets, onChange }: FilterRailProps) {
             </label>
           ))}
         </div>
-        {neighbourhoods.length > 6 && (
+        {areas.length > 6 && (
           <button
             type="button"
             onClick={() => setShowAllNeighbourhoods((s) => !s)}
@@ -126,7 +125,7 @@ export function FilterRail({ query, facets, onChange }: FilterRailProps) {
             {showAllNeighbourhoods ? (
               <><ChevronUp size={13} />Show less</>
             ) : (
-              <><ChevronDown size={13} />Show {neighbourhoods.length - 6} more</>
+              <><ChevronDown size={13} />Show {areas.length - 6} more</>
             )}
           </button>
         )}

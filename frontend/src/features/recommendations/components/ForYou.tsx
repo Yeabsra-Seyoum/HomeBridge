@@ -48,7 +48,7 @@ export default function ForYou({ recommendations, saved }: { recommendations: Re
       window.removeEventListener('resize', closeOnDesktop);
     };
   }, [mobileSidebarOpen]);
-  const areas = uniqueSorted(recommendations.map((item) => item.address));
+  const areas = uniqueSorted(recommendations.map((item) => item.subCity));
   const propertyTypes = uniqueSorted(recommendations.map((item) => item.propertyType));
   const personalised = isSet(saved);
   const preferences: Preferences = {
@@ -59,7 +59,7 @@ export default function ForYou({ recommendations, saved }: { recommendations: Re
   const filtering = Object.values(filters).some(Boolean);
   // The backend already sorted these, best match first.
   let visible = recommendations.filter((listing) =>
-    (!filters.preferredArea || listing.address === filters.preferredArea) &&
+    (!filters.preferredArea || listing.subCity === filters.preferredArea) &&
     (!filters.propertyType || listing.propertyType === filters.propertyType) &&
     (!filters.maxBudget || listing.price <= filters.maxBudget));
   if (tab === 'recent') visible = visible.filter(({ id }) => recentIds.includes(id)).sort((a, b) => recentIds.indexOf(a.id) - recentIds.indexOf(b.id));

@@ -31,6 +31,8 @@ export type ListingCardData = Pick<
   | 'city'
   | 'images'
 > & {
+  /** Area such as Bole; `address` is the street or landmark. */
+  subCity: string;
   companyName: string;
   paymentTerms?: string;
   // Price divided by size, as the backend computes it (FR-021).

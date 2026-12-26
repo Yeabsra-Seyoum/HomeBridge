@@ -1,25 +1,15 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
-import { AppModule } from '../src/app.module';
+import { TestApp } from './support/test-app';
 
-describe('AppController (e2e)', () => {
-  let app: INestApplication;
+describe('API', () => {
+  let app: TestApp;
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    await app.init();
+  beforeAll(async () => {
+    app = await TestApp.start();
   });
+  afterAll(() => app.close());
 
-  afterAll(async () => {
-    await app.close();
-  });
+  it('answers on the root route', () => app.call('get', '').expect(200));
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer()).get('/').expect(200);
-  });
+  it('reports that it is healthy', () =>
+    app.call('get', '/health').expect(200));
 });

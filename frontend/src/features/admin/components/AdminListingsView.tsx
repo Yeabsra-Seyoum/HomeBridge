@@ -3,6 +3,7 @@
 // Listing moderation queue: pending-review listings first, with approve and
 // reject (reason required) actions against PATCH /admin/listings/:id/review.
 import { useMemo, useState } from 'react';
+import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AppBox } from '@/components/Blocks/Box';
 import { AppButton } from '@/components/Blocks/Button';
@@ -43,6 +44,7 @@ export function AdminListingsView({ listings }: { listings: AdminListingRow[] })
   const [rejectReason, setRejectReason] = useState('');
   const [reasonError, setReasonError] = useState<string>();
   const [deciding, setDeciding] = useState(false);
+  const [details, setDetails] = useState<AdminListingRow | null>(null);
 
   const counts = useMemo(
     () => ({
@@ -138,28 +140,19 @@ export function AdminListingsView({ listings }: { listings: AdminListingRow[] })
       ),
     },
     {
-      key: 'state',
-      title: 'Status',
-      render: (row) => (
-        <span
-          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-            row.state === 'APPROVED'
-              ? 'bg-success/15 text-success'
-              : row.state === 'REJECTED'
-                ? 'bg-error/15 text-error'
-                : 'bg-warning/15 text-warning'
-          }`}
-        >
-          {STATE_LABEL[row.state]}
-        </span>
-      ),
-    },
-    {
       key: 'actions',
       title: 'Actions',
       className: 'text-right',
       render: (row) => (
         <div className="flex items-center justify-end gap-2">
+          <AppButton
+            variant="secondary"
+            size="sm"
+            aria-label={`View details of ${row.title}`}
+            onClick={() => setDetails(row)}
+          >
+            View
+          </AppButton>
           {row.state === 'PENDING_REVIEW' ? (
             <>
               <AppButton
@@ -182,9 +175,7 @@ export function AdminListingsView({ listings }: { listings: AdminListingRow[] })
                 Reject
               </AppButton>
             </>
-          ) : (
-            <span className="text-xs text-base-content/50">No action</span>
-          )}
+          ) : null}
         </div>
       ),
     },
@@ -251,6 +242,15 @@ export function AdminListingsView({ listings }: { listings: AdminListingRow[] })
       )}
 
       <AppModal
+        open={details !== null}
+        onClose={() => setDetails(null)}
+        title={details?.title ?? ''}
+        size="lg"
+      >
+        {details && <ListingDetails listing={details} />}
+      </AppModal>
+
+      <AppModal
         open={rejectTarget !== null}
         onClose={() => setRejectTarget(null)}
         title={`Reject "${rejectTarget?.title ?? ''}"`}
@@ -274,6 +274,66 @@ export function AdminListingsView({ listings }: { listings: AdminListingRow[] })
           </div>
         </div>
       </AppModal>
+    </div>
+  );
+}
+
+function ListingDetails({ listing }: { listing: AdminListingRow }) {
+  const facts = [
+    ['Company', listing.companyName],
+    ['Agent', listing.agentName],
+    ['Location', `${listing.area}, ${listing.city}`],
+    ['Property type', listing.propertyType],
+    ['Bedrooms', listing.bedrooms],
+    ['Bathrooms', listing.bathrooms],
+    ['Finishing level', listing.finishingLevel],
+    ['Total price', formatMoney(listing.totalPrice, listing.currency)],
+    ['Size', `${listing.sizeM2} m²`],
+    [
+      'Price per m²',
+      `${listing.currency} ${listing.pricePerM2.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`,
+    ],
+    ['Payment terms', listing.paymentTerms],
+  ];
+  return (
+    <div className="grid gap-4 text-sm">
+      {listing.images.length > 0 ? (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {listing.images.map((src, index) => (
+            <a
+              key={src}
+              href={src}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative aspect-[4/3] overflow-hidden rounded-lg bg-base-200"
+            >
+              <Image
+                src={src}
+                alt={`Photo ${index + 1} of ${listing.title}`}
+                fill
+                unoptimized
+                className="object-cover"
+              />
+            </a>
+          ))}
+        </div>
+      ) : (
+        <p className="text-base-content/60">This listing has no photos.</p>
+      )}
+      <p className="whitespace-pre-line text-base-content/80">
+        {listing.description}
+      </p>
+      <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+        {facts.map(([label, value]) => (
+          <div key={label} className="flex justify-between gap-3">
+            <dt className="shrink-0 text-base-content/55">{label}</dt>
+            <dd className="text-right font-medium">{value}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }

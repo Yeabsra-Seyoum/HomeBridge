@@ -16,10 +16,6 @@ function clampNum(raw: string | null, min: number, max: number): number | undefi
 export function paramsToQuery(params: ReadonlyURLSearchParams): ListingQueryDto {
   const q: ListingQueryDto = {};
 
-  // ?type=buy|rent
-  const type = params.get('type');
-  if (type === 'buy' || type === 'rent') q.type = type;
-
   // ?q=Bole — also accept the legacy ?area= form.
   const area = params.get('q') ?? params.get('area') ?? undefined;
   if (area?.trim()) q.area = area.trim();
@@ -72,7 +68,6 @@ export function paramsToQuery(params: ReadonlyURLSearchParams): ListingQueryDto 
  *  Undefined fields are omitted so URLs stay clean. */
 export function queryToParams(q: ListingQueryDto): URLSearchParams {
   const p = new URLSearchParams();
-  if (q.type)  p.set('type',  q.type);
   if (q.area)  p.set('q',  q.area);
   if (q.beds  !== undefined) p.set('beds', String(q.beds));
   if (q.min   !== undefined) p.set('min',  String(q.min));

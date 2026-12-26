@@ -21,7 +21,6 @@ export interface Listing {
 // Pass this to make Compare a toggle button instead of a link to /compare.
 export interface PropertyCardCompare {
   added: boolean;
-  disabled?: boolean;
   onToggle: () => void;
 }
 

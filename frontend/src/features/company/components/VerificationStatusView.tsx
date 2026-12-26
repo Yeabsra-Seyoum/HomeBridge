@@ -262,15 +262,6 @@ function AgentStatus({ status }: { status: VerificationStatus }) {
             'Not reviewed yet'
           )}
         </span>
-        {state !== 'APPROVED' && (
-          <Link
-            href={ROLE_HOME.AGENT}
-            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-          >
-            Back to my dashboard
-            <Icon name="arrow-right" size={13} />
-          </Link>
-        )}
       </div>
     </>
   );

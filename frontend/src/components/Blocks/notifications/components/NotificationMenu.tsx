@@ -7,12 +7,6 @@ import { AppBox } from '@/components/Blocks/Box';
 import { AppEmptyState } from '@/components/Blocks/EmptyState';
 type Kind = 'contract' | 'viewing' | 'matches' | 'payment';
 type NotificationItem = { id: string; kind: Kind; title: string; description: string; time: string; unread: boolean };
-const PREVIEW_NOTIFICATIONS: NotificationItem[] = [
-  { id: 'contract', kind: 'contract', title: 'Contract ready to sign', description: 'Dawit sent a contract for 3-Bed, Bole', time: '2m', unread: true },
-  { id: 'viewing', kind: 'viewing', title: 'Viewing confirmed', description: 'Sat, 6 Dec at 10:00', time: '1h', unread: true },
-  { id: 'matches', kind: 'matches', title: '5 new matches', description: 'Homes in Bole under ETB 50k', time: '3h', unread: true },
-  { id: 'payment', kind: 'payment', title: 'Payment received', description: 'ETB 38,000 rent · Sarbet', time: '1d', unread: false },
-];
 const KIND_STYLE: Record<Kind, { icon: typeof Bell; classes: string }> = {
   contract: { icon: FileSignature, classes: 'bg-warning/10 text-warning' },
   viewing: { icon: CalendarCheck, classes: 'bg-primary/10 text-primary' },
@@ -20,9 +14,10 @@ const KIND_STYLE: Record<Kind, { icon: typeof Bell; classes: string }> = {
   payment: { icon: CircleDollarSign, classes: 'bg-success/10 text-success' },
 };
 
+// The backend sends no notifications yet, so the list starts empty.
 export default function NotificationMenu() {
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState(PREVIEW_NOTIFICATIONS);
+  const [items, setItems] = useState<NotificationItem[]>([]);
   const rootRef = useRef<HTMLDivElement>(null);
   const unreadCount = items.filter((item) => item.unread).length;
 

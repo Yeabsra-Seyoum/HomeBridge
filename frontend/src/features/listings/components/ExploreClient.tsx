@@ -8,17 +8,11 @@ import {
   X,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useToast } from '@/components/Blocks/ToastNotification';
 import { SkeletonCard } from '@/components/Blocks/Skeleton';
 import ListingCard from './ListingCard';
 import { FilterRail } from './FilterRail';
 import { ActiveFilters } from './ActiveFilters';
 import { CompareTray } from './CompareTray';
-import {
-  getComparedPropertyIds,
-  toggleComparedProperty,
-  useIsComparisonFull,
-} from '@/lib/comparison-store';
 import { useListingQuery } from '../hooks/useListingQuery';
 import {
   getListingsPage,
@@ -97,8 +91,6 @@ export function ExploreClient({
   const [error, setError] = useState(initial.ok ? null : initial.message);
   const [isPending, startTransition] = useTransition();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const comparisonFull = useIsComparisonFull();
-  const { showToast } = useToast();
   const { status } = useAuthContext();
   const isGuest = status === 'guest';
 
@@ -124,24 +116,15 @@ export function ExploreClient({
     load();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
-    query.type, query.area, query.beds, query.min, query.max,
+    query.area, query.beds, query.min, query.max,
     query.ptype, query.smin, query.smax, query.finish,
     query.sort, query.page,
   ]);
 
   function clearAllFilters() {
-    setQuery({ type: undefined, area: undefined, beds: undefined,
+    setQuery({ area: undefined, beds: undefined,
                min: undefined, max: undefined, ptype: undefined,
                smin: undefined, smax: undefined, finish: undefined });
-  }
-
-  function handleCompareToggle(id: string) {
-    const ids = getComparedPropertyIds();
-    if (!ids.includes(id) && comparisonFull) {
-      showToast('You can compare up to 4 homes at a time.', 'warning');
-      return;
-    }
-    toggleComparedProperty(id);
   }
 
   return (
@@ -279,7 +262,6 @@ export function ExploreClient({
                 <ListingCard
                   key={listing.id}
                   listing={listing}
-                  onCompareToggle={() => handleCompareToggle(listing.id)}
                 />
               ))}
             </div>

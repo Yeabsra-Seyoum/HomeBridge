@@ -333,12 +333,16 @@ export function CompanyProfileView({ profile }: { profile: CompanyProfile }) {
             <p className="text-sm font-semibold text-base-content">
               Commercial Registration &amp; Trade License
             </p>
-            <p className="mt-1 text-xs text-base-content/60">
-              Document reference: <code>{profile.proofDocumentRef}</code>
-            </p>
+            <a
+              href={`/api/documents/${encodeURIComponent(profile.proofDocumentRef)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary btn-sm mt-3"
+            >
+              Open document
+            </a>
             <p className="mt-3 text-xs text-base-content/55">
-              Signed preview URLs are generated on demand for authorized company
-              owners and system administrators only.
+              Only you and the HomeBridge admins can open it.
             </p>
           </div>
         </div>

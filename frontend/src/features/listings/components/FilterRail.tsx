@@ -29,27 +29,10 @@ export function FilterRail({ query, areas, onChange }: FilterRailProps) {
 
   return (
     <aside className="flex flex-col gap-6">
-      {/* ── Looking to ── */}
-      <section>
-        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-base-content/50">
-          Looking to
-        </p>
-        <div className="flex gap-2">
-          {(['buy', 'rent'] as const).map((t) => (
-            <Chip
-              key={t}
-              label={t === 'buy' ? 'Buy' : 'Rent'}
-              selected={query.type === t}
-              onClick={() => onChange({ type: t })}
-            />
-          ))}
-        </div>
-      </section>
-
       {/* ── Price range ── */}
       <section>
         <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-base-content/50">
-          {query.type === 'rent' ? 'Monthly rent (ETB)' : 'Sale price (ETB)'}
+          Total price (ETB)
         </p>
         <RangeInputs
           name="price"

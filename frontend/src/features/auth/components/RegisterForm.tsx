@@ -29,6 +29,7 @@ import { AuthField, PasswordField } from './AuthField';
 import { AuthShell } from './AuthShell';
 import { FormBanner } from './FormBanner';
 import { PhonePrefix } from './PhonePrefix';
+import { RoleSelectionDialog } from './RoleSelectionDialog';
 import { SubmitButton } from './SubmitButton';
 
 const FIELD_ORDER: RegisterField[] = [
@@ -66,6 +67,7 @@ export function RegisterForm() {
   const [banner, setBanner] =
     useState<Extract<AuthErrorView, { type: 'banner' }>>();
   const [submitting, setSubmitting] = useState(false);
+  const [choosingRole, setChoosingRole] = useState(false);
 
   function update<K extends RegisterField>(field: K, value: RegisterValues[K]) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -298,14 +300,21 @@ export function RegisterForm() {
 
         <p className="text-center text-sm text-base-content/65">
           Are you an agent or a company?{' '}
-          <Link
-            href="/register/agent"
-            className="font-semibold text-primary hover:underline"
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setChoosingRole(true)}
+            className="cursor-pointer rounded-sm font-semibold text-primary outline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-primary"
           >
             Register here
-          </Link>
+          </button>
         </p>
       </div>
+
+      <RoleSelectionDialog
+        open={choosingRole}
+        onClose={() => setChoosingRole(false)}
+      />
     </AuthShell>
   );
 }

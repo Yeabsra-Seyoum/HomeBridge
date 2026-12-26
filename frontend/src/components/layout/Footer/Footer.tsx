@@ -17,7 +17,7 @@ const platformLinks = [
 
 const agencyLinks = [
   { label: 'Partner With Us', href: '/partners' },
-  { label: 'Register Your Agency', href: '/register' },
+  { label: 'Register Your Agency', href: '/register/company' },
   { label: 'Sign In', href: '/login' },
 ];
 

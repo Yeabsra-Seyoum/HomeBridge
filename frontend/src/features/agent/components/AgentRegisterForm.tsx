@@ -16,6 +16,7 @@ import { useToast } from '@/components/Blocks/ToastNotification';
 import { registerAgent } from '@/features/auth/actions/auth';
 import { AuthField, PasswordField } from '@/features/auth/components/AuthField';
 import { AuthShell } from '@/features/auth/components/AuthShell';
+import { BackToBuyerLink } from '@/features/auth/components/BackToBuyerLink';
 import { FormBanner } from '@/features/auth/components/FormBanner';
 import { PhonePrefix } from '@/features/auth/components/PhonePrefix';
 import { SubmitButton } from '@/features/auth/components/SubmitButton';
@@ -234,6 +235,7 @@ export function AgentRegisterForm() {
         </p>
       }
     >
+      <BackToBuyerLink />
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
         Join HomeBridge as an agent
       </h1>

@@ -15,6 +15,7 @@ import { useFinishAuth } from '@/features/auth/hooks/useFinishAuth';
 import { registerCompany } from '@/features/auth/actions/auth';
 import { AuthField, PasswordField } from '@/features/auth/components/AuthField';
 import { AuthShell } from '@/features/auth/components/AuthShell';
+import { BackToBuyerLink } from '@/features/auth/components/BackToBuyerLink';
 import { FormBanner } from '@/features/auth/components/FormBanner';
 import { PhonePrefix } from '@/features/auth/components/PhonePrefix';
 import {
@@ -250,6 +251,7 @@ export function CompanyRegisterForm() {
         </p>
       }
     >
+      <BackToBuyerLink />
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
         Register your real estate company
       </h1>
